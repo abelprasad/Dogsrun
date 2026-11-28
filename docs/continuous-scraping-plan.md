@@ -2,6 +2,9 @@
 
 > Status: Phase 0-1 MERGED to main Nov 11, 2026 (commit 424e79e, pushed). Sources registry: docs/scraping-sources.md.
 > Worktree /home/abel/dogsrun-scrape removed after merge.
+> PSPCA adapter built Nov 11, 2026 in worktree /home/abel/dogsrun-pspca (unmerged, dry-run only).
+> Petfinder API is DEAD (ended Dec 2, 2025, verified Nov 11, 2026) and removed as a feed.
+> Plan is scraping-only: ACCT Shelterluv (live) + PSPCA Petango (built) + future shelter-site adapters.
 > Scope note (Abel, Nov 11, 2026): legality is out of scope for this plan.
 > Focus is the technical agent-scraping route.
 
@@ -49,9 +52,16 @@ that signs up rescues.
 | Priority | Source | How | Why this order |
 |---|---|---|---|
 | 1 | ACCT Philly (111 W Hunting Park Ave) | Shelterluv embed listing, Playwright adapter | Only open-intake shelter in Philly, ~20k animals/yr, dogs in kennels, Steven's explicit pick |
-| 2 | PSPCA (350 E Erie Ave) | Petango listing/detail pages, Playwright adapter | Large Philly shelter, Petango IDs (e.g. 52685166) |
-| 3 (parallel) | Petfinder API v2 | OAuth2 `GET /v2/animals`, official feed | Structured data, status + photos + `published_at`, 1,000 req/day, 50/sec. Needs an API key Abel/Steven must obtain. Not a scraper — a parallel feed, same normalized type |
-| Later | Other Philly shelters (PAWS, Morris) | Site adapter each, only if missing from Petfinder | One adapter per shelter, only after ACCT + PSPCA prove the loop |
+| 2 | PSPCA (350 E Erie Ave) | PSPCA WordPress listing + detail pages, exact age from public Petango detail page (no auth key), Playwright adapter | Large Philly shelter, Philadelphia location only (PSPCA also lists Lancaster/Danville/MLAR — filtered out) |
+| Later | Other Philly shelters (PAWS, Morris) | Site adapter each | One adapter per shelter, only after ACCT + PSPCA prove the loop |
+
+**Scraping-only (Abel, Nov 11, 2026).** Petfinder API v2 was the planned
+parallel feed, but it is DEAD: Petfinder ended its API Dec 2, 2025, the
+developers portal redirects/404s, and no new API key can be created
+(verified Nov 11, 2026; password reset + sign-in still work, but that
+changes nothing — there is no API to call). Petfinder is removed as a
+feed. No adapter will be built for it. The only feed route is agent
+scraping of shelter sites.
 
 Geography: Philadelphia only for the pilot. Wider PA/NJ only after the
 pilot hits its metrics.
@@ -63,7 +73,7 @@ which site a dog came from:
 
 ```ts
 interface ShelterAdapter {
-  source: 'acct-shelterluv' | 'pspca-petango' | 'petfinder-api';
+  source: 'acct-shelterluv' | 'pspca-petango';
   shelterName: string;
   listDogs(): Promise<ScrapedDog[]>;   // paginate until empty, polite delay
   fetchDog(id: string): Promise<ScrapedDog | null>; // single-ID re-check
@@ -89,7 +99,7 @@ existing `dogs` table fields; nothing new is invented on the dog row.
 
 ```ts
 type ScrapedDog = {
-  source: string;          // 'acct-shelterluv' | 'pspca-petango' | 'petfinder-api'
+  source: string;          // 'acct-shelterluv' | 'pspca-petango'
   sourceId: string;        // stable ID on the source site (e.g. 'ACCT-A-264698')
   sourceUrl: string;       // canonical listing URL, for the approval queue
   name: string;
@@ -130,7 +140,7 @@ Normalization rules (unit-tested, with fixture HTML):
    to the approval queue flagged `possible_duplicate_of`, and a human decides
    merge / keep-both / reject. The agent never merges.
 
-Cross-source duplicates (same dog on ACCT + Petfinder) are expected and
+Cross-source duplicates (same dog on ACCT + PSPCA) are expected and
 structural — there is no universal dog ID. They are surfaced as fuzzy
 candidates, not silently deduped.
 
@@ -219,17 +229,17 @@ create table sync_runs (
   migrations (files only), CLI `scripts/scrape-acct.ts` with `--dry-run`
   default (prints what it would import, imports nothing), vitest unit
   tests for dedup + normalization with fixture HTML, README section.
-- **Phase 1:** approval queue UI + API routes, PSPCA adapter, Petfinder
-  API feed (needs key), Resend digest, run the pilot on staging.
+- **Phase 1:** approval queue UI + API routes, PSPCA adapter (built
+  Nov 11, 2026, worktree /home/abel/dogsrun-pspca, dry-run verified),
+  Resend digest, run the pilot on staging.
 - **Phase 2:** 6-hour pg_cron sync, stale/adopted lifecycle, metrics
   dashboard for Steven.
 - **Phase 3:** additional shelter adapters, one at a time, only for
-  shelters missing from Petfinder.
+  shelters with no adapter yet.
 
 ## 12. What still needs Abel / Steven
 
-- Petfinder API key (Phase 1).
 - Shelter list confirmation: ACCT + PSPCA for the pilot, or a different pair.
-- Approval to merge the worktree to main and deploy (nothing in this
+- Approval to merge the PSPCA worktree to main and deploy (nothing in this
   phase merges or deploys).
 - Decision: pg_cron vs indra scheduler for the 6-hour sync.

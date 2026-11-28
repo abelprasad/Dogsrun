@@ -75,6 +75,11 @@ describe('parseSex', () => {
     expect(parseSex(null)).toBe('unknown')
     expect(parseSex('')).toBe('unknown')
   })
+
+  it('accepts PSPCA altered/spayed suffixes', () => {
+    expect(parseSex('Male (Altered)')).toBe('male')
+    expect(parseSex('Female (Spayed)')).toBe('female')
+  })
 })
 
 describe('parseBreed', () => {
@@ -93,6 +98,17 @@ describe('parseBreed', () => {
   it('handles the slash form and size suffixes', () => {
     expect(parseBreed('Terrier, American Staffordshire/Mixed Breed (Medium)')).toEqual({
       breed: 'Terrier, American Staffordshire',
+      mix: true,
+    })
+  })
+
+  it('handles the PSPCA/Petango slash-mix forms', () => {
+    expect(parseBreed('Mix / Terrier, Pit Bull')).toEqual({
+      breed: 'Terrier, Pit Bull',
+      mix: true,
+    })
+    expect(parseBreed('Terrier, Pit Bull/Mix')).toEqual({
+      breed: 'Terrier, Pit Bull',
       mix: true,
     })
   })

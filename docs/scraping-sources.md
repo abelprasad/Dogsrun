@@ -70,59 +70,85 @@ keys in a local `.env.local` — never commit them.
   501(c)(3) PDF, (d) admin approves at dogsrun.org/admin. Imported dogs
   then belong to that org (`dogs.shelter_id = <org id>`).
 
-### 2. PSPCA — PLANNED (adapter not built yet)
+### 2. PSPCA — LIVE (adapter built, dry-run verified Nov 11, 2026)
 
 - Full name: Pennsylvania SPCA
-- Address: 350 E Erie Ave, Philadelphia, PA
+- Address: 350 E Erie Ave, Philadelphia, PA 19134
 - Phone: (215) 426-6300 ext 251
 - Contact email: adoptions@pspca.org
 - Type: shelter
-- System: Petango. Example listing id 52685166 (Royal).
-- Adapter: not built — Phase 1. Source name planned: `pspca-petango`.
-- DOGSRUN account: **pending-invite** — same steps as ACCT, using
-  adoptions@pspca.org. Do not invite until the PSPCA adapter exists and
-  Steven confirms PSPCA is in the pilot.
-- Needed to activate: PSPCA sets its own password via the invite link,
-  completes /register with its 501(c)(3) PDF, admin approves.
+- System: Petango (account 846, `g.petango.com/photos/846/...`), behind
+  PSPCA's own WordPress site — NOT the raw Petango search. List:
+  `https://pspca.org/adopt/?animal-type=dog&location=pennsylvania-spca-philadelphia`
+  (server-rendered, 12 cards/page, Yoast `<link rel="next">` pagination;
+  the next link drops the query string, so the adapter re-applies the
+  dog + Philadelphia filters). Detail pages
+  `https://pspca.org/animals/<slug>/` carry Pet ID (the Petango animal
+  ID, e.g. 61215860 for Ace, 52685166 for Royal), Animal Type, Sex
+  ("Male (Altered)"), Breed ("Mix / Terrier, Pit Bull"), Weight
+  ("52 pounds"), Color, description, and Petango photos. Exact age is
+  NOT on the PSPCA page (only Adult/Young/Senior) — it comes from the
+  public Petango detail page
+  `ws.petango.com/.../wsAdoptableAnimalDetails.aspx?id=<petId>`, which
+  needs no auth key (verified Nov 11, 2026) and is best-effort: a Petango
+  failure leaves age null, it never fails the dog.
+- Scope: Philadelphia location ONLY. PSPCA also lists Lancaster, Danville,
+  and MLAR animals on the same site; the adapter filters by
+  `location=pennsylvania-spca-philadelphia` and re-checks the location
+  pill on every card and detail page.
+- Adapter: `src/lib/scraping/adapters/pspca.ts` — source `pspca-petango`.
+  CLI: `scripts/scrape-pspca.ts` (`--dry-run` default).
+- Dry run (Nov 11, 2026): 12 dogs seen, 12 unique, 0 exact duplicates,
+  43.9s (2 list pages, first 12 dogs enriched). Example: `61215860`
+  (Ace, Terrier, Pit Bull mix, 8.14y, 52 lbs, male, 7 photos).
+- Data gaps: no exact age on the PSPCA page (Petango enrichment covers
+  it when reachable); no intake date anywhere; no euthanasia/urgency
+  date; Petango detail carries no weight (PSPCA page does); Petango
+  `Size` (Small/Medium/Large) has no field on the `dogs` table and is
+  not imported.
+- DOGSRUN account: **pending-invite** — no org row exists that Friday
+  could verify (live Supabase unreachable from indra, see blocker above).
+  Do not invite until Steven confirms PSPCA is in the pilot. No fake
+  shelter account, ever (Abel, Nov 11, 2026): PSPCA stays pending-invite
+  until it registers itself.
+- Needed to activate: (a) Steven confirms PSPCA is in the pilot,
+  (b) run `scripts/invite-shelter-org.ts --email adoptions@pspca.org
+  --name "Pennsylvania SPCA"`, (c) PSPCA sets its own password via the
+  link, completes /register with its 501(c)(3) PDF, (d) admin approves
+  at dogsrun.org/admin. Imported dogs then belong to that org
+  (`dogs.shelter_id = <org id>`).
 
-### 3. Petfinder API v2 — PLANNED (parallel feed, not a shelter)
+### 3. Petfinder API v2 — DEAD, REMOVED as a feed (verified Nov 11, 2026)
 
-- What it is: official Petfinder feed, `GET https://api.petfinder.com/v2/animals`.
+- What it was: official Petfinder feed, `GET https://api.petfinder.com/v2/animals`,
   OAuth2 client-credentials flow, token lasts 1 hour, 1,000 req/day, 50/sec.
-  This is a feed, not a shelter — **no DOGSRUN shelter account is created
-  for Petfinder**. Dogs arriving via Petfinder are attributed to their
-  source organization on Petfinder (org id in the API response) and land in
-  the approval queue like any other import.
-- API key status: **none exists**. Checked Nov 11, 2026: no Petfinder keys in
-  `.env.local` or `.env.example`, and no Vercel env was checked (no Vercel
-  login on indra).
-- How Abel gets one (he must do this himself — it is an account in his /
-  DOGSRUN's name):
-  1. Create a free Petfinder account at https://www.petfinder.com
-     (sign in, register) if he does not have one.
-  2. Go to https://www.petfinder.com/developers/ (or
-     petfinder.com/user/developer-settings) and create an application.
-  3. Petfinder issues a client ID (API key) and a client secret. Copy both.
-  4. Store them only as `PETFINDER_CLIENT_ID` / `PETFINDER_CLIENT_SECRET`
-     in Vercel env + local `.env.local` — never in git.
-  5. Test with `POST https://api.petfinder.com/v2/oauth2/token` with
-     `grant_type=client_credentials`.
-- Adapter: not built — Phase 1, after the key exists. Source name planned:
-  `petfinder-api`.
+  This was a feed, not a shelter — **no DOGSRUN shelter account was ever
+  created for Petfinder**.
+- Status: **DEAD. Petfinder ended its API Dec 2, 2025.** The developers
+  portal redirects to home / 404s, and no new API key can be created.
+  Verified Nov 11, 2026. A password reset for abelprasad4@gmail.com
+  succeeded that night and sign-in to petfinder.com works — but that
+  changes nothing: there is no API to call, so there is no feed.
+- The "how Abel gets a key" steps previously listed here are deleted;
+  they no longer apply. Do not attempt to obtain a Petfinder key.
+- Adapter: will NOT be built. Source name `petfinder-api` remains in
+  `src/lib/scraping/types.ts` only as a retired value (marked there);
+  no new code may use it as a live source.
+- The plan is scraping-only from here: ACCT Shelterluv + PSPCA Petango
+  + future shelter-site adapters (see docs/continuous-scraping-plan.md).
 
 ### 4. PAWS (Philadelphia Animal Welfare Society) — PLANNED, unverified
 
 - Address: 100 N 2nd St, Philadelphia, PA (from prior research; re-verify
   before contacting).
-- System / Petfinder presence: unverified. Do not scrape until confirmed
-  in the Petfinder API or on its own site.
+- System: unverified. Do not scrape until confirmed on its own site.
 - DOGSRUN account: not started.
 
 ### 5. Morris Animal Refuge — PLANNED, unverified
 
 - Address: 1242 Lombard St, Philadelphia, PA (from prior research; re-verify
   before contacting).
-- System / Petfinder presence: unverified. Do not scrape until confirmed.
+- System: unverified. Do not scrape until confirmed on its own site.
 - DOGSRUN account: not started.
 
 ## Adding a new source (checklist)

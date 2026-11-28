@@ -8,6 +8,10 @@
  */
 
 export type ScrapingSource = 'acct-shelterluv' | 'pspca-petango' | 'petfinder-api'
+// NOTE: 'petfinder-api' is RETIRED — Petfinder ended its API Dec 2, 2025
+// (verified Nov 11, 2026) and is removed as a feed. The value stays in
+// this union only so old rows still typecheck; no new code may use it
+// as a live source. The plan is scraping-only.
 
 export type ScrapedDogStatus = 'available' | 'adopted' | 'unavailable'
 

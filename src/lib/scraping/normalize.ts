@@ -80,12 +80,14 @@ export function parseBirthdayAge(
   return round2((nowMs - birthdayMs) / YEAR_MS)
 }
 
-/** male/female/unknown only; anything else (including 'Unknown') -> unknown. */
+/** male/female/unknown only; anything else (including 'Unknown') -> unknown.
+ * Leading words are accepted, so 'Male (Altered)' (PSPCA) -> male and
+ * 'Female (Spayed)' -> female; 'Neutered Male' stays unknown. */
 export function parseSex(raw: string | null | undefined): ScrapedSex {
   if (!raw) return 'unknown'
   const text = raw.trim().toLowerCase()
-  if (text === 'female' || text === 'f') return 'female'
-  if (text === 'male' || text === 'm') return 'male'
+  if (text === 'f' || text.startsWith('female')) return 'female'
+  if (text === 'm' || text.startsWith('male')) return 'male'
   return 'unknown'
 }
 
@@ -97,6 +99,8 @@ const SIZE_SUFFIX = /^\s*\((small|medium|large|x-?large|extra large|toy|giant)\)
  * "Labrador Retriever Mix" -> { breed: 'Labrador Retriever', mix: true }
  * "Terrier, American Staffordshire/Mixed Breed (Medium)" ->
  *   { breed: 'Terrier, American Staffordshire', mix: true }
+ * "Mix / Terrier, Pit Bull" (PSPCA) -> { breed: 'Terrier, Pit Bull', mix: true }
+ * "Terrier, Pit Bull/Mix" (Petango) -> { breed: 'Terrier, Pit Bull', mix: true }
  * A real `secondaryBreed` of "Mix" also sets mix; any other secondary breed
  * is ignored (the dogs table holds a single breed string).
  */
@@ -120,6 +124,10 @@ export function parseBreed(
     .replace(/\s*\/\s*mixed breed\s*/gi, '')
     .replace(/\s+mixed breed\s*/gi, '')
     .replace(/\s+mix\s*$/i, '')
+    // PSPCA/Petango slash forms: 'Mix / Terrier, Pit Bull' and
+    // 'Terrier, Pit Bull/Mix' both mean base breed + mix.
+    .replace(/^\s*mix\s*\/\s*/i, '')
+    .replace(/\s*\/\s*mix\s*$/i, '')
     .trim()
   if (!breed) breed = 'Mixed Breed'
   if (!base) breed = 'Unknown'
