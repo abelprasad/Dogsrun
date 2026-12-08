@@ -57,7 +57,8 @@ alter table public.dogs
   add column last_checked_at      timestamptz,
   add column needs_rescue         boolean not null default false,
   add column needs_rescue_note    text,
-  add column needs_rescue_by      date;
+  add column needs_rescue_by      date,
+  add column hidden_at            timestamptz;       -- non-null = hidden from public (vanished from the source, paused, ...); never delete
 
 -- Squawk (constraint-missing-not-valid / adding-foreign-key-constraint): on a live table add constraints
 -- NOT VALID first (brief lock), then VALIDATE (scans without blocking writes).
@@ -224,13 +225,13 @@ begin
     if tg_op = 'INSERT' then
       touched := num_nonnulls(new.unclaimed_shelter_id, new.source, new.source_id, new.source_url,
                               new.photo_source_url, new.last_checked_at, new.needs_rescue_note,
-                              new.needs_rescue_by) > 0 or new.needs_rescue;
+                              new.needs_rescue_by, new.hidden_at) > 0 or new.needs_rescue;
     else
       touched := (new.unclaimed_shelter_id, new.source, new.source_id, new.source_url, new.photo_source_url,
-                  new.last_checked_at, new.needs_rescue, new.needs_rescue_note, new.needs_rescue_by)
+                  new.last_checked_at, new.needs_rescue, new.needs_rescue_note, new.needs_rescue_by, new.hidden_at)
         is distinct from
                  (old.unclaimed_shelter_id, old.source, old.source_id, old.source_url, old.photo_source_url,
-                  old.last_checked_at, old.needs_rescue, old.needs_rescue_note, old.needs_rescue_by);
+                  old.last_checked_at, old.needs_rescue, old.needs_rescue_note, old.needs_rescue_by, old.hidden_at);
     end if;
     if touched then
       raise exception 'forbidden' using errcode = '42501';
@@ -351,3 +352,24 @@ revoke truncate, references, trigger, maintain on
   public.unclaimed_shelters, public.claims, public.rescue_requests,
   public.outreach_log, public.email_suppressions
   from anon, authenticated;
+
+-- 11. Who may READ a dog through the public API. The existing permissive policy "Rescues see available dogs"
+--     (status = 'available') knows nothing about stubs, so without this, anyone holding the public anon key could
+--     read dogs of a stub that was never approved, is paused, or has opted out, and hidden dogs. A RESTRICTIVE
+--     policy ANDs with the permissive ones: the public roles see a dog only if it is not hidden and, when it
+--     belongs to a stub, that stub is approved. Dogs of real organizations are unaffected (hidden_at is null).
+--     The server (service_role, bypasses RLS) must apply the same rule in its own queries.
+--     The helper is SECURITY DEFINER because anon/authenticated cannot read unclaimed_shelters themselves; it
+--     only answers "is this stub published", and keeps its default EXECUTE grant (see ADR-0002: no REVOKE).
+create function public.stub_is_published(p_stub_id uuid) returns boolean
+  language sql
+  stable
+  security definer
+  set search_path = ''
+as $$
+  select exists (select 1 from public.unclaimed_shelters where id = p_stub_id and source_status = 'approved');
+$$;
+
+create policy "Hide unpublished and hidden dogs" on public.dogs
+  as restrictive for select to anon, authenticated
+  using (hidden_at is null and (unclaimed_shelter_id is null or public.stub_is_published(unclaimed_shelter_id)));

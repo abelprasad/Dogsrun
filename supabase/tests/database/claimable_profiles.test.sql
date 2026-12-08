@@ -1,7 +1,7 @@
 -- pgTAP tests for the claimable shelter profiles schema (20261209*_*.sql).
 -- Run locally with: supabase test db      (local stack only; never --remote)
 begin;
-select plan(62);
+select plan(69);
 
 -- fixtures (rolled back at the end)
 insert into public.organizations (id, name, type, email, approval_status) values
@@ -17,6 +17,20 @@ insert into public.dogs (id, unclaimed_shelter_id, name, source, source_id, stat
   ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000c1', 'Rex', 'stub-src', 'D1', 'available');
 insert into public.import_queue (id, source, source_id, source_url, payload, unclaimed_shelter_id) values
   ('00000000-0000-0000-0000-0000000000e1', 'stub-src', 'Q1', 'http://x', '{}', '00000000-0000-0000-0000-0000000000c1');
+
+-- publication fixtures: dogs of a pending stub, of a stub that opted out after listing, a hidden dog, and an org dog
+insert into public.unclaimed_shelters (id, name, source, source_status) values
+  ('00000000-0000-0000-0000-0000000000c5', 'Pending Stub', 'pend-src', 'pending_approval'),
+  ('00000000-0000-0000-0000-0000000000c6', 'Later Opted-out Stub', 'later-src', 'approved');
+insert into public.dogs (id, unclaimed_shelter_id, name, source, source_id, status) values
+  ('00000000-0000-0000-0000-0000000000d5', '00000000-0000-0000-0000-0000000000c5', 'PendingDog', 'pend-src', 'P1', 'available'),
+  ('00000000-0000-0000-0000-0000000000d6', '00000000-0000-0000-0000-0000000000c6', 'OptedOutDog', 'later-src', 'L1', 'available');
+update public.unclaimed_shelters set source_status = 'opted_out', opted_out_at = now()
+  where id = '00000000-0000-0000-0000-0000000000c6';
+insert into public.dogs (id, unclaimed_shelter_id, name, source, source_id, status, hidden_at) values
+  ('00000000-0000-0000-0000-0000000000d7', '00000000-0000-0000-0000-0000000000c4', 'HiddenDog', 'c4-src', 'H1', 'available', now());
+insert into public.dogs (id, shelter_id, name, status) values
+  ('00000000-0000-0000-0000-0000000000d3', '00000000-0000-0000-0000-0000000000a1', 'OrgDog', 'available');
 
 -- 1. structure
 select has_table('public', 'unclaimed_shelters', 'unclaimed_shelters exists');
@@ -133,6 +147,11 @@ select throws_ok(
 select throws_ok(
   $$ insert into public.dogs (shelter_id, name, needs_rescue) values ('00000000-0000-0000-0000-0000000000a1', 'Spoof', true) $$,
   '42501', 'forbidden', 'a shelter cannot set needs_rescue');
+select is((select count(*)::int from public.dogs where name = 'PendingDog'),  0, 'authenticated cannot read a dog of a pending stub');
+select is((select count(*)::int from public.dogs where source_id = 'D1'),     1, 'authenticated (a rescue) can read a dog of an approved stub');
+select throws_ok(
+  $$ insert into public.dogs (shelter_id, name, hidden_at) values ('00000000-0000-0000-0000-0000000000a1', 'HideMe', now()) $$,
+  '42501', 'forbidden', 'a shelter cannot set hidden_at');
 select lives_ok(
   $$ insert into public.dogs (id, shelter_id, name) values ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000a1', 'Own Dog') $$,
   'a shelter can still add its own plain dog');
@@ -157,6 +176,10 @@ reset role;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
 select is((select count(*)::int from public.dogs where source_id = 'D1'), 1, 'anon can read an available imported dog');
+select is((select count(*)::int from public.dogs where name = 'PendingDog'),  0, 'anon cannot read a dog of a pending (unapproved) stub');
+select is((select count(*)::int from public.dogs where name = 'OptedOutDog'), 0, 'anon cannot read a dog of a stub that opted out');
+select is((select count(*)::int from public.dogs where name = 'HiddenDog'),   0, 'anon cannot read a hidden dog');
+select is((select count(*)::int from public.dogs where name = 'OrgDog'),      1, 'anon still reads a normal organization dog');
 select is((select count(*)::int from public.unclaimed_shelters), 0, 'anon cannot read unclaimed_shelters');
 select is((select count(*)::int from public.claims),             0, 'anon cannot read claims');
 select is((select count(*)::int from public.import_queue),       0, 'anon cannot read import_queue');
