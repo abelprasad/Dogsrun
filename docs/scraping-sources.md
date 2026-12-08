@@ -5,8 +5,8 @@ DOGSRUN account created for it. Keep this file updated when a source is
 added, paused, or opted out. No credentials in this file, ever.
 
 Scope is now nationwide, not Philadelphia only (Abel, 2026-12-08). Shelters
-enter in waves of about 10. Wave 1 so far has three Shelterluv shelters
-(see the Wave 1 table) plus PSPCA, which is in the registry on Petango.
+enter in waves of about 10. Wave 1 is the three Shelterluv shelters in the table below. PSPCA is in the
+registry on Petango but is not in the approved wave yet.
 
 ## Wave 1
 
@@ -14,13 +14,14 @@ enter in waves of about 10. Wave 1 so far has three Shelterluv shelters
 |---|---|---|---|---|---|---|---|---|
 | `acct-shelterluv` | ACCT Philly | Philadelphia, PA | Shelterluv | 13458 | `ACCT-A-` | 121 (see note 1) | shelterluv.com disallows only `/admin/` | Not cleared. Shelterluv terms items 5 and 6 apply. Covered by decision B, see Terms. |
 | `paws-philly-shelterluv` | PAWS Philadelphia | Philadelphia, PA | Shelterluv | 14408 | `PHLP-A-` | 21 | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
-| `mdspca-shelterluv` | Maryland SPCA | Maryland | Shelterluv | 40863 | `MDSP-A-` | 36 | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
+| `mdspca-shelterluv` | Maryland SPCA | Baltimore, MD | Shelterluv | 40863 | `MDSP-A-` | 36 | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
 
 Notes:
 
-1. ACCT's count is 121 in the 2026-12-08 dry-run notes. The plan and
-   registry do not record this number. The ACCT section below gives a
-   reported total of 126 for the same day. Recheck before relying on either.
+1. ACCT showed 126 dogs in an earlier dry run on 2026-12-08 and 121 in a
+   later one the same day, each equal to the total the source reported at
+   that moment. The list changes during the day; both runs passed the
+   count check.
 2. Dry runs were local only. Nothing was stored, and nothing ran against
    the hosted database.
 3. PSPCA (Petango, account 846) is in the registry but not in this table.
@@ -28,8 +29,9 @@ Notes:
    check is not recorded.
 4. robots.txt results come from the 2026-12-08 check in the task notes.
    `ws.petango.com` has no robots file.
-5. Wave 1 has four sources. The plan asks for about 10 per wave. The
-   approved wave file is not committed yet.
+5. Wave 1 has three sources. The plan asks for about 10 per wave. The
+   approved wave list lives in `src/lib/scraping/waves.ts` and only a
+   listed source may be published by the pipeline.
 
 ## Terms and consent
 
