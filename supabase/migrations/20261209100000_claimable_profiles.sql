@@ -69,6 +69,13 @@ alter table public.dogs
   check ((shelter_id is not null) <> (unclaimed_shelter_id is not null)) not valid;
 alter table public.dogs validate constraint dogs_exactly_one_owner;
 
+-- source and source_id travel together: the unique index below ignores NULLs, so a half-set pair
+-- would allow duplicate scraped dogs.
+alter table public.dogs
+  add constraint dogs_source_pair
+  check ((source is null) = (source_id is null)) not valid;
+alter table public.dogs validate constraint dogs_source_pair;
+
 create unique index dogs_source_unique on public.dogs (source, source_id) where source is not null;
 create index dogs_unclaimed_shelter_idx on public.dogs (unclaimed_shelter_id) where unclaimed_shelter_id is not null;
 
@@ -126,7 +133,8 @@ alter table public.outreach_log enable row level security;
 create index outreach_log_shelter_idx on public.outreach_log (unclaimed_shelter_id, sent_at desc);
 
 create table public.email_suppressions (
-  email      text primary key,                          -- stored lower-case by the app
+  -- normalized: the CHECK makes a case/space variant impossible, so a lower-cased lookup always matches
+  email      text primary key check (email = lower(btrim(email))),
   reason     text not null default 'stop',
   created_at timestamptz not null default now()
 );
@@ -141,6 +149,7 @@ create or replace function public.transfer_claimed_shelter(p_unclaimed_shelter_i
 as $$
 declare
   moved integer;
+  stub  public.unclaimed_shelters%rowtype;
 begin
   -- Guard INSIDE the function. Do NOT revoke EXECUTE from anon/authenticated instead: on the local
   -- Postgres 17.6.1.104 image (same version the hosted project reports) calling a function the caller
@@ -152,8 +161,28 @@ begin
     raise exception 'forbidden' using errcode = '42501';
   end if;
 
-  if not exists (select 1 from public.organizations where id = p_org_id and type = 'shelter') then
-    raise exception 'organization % is not a shelter', p_org_id;
+  -- Lock the stub first: two concurrent transfers (or a transfer racing a new dog, see dogs_guard)
+  -- serialize here, and the loser sees claimed_org_id set and raises.
+  select * into stub from public.unclaimed_shelters where id = p_unclaimed_shelter_id for update;
+  if not found then
+    raise exception 'unclaimed shelter % not found', p_unclaimed_shelter_id;
+  end if;
+  if stub.source_status = 'opted_out' then
+    raise exception 'unclaimed shelter % has opted out', p_unclaimed_shelter_id;
+  end if;
+  if stub.claimed_org_id is not null then
+    raise exception 'unclaimed shelter % is already claimed', p_unclaimed_shelter_id;
+  end if;
+
+  if not exists (select 1 from public.organizations
+                  where id = p_org_id and type = 'shelter' and approval_status = 'approved') then
+    raise exception 'organization % is not an approved shelter', p_org_id;
+  end if;
+
+  -- a human must have approved this exact claim
+  if not exists (select 1 from public.claims
+                  where unclaimed_shelter_id = p_unclaimed_shelter_id and org_id = p_org_id and status = 'approved') then
+    raise exception 'no approved claim for shelter % by organization %', p_unclaimed_shelter_id, p_org_id;
   end if;
 
   update public.dogs
@@ -173,3 +202,77 @@ end;
 $$;
 
 -- Intentionally NO revoke (see the guard above). Default EXECUTE for PUBLIC stays; the body rejects non-server callers.
+-- Known limit: the guard trusts request.jwt.claims. Over the REST API that claim comes from the verified
+-- token, but a session with direct SQL access can set it for itself. Never expose a SQL-injectable path.
+
+-- 8. dogs guard (trigger functions cannot be called directly, so none of the EXECUTE trouble above applies)
+-- (a) The public API role "authenticated" may insert its own dogs (existing policy, no column limits).
+--     It must not be able to set scraper-only columns: squat a real (source, source_id) so the genuine
+--     import fails, or spoof the public needs_rescue flags. current_user is the invoking role here (the
+--     function is not SECURITY DEFINER) and cannot be forged from inside a session, unlike the JWT claim.
+-- (b) A claimed stub accepts no new dogs. for share conflicts with the transfer's for update.
+create function public.dogs_guard() returns trigger
+  language plpgsql
+  set search_path = public
+as $$
+declare
+  claimed uuid;
+  touched boolean;
+begin
+  if current_user in ('anon', 'authenticated') then
+    if tg_op = 'INSERT' then
+      touched := num_nonnulls(new.unclaimed_shelter_id, new.source, new.source_id, new.source_url,
+                              new.photo_source_url, new.last_checked_at, new.needs_rescue_note,
+                              new.needs_rescue_by) > 0 or new.needs_rescue;
+    else
+      touched := (new.unclaimed_shelter_id, new.source, new.source_id, new.source_url, new.photo_source_url,
+                  new.last_checked_at, new.needs_rescue, new.needs_rescue_note, new.needs_rescue_by)
+        is distinct from
+                 (old.unclaimed_shelter_id, old.source, old.source_id, old.source_url, old.photo_source_url,
+                  old.last_checked_at, old.needs_rescue, old.needs_rescue_note, old.needs_rescue_by);
+    end if;
+    if touched then
+      raise exception 'forbidden' using errcode = '42501';
+    end if;
+  end if;
+
+  if new.unclaimed_shelter_id is not null
+     and (tg_op = 'INSERT' or new.unclaimed_shelter_id is distinct from old.unclaimed_shelter_id) then
+    select claimed_org_id into claimed from public.unclaimed_shelters
+     where id = new.unclaimed_shelter_id for share;
+    if claimed is not null then
+      raise exception 'unclaimed shelter % is already claimed', new.unclaimed_shelter_id;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger dogs_guard before insert or update on public.dogs
+  for each row execute function public.dogs_guard();
+
+-- 9. The opt-out registry is permanent: an opted-out stub can neither leave that status nor be deleted.
+--    Undoing an opt-out takes a deliberate migration that drops this trigger.
+create function public.unclaimed_shelters_keep_opt_out() returns trigger
+  language plpgsql
+  set search_path = ''
+as $$
+begin
+  if old.source_status = 'opted_out' and (tg_op = 'DELETE' or new.source_status <> 'opted_out') then
+    raise exception 'unclaimed shelter % opted out; the opt-out is permanent', old.id;
+  end if;
+  return case tg_op when 'DELETE' then old else new end;
+end;
+$$;
+
+create trigger unclaimed_shelters_keep_opt_out before update or delete on public.unclaimed_shelters
+  for each row execute function public.unclaimed_shelters_keep_opt_out();
+
+-- 10. RLS never gates TRUNCATE, and TRUNCATE ... CASCADE follows foreign keys. The Supabase default grants
+--     give anon/authenticated these table privileges on every new table; internal tables need none of them.
+--     (Table revokes are safe; only revoking EXECUTE on functions crashes this Postgres image.)
+--     The five baseline tables carry the same grants: a separate, reviewed hardening migration.
+revoke truncate, references, trigger on
+  public.unclaimed_shelters, public.claims, public.rescue_requests,
+  public.outreach_log, public.email_suppressions
+  from anon, authenticated;

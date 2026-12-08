@@ -1,14 +1,18 @@
 -- pgTAP tests for the claimable shelter profiles schema (20261209*_*.sql).
 -- Run locally with: supabase test db      (local stack only; never --remote)
 begin;
-select plan(23);
+select plan(43);
 
 -- fixtures (rolled back at the end)
-insert into public.organizations (id, name, type, email) values
-  ('00000000-0000-0000-0000-0000000000a1', 'Real Shelter',  'shelter', 's@example.org'),
-  ('00000000-0000-0000-0000-0000000000b1', 'A Rescue',      'rescue',  'r@example.org');
-insert into public.unclaimed_shelters (id, name, source) values
-  ('00000000-0000-0000-0000-0000000000c1', 'Stub Shelter', 'stub-src');
+insert into public.organizations (id, name, type, email, approval_status) values
+  ('00000000-0000-0000-0000-0000000000a1', 'Real Shelter',    'shelter', 's@example.org', 'approved'),
+  ('00000000-0000-0000-0000-0000000000a2', 'Pending Shelter', 'shelter', 'p@example.org', 'pending'),
+  ('00000000-0000-0000-0000-0000000000b1', 'A Rescue',        'rescue',  'r@example.org', 'approved');
+insert into public.unclaimed_shelters (id, name, source, source_status) values
+  ('00000000-0000-0000-0000-0000000000c1', 'Stub Shelter',   'stub-src',   'approved'),
+  ('00000000-0000-0000-0000-0000000000c2', 'Opted-out Stub', 'optout-src', 'opted_out'),
+  ('00000000-0000-0000-0000-0000000000c3', 'Stub For Pending Org', 'c3-src', 'approved'),
+  ('00000000-0000-0000-0000-0000000000c4', 'Stub With No Claim',   'c4-src', 'approved');
 insert into public.dogs (id, unclaimed_shelter_id, name, source, source_id, status) values
   ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000c1', 'Rex', 'stub-src', 'D1', 'available');
 insert into public.import_queue (id, source, source_id, source_url, payload, unclaimed_shelter_id) values
@@ -53,14 +57,70 @@ select throws_ok($$ insert into public.sync_runs (source, status) values ('stub-
   '23514', null, 'sync_runs rejects an unknown status');
 
 -- 4. claims: at most one approved claim per shelter
-insert into public.claims (unclaimed_shelter_id, claimant_email, status)
-  values ('00000000-0000-0000-0000-0000000000c1', 'a@x.org', 'approved');
+insert into public.claims (unclaimed_shelter_id, org_id, claimant_email, status) values
+  ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'a@x.org', 'approved'),
+  ('00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-0000000000a2', 'p@x.org', 'approved');
 select throws_ok(
   $$ insert into public.claims (unclaimed_shelter_id, claimant_email, status)
      values ('00000000-0000-0000-0000-0000000000c1', 'b@x.org', 'approved') $$,
   '23505', null, 'a second approved claim on the same shelter is rejected');
 
+-- 4b. data-integrity checks
+select throws_ok(
+  $$ insert into public.dogs (unclaimed_shelter_id, name, source) values ('00000000-0000-0000-0000-0000000000c1', 'HalfA', 'x') $$,
+  '23514', null, 'a dog with source but no source_id is rejected (would dodge the unique index)');
+select throws_ok(
+  $$ insert into public.dogs (unclaimed_shelter_id, name, source_id) values ('00000000-0000-0000-0000-0000000000c1', 'HalfB', 'x') $$,
+  '23514', null, 'a dog with source_id but no source is rejected');
+select throws_ok($$ insert into public.email_suppressions (email) values ('Owner@X.com') $$,
+  '23514', null, 'suppressed emails must be stored lower-case (a STOP cannot be bypassed by case)');
+select throws_like(
+  $$ update public.unclaimed_shelters set source_status = 'approved' where id = '00000000-0000-0000-0000-0000000000c2' $$,
+  '%permanent%', 'an opt-out cannot be reversed');
+select throws_like(
+  $$ delete from public.unclaimed_shelters where id = '00000000-0000-0000-0000-0000000000c2' $$,
+  '%permanent%', 'an opted-out stub cannot be deleted');
+
+-- 4c. anon/authenticated hold no TRUNCATE on internal tables
+select is(has_table_privilege('anon',          'public.claims',       'TRUNCATE'), false, 'anon cannot TRUNCATE claims');
+select is(has_table_privilege('authenticated', 'public.claims',       'TRUNCATE'), false, 'authenticated cannot TRUNCATE claims');
+select is(has_table_privilege('anon',          'public.import_queue', 'TRUNCATE'), false, 'anon cannot TRUNCATE import_queue');
+
+-- 4d. a registered shelter (authenticated; dogs policies match on the JWT email) cannot touch scraper-only dog columns
+-- the baseline has no UPDATE policy on dogs (edits go through the API); add one for this rolled-back test so the
+-- UPDATE branch of the guard is exercised
+create policy tmp_update_own_dogs on public.dogs for update to authenticated using (
+  shelter_id in (select id from public.organizations where email = (auth.jwt() ->> 'email')));
+select set_config('request.jwt.claims', '{"role":"authenticated","email":"s@example.org"}', true);
+set local role authenticated;
+select throws_ok(
+  $$ insert into public.dogs (shelter_id, name, source, source_id) values ('00000000-0000-0000-0000-0000000000a1', 'Squat', 'stub-src', 'Z9') $$,
+  '42501', 'forbidden', 'a shelter cannot squat a source/source_id');
+select throws_ok(
+  $$ insert into public.dogs (shelter_id, name, needs_rescue) values ('00000000-0000-0000-0000-0000000000a1', 'Spoof', true) $$,
+  '42501', 'forbidden', 'a shelter cannot set needs_rescue');
+select lives_ok(
+  $$ insert into public.dogs (id, shelter_id, name) values ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000a1', 'Own Dog') $$,
+  'a shelter can still add its own plain dog');
+select throws_ok(
+  $$ update public.dogs set needs_rescue = true where id = '00000000-0000-0000-0000-0000000000d2' $$,
+  '42501', 'forbidden', 'a shelter cannot flip needs_rescue on its own dog');
+select lives_ok(
+  $$ update public.dogs set name = 'Renamed' where id = '00000000-0000-0000-0000-0000000000d2' $$,
+  'a shelter can still rename its own dog');
+reset role;
+
+-- the server (service_role) may set them
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+set local role service_role;
+select lives_ok(
+  $$ insert into public.dogs (unclaimed_shelter_id, name, source, source_id, needs_rescue)
+     values ('00000000-0000-0000-0000-0000000000c1', 'Imported', 'stub-src', 'D2', true) $$,
+  'service_role can import a dog with scraper columns');
+reset role;
+
 -- 5. public access: anon can read a listed dog but none of the internal tables
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
 select is((select count(*)::int from public.dogs where source_id = 'D1'), 1, 'anon can read an available imported dog');
 select is((select count(*)::int from public.unclaimed_shelters), 0, 'anon cannot read unclaimed_shelters');
@@ -73,18 +133,36 @@ select throws_ok(
   '42501', 'forbidden', 'anon cannot run the claim transfer');
 reset role;
 
--- 6. claim transfer (service role) moves dogs and queue rows, and refuses non-shelters
+-- 6. claim transfer (service role): preconditions, then the happy path
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
-select throws_ok(
+select throws_like(
+  $$ select public.transfer_claimed_shelter('00000000-0000-0000-0000-00000000ffff', '00000000-0000-0000-0000-0000000000a1') $$,
+  '%not found%', 'transfer refuses an unknown stub');
+select throws_like(
+  $$ select public.transfer_claimed_shelter('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000a1') $$,
+  '%opted out%', 'transfer refuses an opted-out stub');
+select throws_like(
+  $$ select public.transfer_claimed_shelter('00000000-0000-0000-0000-0000000000c4', '00000000-0000-0000-0000-0000000000a1') $$,
+  '%no approved claim%', 'transfer refuses a stub with no approved claim');
+select throws_like(
   $$ select public.transfer_claimed_shelter('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000b1') $$,
-  'P0001', null, 'claim transfer refuses a rescue organization');
+  '%not an approved shelter%', 'transfer refuses a rescue organization');
+select throws_like(
+  $$ select public.transfer_claimed_shelter('00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-0000000000a2') $$,
+  '%not an approved shelter%', 'transfer refuses a pending (unapproved) organization');
 select is(
   public.transfer_claimed_shelter('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1'),
-  1, 'claim transfer moves the stub''s dog');
+  2, 'claim transfer moves the stub''s dogs (Rex and Imported)');
 select ok(
   (select shelter_id = '00000000-0000-0000-0000-0000000000a1' and unclaimed_shelter_id is null
      from public.import_queue where source_id = 'Q1'),
   'claim transfer also moves the stub''s queue rows');
+select throws_like(
+  $$ select public.transfer_claimed_shelter('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1') $$,
+  '%already claimed%', 'a second transfer on the same stub is refused');
+select throws_like(
+  $$ insert into public.dogs (unclaimed_shelter_id, name) values ('00000000-0000-0000-0000-0000000000c1', 'Late') $$,
+  '%already claimed%', 'a claimed stub accepts no new dogs');
 
 select * from finish();
 rollback;
