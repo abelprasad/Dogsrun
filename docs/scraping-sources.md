@@ -4,6 +4,108 @@ Every place we scrape from, with its details, adapter status, and the
 DOGSRUN account created for it. Keep this file updated when a source is
 added, paused, or opted out. No credentials in this file, ever.
 
+Scope is now nationwide, not Philadelphia only (Abel, 2026-12-08). Shelters
+enter in waves of about 10. Wave 1 so far has three Shelterluv shelters
+(see the Wave 1 table) plus PSPCA, which is in the registry on Petango.
+
+## Wave 1
+
+| Source key | Shelter | City, state | Platform | Platform shelter ID | Animal-ID prefix | Dogs seen, 2026-12-08 dry run | robots.txt | Terms status |
+|---|---|---|---|---|---|---|---|---|
+| `acct-shelterluv` | ACCT Philly | Philadelphia, PA | Shelterluv | 13458 | `ACCT-A-` | 121 (see note 1) | shelterluv.com disallows only `/admin/` | Not cleared. Shelterluv terms items 5 and 6 apply. Covered by decision B, see Terms. |
+| `paws-philly-shelterluv` | PAWS Philadelphia | Philadelphia, PA | Shelterluv | 14408 | `PHLP-A-` | 21 | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
+| `mdspca-shelterluv` | Maryland SPCA | Maryland | Shelterluv | 40863 | `MDSP-A-` | 36 | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
+
+Notes:
+
+1. ACCT's count is 121 in the 2026-12-08 dry-run notes. The plan and
+   registry do not record this number. The ACCT section below gives a
+   reported total of 126 for the same day. Recheck before relying on either.
+2. Dry runs were local only. Nothing was stored, and nothing ran against
+   the hosted database.
+3. PSPCA (Petango, account 846) is in the registry but not in this table.
+   Steven still has to confirm it is in the pilot. Its terms and robots
+   check is not recorded.
+4. robots.txt results come from the 2026-12-08 check in the task notes.
+   `ws.petango.com` has no robots file.
+5. Wave 1 has four sources. The plan asks for about 10 per wave. The
+   approved wave file is not committed yet.
+
+## Terms and consent
+
+Read this before any shelter enters a wave.
+
+**Shelterluv terms (v1.1, effective 2026-10-08, section 11).** Two items
+matter most:
+
+- Item 6: users may not "use any high volume automatic, electronic or
+  manual process to access, search or harvest information from the
+  Services" ... "(including without limitation robots, spiders or scripts)".
+- Item 5: users may not "access any content available on or via the
+  Services through any technology or means other than those provided by
+  the Services or authorized by us".
+
+Section 4 also limits the license to "your personal or non-commercial
+purposes". The terms say nothing about embeds, feeds, or listings. They do
+not say who owns the listing data and photos.
+
+Our Shelterluv adapters call Shelterluv's backing endpoint from a headless
+browser run by DOGSRUN. That is not the shelter's own embed on the
+shelter's own website. Low volume does not clearly avoid item 6, and item 5
+does not depend on volume. This is a reading of the text, not legal advice.
+
+**Abel's decision B (2026-12-08).** He accepts the terms risk knowingly, for
+a few low-volume shelters. Scope:
+
+- Only the three Shelterluv shelters in Wave 1: ACCT Philly, PAWS
+  Philadelphia, and Maryland SPCA.
+- No other Shelterluv shelters without asking again.
+- This accepts the terms risk only. It is not the production yes. Migrations,
+  any sync against the hosted database, the first public publish, scheduled
+  jobs, deploys, and merges to main each still need their own explicit yes.
+
+Guard rails that stay:
+
+- One list request per run, at most every few hours.
+- Stop on 403, 429, or CAPTCHA. Never work around a block: no proxies, no
+  CAPTCHA solving, no rotating identity.
+- A per-source kill switch.
+- The opt-out registry is honored at once.
+- Hide, never delete.
+
+If Shelterluv blocks access or sends a notice, stop and fall back to the
+consent path.
+
+**Consent path (runs in parallel).**
+
+- A shelter generates a read-only Shelterluv API key and gives it to us.
+  This replaces scraping for that shelter. The shelter can revoke it any
+  time. We still need to check with Shelterluv that a key given to DOGSRUN
+  is allowed.
+- The RescueGroups feed. The shelter opts in. Its terms apply, including
+  hotlinked photos and removal within one business day.
+- A shelter's own website, after reading that site's terms and robots file.
+  Not the platform's backing endpoint.
+
+**Petango.** The Petango terms were NOT read. petango.com redirects to
+petplace.com, and no terms page was found. Do not add a Petango source
+until its terms are read and recorded here.
+
+Any shelter that asks us to stop is paused the same day.
+
+Nothing in this section is legal advice.
+
+## Candidates not yet adapter-ready
+
+These are not in any wave. Each needs a terms and robots check first.
+
+- **BARCS (Baltimore)** and **AWA (NJ)**: use a Petango embed. Petango terms
+  are unread.
+- **Humane Animal Rescue (Pittsburgh)**: uses Shelterluv behind its own
+  WordPress list, with no embed ID. The Shelterluv terms above apply.
+- **Faithful Friends** and **ACCT-style 403 responses to plain requests**:
+  a plain request gets a 403. Do not work around it.
+
 ## How shelter accounts work
 
 A DOGSRUN shelter account is NOT something Friday creates out of thin air.
@@ -41,7 +143,7 @@ keys in a local `.env.local` — never commit them.
 
 ## Sources
 
-### 1. ACCT Philly — LIVE (adapter built, dry-run verified)
+### 1. ACCT Philly — dry-run verified (not run against hosted)
 
 - Full name: Animal Care & Control Team of Philadelphia (ACCT Philly)
 - Address: 111 W Hunting Park Ave, Philadelphia, PA
@@ -53,7 +155,8 @@ keys in a local `.env.local` — never commit them.
   detail pages). Embed list `https://www.shelterluv.com/embed/animal/list`
   does NOT scope to ACCT on its own — it renders a different shelter
   (The Bond Between, 38131) — so the adapter reads the backing endpoint
-  `GET /api/v3/available-animals/13458`.
+  `GET /api/v3/available-animals/13458`. This endpoint is the one covered by
+  the Terms section above.
 - Adapter: `src/lib/scraping/adapters/acct.ts` — source `acct-shelterluv`
 - Generic Shelterluv adapter: `createShelterluvAdapter({ source,
   shelterName, shelterId })` in `adapters/shelterluv.ts`; `acct.ts` is
@@ -77,8 +180,10 @@ keys in a local `.env.local` — never commit them.
   (c) ACCT sets its own password via the link, completes /register with its
   501(c)(3) PDF, (d) admin approves at dogsrun.org/admin. Imported dogs
   then belong to that org (`dogs.shelter_id = <org id>`).
+- Also needed: the first-notice email should ask ACCT to connect a read-only
+  Shelterluv key (consent path above).
 
-### 2. PSPCA — LIVE (adapter built, dry-run verified Nov 11, 2026)
+### 2. PSPCA — dry-run verified Nov 11, 2026 (not run against hosted)
 
 - Full name: Pennsylvania SPCA
 - Address: 350 E Erie Ave, Philadelphia, PA 19134
@@ -114,6 +219,7 @@ keys in a local `.env.local` — never commit them.
   date; Petango detail carries no weight (PSPCA page does); Petango
   `Size` (Small/Medium/Large) has no field on the `dogs` table and is
   not imported.
+- Terms: Petango terms NOT read (see Terms section).
 - DOGSRUN account: **pending-invite** — no org row exists that Friday
   could verify (live Supabase unreachable from indra, see blocker above).
   Do not invite until Steven confirms PSPCA is in the pilot. No fake
@@ -126,31 +232,32 @@ keys in a local `.env.local` — never commit them.
   at dogsrun.org/admin. Imported dogs then belong to that org
   (`dogs.shelter_id = <org id>`).
 
-### 3. Petfinder API v2 — DEAD, REMOVED as a feed (verified Nov 11, 2026)
+### 3. Petfinder API v2 — status unverified, not built
 
-- What it was: official Petfinder feed, `GET https://api.petfinder.com/v2/animals`,
-  OAuth2 client-credentials flow, token lasts 1 hour, 1,000 req/day, 50/sec.
-  This was a feed, not a shelter — **no DOGSRUN shelter account was ever
-  created for Petfinder**.
-- Status: **DEAD. Petfinder ended its API Dec 2, 2025.** The developers
-  portal redirects to home / 404s, and no new API key can be created.
-  Verified Nov 11, 2026. A password reset for abelprasad4@gmail.com
-  succeeded that night and sign-in to petfinder.com works — but that
-  changes nothing: there is no API to call, so there is no feed.
-- The "how Abel gets a key" steps previously listed here are deleted;
-  they no longer apply. Do not attempt to obtain a Petfinder key.
-- Adapter: will NOT be built. Source name `petfinder-api` remains in
+- What it was: an official Petfinder feed (`/v2/animals`, OAuth2 client
+  credentials). It was a feed, not a shelter. No DOGSRUN shelter account
+  was ever created for Petfinder.
+- Status: unverified. The plan's research found the Petfinder developer
+  page returned HTTP 403 and no 2025 or 2026 confirmation that new keys are
+  issued. Abel is to open the developer page in a browser and report
+  whether new keys are issued. An earlier note here said the API ended on
+  Dec 2, 2025. That is not confirmed in the plan, so do not rely on it.
+- Adapter: will NOT be built for now. Source name `petfinder-api` remains in
   `src/lib/scraping/types.ts` only as a retired value (marked there);
   no new code may use it as a live source.
-- The plan is scraping-only from here: ACCT Shelterluv + PSPCA Petango
-  + future shelter-site adapters (see docs/continuous-scraping-plan.md).
+- Plan order: consent-based feeds first, then platform adapters, then
+  AI-written adapters for custom sites (see `docs/continuous-scraping-plan.md`).
 
-### 4. PAWS (Philadelphia Animal Welfare Society) — PLANNED, unverified
+### 4. PAWS Philadelphia — Wave 1, dry-run verified (not run against hosted)
 
 - Address: 100 N 2nd St, Philadelphia, PA (from prior research; re-verify
   before contacting).
-- System: unverified. Do not scrape until confirmed on its own site.
-- DOGSRUN account: not started.
+- System: Shelterluv, shelter ID **14408**. Source `paws-philly-shelterluv`,
+  prefix `PHLP-A-`. Adapter config is in `src/lib/scraping/registry.ts`.
+- Dry run (2026-12-08): 21 dogs, count check ok.
+- Terms: not cleared. Shelterluv terms apply. Covered by decision B only.
+- DOGSRUN account: not started. Use the consent path (read-only key or
+  registration) before any production run.
 
 ### 5. Morris Animal Refuge — PLANNED, unverified
 
@@ -159,10 +266,22 @@ keys in a local `.env.local` — never commit them.
 - System: unverified. Do not scrape until confirmed on its own site.
 - DOGSRUN account: not started.
 
+### 6. Maryland SPCA — Wave 1, dry-run verified (not run against hosted)
+
+- System: Shelterluv, shelter ID **40863**. Source `mdspca-shelterluv`,
+  prefix `MDSP-A-`. Config is in `src/lib/scraping/registry.ts`.
+- Dry run (2026-12-08): 36 dogs, count check ok.
+- Terms: not cleared. Shelterluv terms apply. Covered by decision B only.
+- DOGSRUN account: not started. Use the consent path before any production
+  run.
+
 ## Adding a new source (checklist)
 
+0. Record the terms and robots check in this file first. No source enters a
+   wave without that line.
 1. Add a section above with address, phone, email, system, shelter ID,
-   adapter status, and account status.
+   adapter status, and account status. Add a row to the Wave 1 table
+   (or the next wave's table).
 2. Build the adapter in `src/lib/scraping/adapters/<source>.ts` with a
    dry-run CLI and unit tests; verify live in dry-run only.
 3. Invite the shelter with `scripts/invite-shelter-org.ts` (real Supabase
