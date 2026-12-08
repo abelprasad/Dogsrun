@@ -61,7 +61,7 @@ function makeLimiter(maxRequests: number, window: LimiterWindow, prefix: string)
   }
   const num = parseInt(window)
   const ms = window.endsWith('m') ? num * 60 * 1000 : num * 60 * 60 * 1000
-  return new MemoryRatelimit(num, ms)
+  return new MemoryRatelimit(maxRequests, ms)
 }
 
 // M-S4: take the LAST XFF entry, not the first.
