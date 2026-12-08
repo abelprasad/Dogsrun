@@ -64,6 +64,11 @@ create index dogs_unclaimed_shelter_idx on public.dogs (unclaimed_shelter_id) wh
 alter table public.import_queue
   add column unclaimed_shelter_id uuid references public.unclaimed_shelters (id) on delete restrict;
 
+-- every queue row has exactly one owner: a real shelter, or an unclaimed stub
+alter table public.import_queue
+  add constraint import_queue_exactly_one_owner
+  check (num_nonnulls(shelter_id, unclaimed_shelter_id) = 1);
+
 -- 4. Claims: a person asks to take over a stub; a human approves
 create table public.claims (
   id                  uuid primary key default gen_random_uuid(),
