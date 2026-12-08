@@ -139,8 +139,9 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
               </blockquote>
             ) : (
               <p className="mt-6 text-lg leading-8 text-[#f8f1e8]/60">
-                The shelter hasn&apos;t written {dog.name ? `${dog.name}'s` : 'this dog\'s'} story yet —
-                but the clock is still ticking. Reach out to learn more.
+                {dog.listed_from_public_info
+                  ? 'This listing has no description yet. The shelter’s own page may have more.'
+                  : `The shelter hasn't written ${dog.name ? `${dog.name}'s` : 'this dog\'s'} story yet — but the clock is still ticking. Reach out to learn more.`}
               </p>
             )}
 
@@ -195,7 +196,9 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
               I&apos;m interested in {dog.name || 'this dog'}
             </Link>
             <p className="mt-4 hidden text-center text-xs leading-6 text-[#f8f1e8]/45 md:block">
-              Rescues respond in one click. Shelters see your interest instantly.
+              {dog.listed_from_public_info
+                ? 'Approved rescues can ask the shelter about this dog. A request does not hold or reserve it.'
+                : 'Rescues respond in one click. Shelters see your interest instantly.'}
             </p>
           </div>
         </div>
