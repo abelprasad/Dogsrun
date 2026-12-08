@@ -45,4 +45,4 @@ create table public.sync_runs (
 create index sync_runs_source_started_idx on public.sync_runs (source, started_at desc);
 
 -- RLS never gates TRUNCATE and TRUNCATE ... CASCADE follows foreign keys; internal tables need no such grants.
-revoke truncate, references, trigger on public.import_queue, public.sync_runs from anon, authenticated;
+revoke truncate, references, trigger, maintain on public.import_queue, public.sync_runs from anon, authenticated;

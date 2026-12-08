@@ -1,7 +1,7 @@
 -- pgTAP tests for the claimable shelter profiles schema (20261209*_*.sql).
 -- Run locally with: supabase test db      (local stack only; never --remote)
 begin;
-select plan(54);
+select plan(62);
 
 -- fixtures (rolled back at the end)
 insert into public.organizations (id, name, type, email, approval_status) values
@@ -92,6 +92,12 @@ select throws_like(
 select throws_like(
   $$ update public.unclaimed_shelters set opt_out_note = 'edited' where id = '00000000-0000-0000-0000-0000000000c2' $$,
   '%permanent%', 'the opt-out evidence cannot be rewritten');
+select throws_like(
+  $$ update public.unclaimed_shelters set id = '00000000-0000-0000-0000-0000000000cc' where id = '00000000-0000-0000-0000-0000000000c2' $$,
+  '%permanent%', 'an opted-out stub keeps its id');
+select throws_ok(
+  $$ update public.unclaimed_shelters set claimed_org_id = '00000000-0000-0000-0000-0000000000a1' where id = '00000000-0000-0000-0000-0000000000c4' $$,
+  '23514', null, 'claimed_org_id cannot be set without claimed_at (the guards read claimed_at)');
 select lives_ok(
   $$ update public.unclaimed_shelters set last_run_at = now() where id = '00000000-0000-0000-0000-0000000000c2' $$,
   'unrelated columns of an opted-out stub stay writable');
@@ -104,6 +110,15 @@ select throws_like($$ truncate public.organizations cascade $$,
 select is(has_table_privilege('anon',          'public.claims',       'TRUNCATE'), false, 'anon cannot TRUNCATE claims');
 select is(has_table_privilege('authenticated', 'public.claims',       'TRUNCATE'), false, 'authenticated cannot TRUNCATE claims');
 select is(has_table_privilege('anon',          'public.import_queue', 'TRUNCATE'), false, 'anon cannot TRUNCATE import_queue');
+select is(has_table_privilege('anon',          'public.claims', 'MAINTAIN'), false, 'anon cannot LOCK/VACUUM/ANALYZE claims (PG17 MAINTAIN)');
+select is(has_table_privilege('authenticated', 'public.import_queue', 'MAINTAIN'), false, 'authenticated cannot LOCK/VACUUM/ANALYZE import_queue');
+select throws_like(
+  $$ insert into public.dogs (unclaimed_shelter_id, name) values ('00000000-0000-0000-0000-0000000000c2', 'Zombie') $$,
+  '%opted out%', 'an opted-out stub accepts no new dogs');
+select throws_like(
+  $$ insert into public.import_queue (source, source_id, source_url, payload, unclaimed_shelter_id)
+     values ('optout-src', 'Q1', 'http://x', '{}', '00000000-0000-0000-0000-0000000000c2') $$,
+  '%opted out%', 'an opted-out stub accepts no new queue rows');
 
 -- 4d. a registered shelter (authenticated; dogs policies match on the JWT email) cannot touch scraper-only dog columns
 -- the baseline has no UPDATE policy on dogs (edits go through the API); add one for this rolled-back test so the
@@ -191,6 +206,11 @@ select throws_like(
   $$ update public.claims set status = 'rejected'
       where unclaimed_shelter_id = '00000000-0000-0000-0000-0000000000c1' and status = 'approved' $$,
   '%cannot change%', 'the approved claim of a claimed stub cannot be rejected afterwards');
+select throws_like(
+  $$ delete from public.claims where unclaimed_shelter_id = '00000000-0000-0000-0000-0000000000c1' and status = 'approved' $$,
+  '%cannot change%', 'the approved claim of a claimed stub cannot be deleted either');
+select throws_like($$ truncate public.claims $$,
+  '%cannot be truncated%', 'TRUNCATE cannot wipe approved claims of claimed stubs');
 select throws_like(
   $$ delete from public.organizations where id = '00000000-0000-0000-0000-0000000000a1' $$,
   '%cannot change%', 'an organization that claimed a stub cannot be deleted (it would un-claim the stub)');

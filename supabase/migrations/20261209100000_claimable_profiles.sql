@@ -39,7 +39,9 @@ create table public.unclaimed_shelters (
   consecutive_failures    integer not null default 0,
   claimed_org_id          uuid references public.organizations (id) on delete set null,
   claimed_at              timestamptz,
-  created_at              timestamptz not null default now()
+  created_at              timestamptz not null default now(),
+  -- claimed_at is the claimed marker the guards read; claimed_org_id can only be set together with it
+  constraint unclaimed_shelters_claim_pair check (claimed_org_id is null or claimed_at is not null)
 );
 alter table public.unclaimed_shelters enable row level security;
 
@@ -261,6 +263,7 @@ begin
   if old.source_status = 'opted_out' and (
        tg_op = 'DELETE'
        or new.source_status <> 'opted_out'
+       or new.id is distinct from old.id
        or new.source is distinct from old.source
        or new.opted_out_at is distinct from old.opted_out_at
        or new.opt_out_note is distinct from old.opt_out_note) then
@@ -275,22 +278,25 @@ create trigger unclaimed_shelters_keep_opt_out before update or delete on public
 create trigger unclaimed_shelters_no_truncate before truncate on public.unclaimed_shelters
   for each statement execute function public.unclaimed_shelters_keep_opt_out();
 
--- 9b. A claimed stub (claimed_at is the marker: claimed_org_id can be nulled by an organization delete)
---     accepts no new dogs or queue rows. for share conflicts with the transfer's for update, so a racing
---     insert waits for the transfer and then fails.
+-- 9b. A claimed stub (claimed_at is the marker: claimed_org_id can be nulled by an organization delete) or an
+--     opted-out stub accepts no new dogs or queue rows ("never scrape/list again"). for share conflicts with the
+--     transfer's for update, so a racing insert waits for the transfer and then fails.
 create function public.stub_must_be_unclaimed() returns trigger
   language plpgsql
   set search_path = ''
 as $$
 declare
-  claimed timestamptz;
+  stub public.unclaimed_shelters%rowtype;
 begin
   if new.unclaimed_shelter_id is not null
      and (tg_op = 'INSERT' or new.unclaimed_shelter_id is distinct from old.unclaimed_shelter_id) then
-    select claimed_at into claimed from public.unclaimed_shelters
+    select * into stub from public.unclaimed_shelters
      where id = new.unclaimed_shelter_id for share;
-    if claimed is not null then
+    if stub.claimed_at is not null then
       raise exception 'unclaimed shelter % is already claimed', new.unclaimed_shelter_id;
+    end if;
+    if stub.source_status = 'opted_out' then
+      raise exception 'unclaimed shelter % has opted out', new.unclaimed_shelter_id;
     end if;
   end if;
   return new;
@@ -302,7 +308,7 @@ create trigger dogs_stub_must_be_unclaimed before insert or update on public.dog
 create trigger import_queue_stub_must_be_unclaimed before insert or update on public.import_queue
   for each row execute function public.stub_must_be_unclaimed();
 
--- 9c. Once a stub is claimed, its approved claim is frozen: it cannot be rejected, re-pointed at another
+-- 9c. Once a stub is claimed, its approved claim is frozen: it cannot be rejected, deleted, re-pointed at another
 --     organization, or have its organization deleted (the FK's SET NULL is an UPDATE, so this also refuses
 --     deleting an organization that claimed a stub: hide it instead, per the repo rule). The for share lock on
 --     the stub waits for an in-flight transfer, so a rejection racing a transfer fails instead of committing first.
@@ -313,7 +319,14 @@ as $$
 declare
   claimed timestamptz;
 begin
-  if old.status = 'approved' and (new.status <> 'approved' or new.org_id is distinct from old.org_id
+  if tg_op = 'TRUNCATE' then
+    if exists (select 1 from public.claims c join public.unclaimed_shelters u on u.id = c.unclaimed_shelter_id
+                where c.status = 'approved' and u.claimed_at is not null) then
+      raise exception 'approved claims on claimed shelters cannot be truncated';
+    end if;
+    return null;
+  end if;
+  if old.status = 'approved' and (tg_op = 'DELETE' or new.status <> 'approved' or new.org_id is distinct from old.org_id
                                   or new.unclaimed_shelter_id <> old.unclaimed_shelter_id) then
     select claimed_at into claimed from public.unclaimed_shelters
      where id = old.unclaimed_shelter_id for share;
@@ -321,18 +334,20 @@ begin
       raise exception 'approved claim on claimed shelter % cannot change', old.unclaimed_shelter_id;
     end if;
   end if;
-  return new;
+  return case tg_op when 'DELETE' then old else new end;
 end;
 $$;
 
-create trigger claims_freeze_after_transfer before update on public.claims
+create trigger claims_freeze_after_transfer before update or delete on public.claims
   for each row execute function public.claims_freeze_after_transfer();
+create trigger claims_no_truncate before truncate on public.claims
+  for each statement execute function public.claims_freeze_after_transfer();
 
 -- 10. RLS never gates TRUNCATE, and TRUNCATE ... CASCADE follows foreign keys. The Supabase default grants
 --     give anon/authenticated these table privileges on every new table; internal tables need none of them.
 --     (Table revokes are safe; only revoking EXECUTE on functions crashes this Postgres image.)
 --     The five baseline tables carry the same grants: a separate, reviewed hardening migration.
-revoke truncate, references, trigger on
+revoke truncate, references, trigger, maintain on
   public.unclaimed_shelters, public.claims, public.rescue_requests,
   public.outreach_log, public.email_suppressions
   from anon, authenticated;
