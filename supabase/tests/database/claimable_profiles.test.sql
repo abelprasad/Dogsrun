@@ -1,7 +1,7 @@
 -- pgTAP tests for the claimable shelter profiles schema (20261209*_*.sql).
 -- Run locally with: supabase test db      (local stack only; never --remote)
 begin;
-select plan(43);
+select plan(54);
 
 -- fixtures (rolled back at the end)
 insert into public.organizations (id, name, type, email, approval_status) values
@@ -80,6 +80,25 @@ select throws_like(
 select throws_like(
   $$ delete from public.unclaimed_shelters where id = '00000000-0000-0000-0000-0000000000c2' $$,
   '%permanent%', 'an opted-out stub cannot be deleted');
+select throws_ok($$ insert into public.email_suppressions (email) values ('a@x.test' || chr(9)) $$,
+  '23514', null, 'a trailing tab is rejected (btrim only strips spaces)');
+select throws_ok($$ insert into public.email_suppressions (email) values ('a@x.test' || chr(10)) $$,
+  '23514', null, 'a trailing newline is rejected');
+select throws_ok($$ insert into public.email_suppressions (email) values ('a@x.test' || chr(160)) $$,
+  '23514', null, 'a trailing no-break space is rejected');
+select throws_like(
+  $$ update public.unclaimed_shelters set source = 'renamed-src' where id = '00000000-0000-0000-0000-0000000000c2' $$,
+  '%permanent%', 'an opted-out stub cannot be renamed (its source is the registry key)');
+select throws_like(
+  $$ update public.unclaimed_shelters set opt_out_note = 'edited' where id = '00000000-0000-0000-0000-0000000000c2' $$,
+  '%permanent%', 'the opt-out evidence cannot be rewritten');
+select lives_ok(
+  $$ update public.unclaimed_shelters set last_run_at = now() where id = '00000000-0000-0000-0000-0000000000c2' $$,
+  'unrelated columns of an opted-out stub stay writable');
+select throws_like($$ truncate public.unclaimed_shelters cascade $$,
+  '%permanent%', 'TRUNCATE cannot wipe the opt-out registry');
+select throws_like($$ truncate public.organizations cascade $$,
+  '%permanent%', 'TRUNCATE ... CASCADE from organizations cannot reach the registry either');
 
 -- 4c. anon/authenticated hold no TRUNCATE on internal tables
 select is(has_table_privilege('anon',          'public.claims',       'TRUNCATE'), false, 'anon cannot TRUNCATE claims');
@@ -163,6 +182,18 @@ select throws_like(
 select throws_like(
   $$ insert into public.dogs (unclaimed_shelter_id, name) values ('00000000-0000-0000-0000-0000000000c1', 'Late') $$,
   '%already claimed%', 'a claimed stub accepts no new dogs');
+
+select throws_like(
+  $$ insert into public.import_queue (source, source_id, source_url, payload, unclaimed_shelter_id)
+     values ('stub-src', 'Q9', 'http://x', '{}', '00000000-0000-0000-0000-0000000000c1') $$,
+  '%already claimed%', 'a claimed stub accepts no new queue rows');
+select throws_like(
+  $$ update public.claims set status = 'rejected'
+      where unclaimed_shelter_id = '00000000-0000-0000-0000-0000000000c1' and status = 'approved' $$,
+  '%cannot change%', 'the approved claim of a claimed stub cannot be rejected afterwards');
+select throws_like(
+  $$ delete from public.organizations where id = '00000000-0000-0000-0000-0000000000a1' $$,
+  '%cannot change%', 'an organization that claimed a stub cannot be deleted (it would un-claim the stub)');
 
 select * from finish();
 rollback;

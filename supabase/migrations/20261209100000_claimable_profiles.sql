@@ -133,8 +133,9 @@ alter table public.outreach_log enable row level security;
 create index outreach_log_shelter_idx on public.outreach_log (unclaimed_shelter_id, sent_at desc);
 
 create table public.email_suppressions (
-  -- normalized: the CHECK makes a case/space variant impossible, so a lower-cased lookup always matches
-  email      text primary key check (email = lower(btrim(email))),
+  -- normalized: lower-case, and no whitespace of any kind (tab, newline, NBSP too; btrim only strips U+0020),
+  -- so a lower-cased, trimmed lookup always matches
+  email      text primary key check (email = lower(email) and email !~ '[[:space:]\u00a0]'),
   reason     text not null default 'stop',
   created_at timestamptz not null default now()
 );
@@ -170,7 +171,7 @@ begin
   if stub.source_status = 'opted_out' then
     raise exception 'unclaimed shelter % has opted out', p_unclaimed_shelter_id;
   end if;
-  if stub.claimed_org_id is not null then
+  if stub.claimed_at is not null then
     raise exception 'unclaimed shelter % is already claimed', p_unclaimed_shelter_id;
   end if;
 
@@ -210,13 +211,11 @@ $$;
 --     It must not be able to set scraper-only columns: squat a real (source, source_id) so the genuine
 --     import fails, or spoof the public needs_rescue flags. current_user is the invoking role here (the
 --     function is not SECURITY DEFINER) and cannot be forged from inside a session, unlike the JWT claim.
--- (b) A claimed stub accepts no new dogs. for share conflicts with the transfer's for update.
 create function public.dogs_guard() returns trigger
   language plpgsql
   set search_path = public
 as $$
 declare
-  claimed uuid;
   touched boolean;
 begin
   if current_user in ('anon', 'authenticated') then
@@ -236,9 +235,59 @@ begin
     end if;
   end if;
 
+  return new;
+end;
+$$;
+
+create trigger dogs_guard before insert or update on public.dogs
+  for each row execute function public.dogs_guard();
+
+-- 9. The opt-out registry is permanent: an opted-out stub can neither leave that status, nor lose or rewrite
+--    its identity/evidence (source, opted_out_at, opt_out_note: renaming `source` would let the same source be
+--    re-registered as a fresh stub), nor be deleted or truncated (TRUNCATE skips row triggers, and
+--    TRUNCATE ... CASCADE from other tables reaches this one). Other columns (last_run_at, ...) stay writable.
+--    Undoing an opt-out takes a deliberate migration that drops this trigger.
+create function public.unclaimed_shelters_keep_opt_out() returns trigger
+  language plpgsql
+  set search_path = ''
+as $$
+begin
+  if tg_op = 'TRUNCATE' then
+    if exists (select 1 from public.unclaimed_shelters where source_status = 'opted_out') then
+      raise exception 'the opt-out registry is permanent; truncate refused';
+    end if;
+    return null;
+  end if;
+  if old.source_status = 'opted_out' and (
+       tg_op = 'DELETE'
+       or new.source_status <> 'opted_out'
+       or new.source is distinct from old.source
+       or new.opted_out_at is distinct from old.opted_out_at
+       or new.opt_out_note is distinct from old.opt_out_note) then
+    raise exception 'unclaimed shelter % opted out; the opt-out is permanent', old.id;
+  end if;
+  return case tg_op when 'DELETE' then old else new end;
+end;
+$$;
+
+create trigger unclaimed_shelters_keep_opt_out before update or delete on public.unclaimed_shelters
+  for each row execute function public.unclaimed_shelters_keep_opt_out();
+create trigger unclaimed_shelters_no_truncate before truncate on public.unclaimed_shelters
+  for each statement execute function public.unclaimed_shelters_keep_opt_out();
+
+-- 9b. A claimed stub (claimed_at is the marker: claimed_org_id can be nulled by an organization delete)
+--     accepts no new dogs or queue rows. for share conflicts with the transfer's for update, so a racing
+--     insert waits for the transfer and then fails.
+create function public.stub_must_be_unclaimed() returns trigger
+  language plpgsql
+  set search_path = ''
+as $$
+declare
+  claimed timestamptz;
+begin
   if new.unclaimed_shelter_id is not null
      and (tg_op = 'INSERT' or new.unclaimed_shelter_id is distinct from old.unclaimed_shelter_id) then
-    select claimed_org_id into claimed from public.unclaimed_shelters
+    select claimed_at into claimed from public.unclaimed_shelters
      where id = new.unclaimed_shelter_id for share;
     if claimed is not null then
       raise exception 'unclaimed shelter % is already claimed', new.unclaimed_shelter_id;
@@ -248,25 +297,36 @@ begin
 end;
 $$;
 
-create trigger dogs_guard before insert or update on public.dogs
-  for each row execute function public.dogs_guard();
+create trigger dogs_stub_must_be_unclaimed before insert or update on public.dogs
+  for each row execute function public.stub_must_be_unclaimed();
+create trigger import_queue_stub_must_be_unclaimed before insert or update on public.import_queue
+  for each row execute function public.stub_must_be_unclaimed();
 
--- 9. The opt-out registry is permanent: an opted-out stub can neither leave that status nor be deleted.
---    Undoing an opt-out takes a deliberate migration that drops this trigger.
-create function public.unclaimed_shelters_keep_opt_out() returns trigger
+-- 9c. Once a stub is claimed, its approved claim is frozen: it cannot be rejected, re-pointed at another
+--     organization, or have its organization deleted (the FK's SET NULL is an UPDATE, so this also refuses
+--     deleting an organization that claimed a stub: hide it instead, per the repo rule). The for share lock on
+--     the stub waits for an in-flight transfer, so a rejection racing a transfer fails instead of committing first.
+create function public.claims_freeze_after_transfer() returns trigger
   language plpgsql
   set search_path = ''
 as $$
+declare
+  claimed timestamptz;
 begin
-  if old.source_status = 'opted_out' and (tg_op = 'DELETE' or new.source_status <> 'opted_out') then
-    raise exception 'unclaimed shelter % opted out; the opt-out is permanent', old.id;
+  if old.status = 'approved' and (new.status <> 'approved' or new.org_id is distinct from old.org_id
+                                  or new.unclaimed_shelter_id <> old.unclaimed_shelter_id) then
+    select claimed_at into claimed from public.unclaimed_shelters
+     where id = old.unclaimed_shelter_id for share;
+    if claimed is not null then
+      raise exception 'approved claim on claimed shelter % cannot change', old.unclaimed_shelter_id;
+    end if;
   end if;
-  return case tg_op when 'DELETE' then old else new end;
+  return new;
 end;
 $$;
 
-create trigger unclaimed_shelters_keep_opt_out before update or delete on public.unclaimed_shelters
-  for each row execute function public.unclaimed_shelters_keep_opt_out();
+create trigger claims_freeze_after_transfer before update on public.claims
+  for each row execute function public.claims_freeze_after_transfer();
 
 -- 10. RLS never gates TRUNCATE, and TRUNCATE ... CASCADE follows foreign keys. The Supabase default grants
 --     give anon/authenticated these table privileges on every new table; internal tables need none of them.
