@@ -7,7 +7,9 @@
  * service-role key (Phase 1); this phase writes nothing to Supabase.
  */
 
-export type ScrapingSource = 'acct-shelterluv' | 'pspca-petango' | 'petfinder-api'
+// A source key is any string registered in src/lib/scraping/registry.ts ('acct-shelterluv', 'pspca-petango', ...).
+// It was a closed union; with many shelters the registry is the single list, so a new shelter is one registry entry.
+export type ScrapingSource = string
 // NOTE: 'petfinder-api' is RETIRED — Petfinder ended its API Dec 2, 2025
 // (verified Nov 11, 2026) and is removed as a feed. The value stays in
 // this union only so old rows still typecheck; no new code may use it

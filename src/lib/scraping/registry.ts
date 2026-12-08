@@ -6,7 +6,7 @@
 import type { ShelterAdapter } from './types'
 import { ACCT_CONFIG, ACCT_SOURCE } from './adapters/acct'
 import { PSPCA_SOURCE, PspcaPetangoAdapter } from './adapters/pspca'
-import { createShelterluvAdapter } from './adapters/shelterluv'
+import { createShelterluvAdapter, type ShelterluvConfig } from './adapters/shelterluv'
 
 export type SourceLimits = { maxPages?: number; maxDetailFetches?: number }
 
@@ -16,7 +16,33 @@ export type SourceEntry = {
   create: (limits?: SourceLimits) => ShelterAdapter
 }
 
+// Wave 1 Shelterluv shelters. The shelter ID is the `GID` in the shelter's own embed code (verified 2026-12-08 on
+// the shelters' public adopt pages). idPattern is the wrong-shelter guard; each prefix was read from a real dry
+// run (2026-12-08: PAWS 21 dogs, Maryland SPCA 36 dogs, count checks ok).
+export const PAWS_PHILLY_CONFIG: ShelterluvConfig = {
+  source: 'paws-philly-shelterluv',
+  shelterName: 'PAWS Philadelphia',
+  shelterId: 14408,
+  idPattern: /^PHLP-A-\d+$/,
+}
+export const MDSPCA_CONFIG: ShelterluvConfig = {
+  source: 'mdspca-shelterluv',
+  shelterName: 'Maryland SPCA',
+  shelterId: 40863,
+  idPattern: /^MDSP-A-\d+$/,
+}
+
 export const SOURCES: readonly SourceEntry[] = [
+  {
+    key: PAWS_PHILLY_CONFIG.source,
+    platform: 'shelterluv',
+    create: (limits) => createShelterluvAdapter(PAWS_PHILLY_CONFIG, limits),
+  },
+  {
+    key: MDSPCA_CONFIG.source,
+    platform: 'shelterluv',
+    create: (limits) => createShelterluvAdapter(MDSPCA_CONFIG, limits),
+  },
   {
     key: ACCT_SOURCE,
     platform: 'shelterluv',
