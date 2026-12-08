@@ -18,6 +18,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <span className="text-xs font-bold text-[#c08a3e] uppercase tracking-[0.24em]">Admin Panel</span>
             </Link>
             <Link
+              href="/admin/claims"
+              className="text-xs font-bold text-[#f5f0e8]/30 hover:text-[#f5f0e8]/70 uppercase tracking-[0.24em] transition-colors"
+            >
+              Claims
+            </Link>
+            <Link
               href={dashboardHref}
               className="text-xs font-bold text-[#f5f0e8]/30 hover:text-[#f5f0e8]/70 uppercase tracking-[0.24em] transition-colors"
             >

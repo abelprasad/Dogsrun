@@ -21,6 +21,9 @@ const EDITABLE_DOG_FIELDS = [
   'euthanasia_date',
   'intake_date',
   'status',
+  'needs_rescue',
+  'needs_rescue_note',
+  'needs_rescue_by',
 ] as const
 
 const VALID_SEXES = new Set(['male', 'female', 'unknown'])
@@ -87,6 +90,27 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Invalid weight_lbs value' }, { status: 400 })
       }
       updates.weight_lbs = weight
+    }
+    if ('needs_rescue' in updates) {
+      if (typeof updates.needs_rescue !== 'boolean') {
+        return NextResponse.json({ error: 'Invalid needs_rescue value' }, { status: 400 })
+      }
+      // The note and deadline only mean something while the dog is flagged.
+      if (!updates.needs_rescue) {
+        updates.needs_rescue_note = null
+        updates.needs_rescue_by = null
+      }
+    }
+    if ('needs_rescue_note' in updates && updates.needs_rescue_note !== null) {
+      if (typeof updates.needs_rescue_note !== 'string' || updates.needs_rescue_note.length > 500) {
+        return NextResponse.json({ error: 'Invalid needs_rescue_note value' }, { status: 400 })
+      }
+      updates.needs_rescue_note = updates.needs_rescue_note.trim() || null
+    }
+    if ('needs_rescue_by' in updates && updates.needs_rescue_by !== null) {
+      if (typeof updates.needs_rescue_by !== 'string' || Number.isNaN(Date.parse(updates.needs_rescue_by))) {
+        return NextResponse.json({ error: 'Invalid needs_rescue_by value' }, { status: 400 })
+      }
     }
     if ('color' in updates && updates.color !== null && !Array.isArray(updates.color)) {
       return NextResponse.json({ error: 'Invalid color value' }, { status: 400 })

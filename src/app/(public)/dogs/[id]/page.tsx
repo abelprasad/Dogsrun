@@ -164,7 +164,8 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
                   )}
                   <p className="mt-2">
                     Is this your shelter?{' '}
-                    <Link href="/register?type=shelter" className="font-bold text-[#c08a3e] underline">Register to claim this listing</Link>
+                    <Link href={`/dashboard/claim/${dog.unclaimed_shelter_id}`} className="font-bold text-[#c08a3e] underline">Claim this listing</Link>
+                    {' '}(sign in as a shelter, or <Link href="/register?type=shelter" className="underline">register first</Link>)
                   </p>
                 </div>
               )}
