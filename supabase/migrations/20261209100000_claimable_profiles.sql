@@ -177,6 +177,10 @@ begin
   if stub.claimed_at is not null then
     raise exception 'unclaimed shelter % is already claimed', p_unclaimed_shelter_id;
   end if;
+  -- the dogs become an organization's public dogs: only a stub whose scraped data a human approved may go public
+  if stub.source_status <> 'approved' then
+    raise exception 'unclaimed shelter % is not approved (status %)', p_unclaimed_shelter_id, stub.source_status;
+  end if;
 
   if not exists (select 1 from public.organizations
                   where id = p_org_id and type = 'shelter' and approval_status = 'approved') then

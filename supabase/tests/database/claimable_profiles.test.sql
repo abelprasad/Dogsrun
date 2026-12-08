@@ -1,7 +1,7 @@
 -- pgTAP tests for the claimable shelter profiles schema (20261209*_*.sql).
 -- Run locally with: supabase test db      (local stack only; never --remote)
 begin;
-select plan(69);
+select plan(70);
 
 -- fixtures (rolled back at the end)
 insert into public.organizations (id, name, type, email, approval_status) values
@@ -201,6 +201,11 @@ select throws_like(
 select throws_like(
   $$ select public.transfer_claimed_shelter('00000000-0000-0000-0000-0000000000c4', '00000000-0000-0000-0000-0000000000a1') $$,
   '%no approved claim%', 'transfer refuses a stub with no approved claim');
+insert into public.claims (unclaimed_shelter_id, org_id, claimant_email, status)
+  values ('00000000-0000-0000-0000-0000000000c5', '00000000-0000-0000-0000-0000000000a1', 'pend@x.org', 'approved');
+select throws_like(
+  $$ select public.transfer_claimed_shelter('00000000-0000-0000-0000-0000000000c5', '00000000-0000-0000-0000-0000000000a1') $$,
+  '%not approved%', 'transfer refuses a stub whose source was never approved (it would publish its dogs)');
 select throws_like(
   $$ select public.transfer_claimed_shelter('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000b1') $$,
   '%not an approved shelter%', 'transfer refuses a rescue organization');

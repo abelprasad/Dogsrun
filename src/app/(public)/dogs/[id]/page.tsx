@@ -2,15 +2,16 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { supabaseAdmin } from '@/lib/supabase-server'
-import { daysUntilEuthanasia, daysLeftLabel, isDogUrgent } from '@/lib/urgency'
+import { daysUntilEuthanasia, daysLeftLabel, isDogUrgent, lastCheckedLabel } from '@/lib/urgency'
 import { PUBLIC_VISIBLE_STATUSES } from '@/lib/dog-status'
 
 export default async function PublicDogProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 
+  // public_dogs applies the publish rule (not hidden; active non-test organization or approved unclaimed shelter)
   const { data: dog } = await supabaseAdmin
-    .from('dogs')
-    .select('*, organizations(*)')
+    .from('public_dogs')
+    .select('*')
     .eq('id', id)
     .in('status', PUBLIC_VISIBLE_STATUSES)
     .single()
@@ -21,9 +22,14 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
     ? dog.description.replace(/\[pgeo:[A-Z0-9]+\]\s*/g, '').trim() || null
     : null
 
-  const locationLine = (dog.organizations?.city && dog.organizations?.state)
-    ? `${dog.organizations.city}, ${dog.organizations.state}`
+  const locationLine = (dog.owner_city && dog.owner_state)
+    ? `${dog.owner_city}, ${dog.owner_state}`
     : null
+  const ownerLine = [dog.owner_name, locationLine].filter(Boolean).join(' — ')
+
+  // Dogs listed from a shelter's public page carry attribution (plan decisions 8 and 10).
+  const sourceUrl = typeof dog.source_url === 'string' && /^https?:\/\//i.test(dog.source_url) ? dog.source_url : null
+  const lastChecked = lastCheckedLabel(dog.last_checked_at)
 
   const urgent = isDogUrgent(dog.status, dog.euthanasia_date)
   const daysLeft = daysUntilEuthanasia(dog.euthanasia_date)
@@ -79,9 +85,9 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
           <h1 className="text-[clamp(3.5rem,12vw,10rem)] font-black uppercase leading-[0.82] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]">
             {dog.name}
           </h1>
-          {locationLine && (
+          {ownerLine && (
             <p className="mt-4 text-sm font-bold uppercase tracking-[0.24em] text-[#f8f1e8]/70">
-              {dog.organizations?.name} — {locationLine}
+              {ownerLine}
             </p>
           )}
         </div>
@@ -140,8 +146,27 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
 
             <div className="card-craft mt-12 p-7">
               <p className="text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">Listed by</p>
-              <p className="mt-3 text-2xl font-black text-white">{dog.organizations?.name || 'Shelter partner'}</p>
+              <p className="mt-3 text-2xl font-black text-white">{dog.owner_name || 'Shelter partner'}</p>
               {locationLine && <p className="mt-1 text-sm uppercase tracking-[0.18em] text-[#f8f1e8]/50">{locationLine}</p>}
+              {dog.listed_from_public_info && (
+                <div className="mt-5 border-t border-white/10 pt-5 text-sm leading-6 text-[#f8f1e8]/60">
+                  <p>
+                    Listed from public information on {dog.owner_name ? `${dog.owner_name}’s` : 'the shelter’s'} website
+                    {lastChecked ? `, last checked ${lastChecked}` : ''}. DOGSRUN does not hold or reserve dogs, and details may have changed.
+                  </p>
+                  {sourceUrl && (
+                    <p className="mt-2">
+                      <a href={sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-bold text-[#c08a3e] underline">
+                        See this dog on the shelter&apos;s site →
+                      </a>
+                    </p>
+                  )}
+                  <p className="mt-2">
+                    Is this your shelter?{' '}
+                    <Link href="/register?type=shelter" className="font-bold text-[#c08a3e] underline">Register to claim this listing</Link>
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
