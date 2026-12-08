@@ -13,6 +13,10 @@
 --   policy, so only public-safe values go there. Internal data lives in separate tables.
 -- * Removal means hiding (dogs.status), never deleting an organization (CASCADE would delete its dogs).
 
+-- Fail fast instead of queueing behind live traffic on the dogs table (Squawk: require-lock-timeout).
+set lock_timeout = '5s';
+set statement_timeout = '60s';
+
 -- 1. Unclaimed shelters (one row per scraped source/shelter)
 create table public.unclaimed_shelters (
   id                      uuid primary key default gen_random_uuid(),
@@ -43,7 +47,7 @@ alter table public.unclaimed_shelters enable row level security;
 alter table public.dogs alter column shelter_id drop not null;
 
 alter table public.dogs
-  add column unclaimed_shelter_id uuid references public.unclaimed_shelters (id) on delete restrict,
+  add column unclaimed_shelter_id uuid,
   add column source               text,
   add column source_id            text,
   add column source_url           text,
@@ -53,9 +57,17 @@ alter table public.dogs
   add column needs_rescue_note    text,
   add column needs_rescue_by      date;
 
+-- Squawk (constraint-missing-not-valid / adding-foreign-key-constraint): on a live table add constraints
+-- NOT VALID first (brief lock), then VALIDATE (scans without blocking writes).
+alter table public.dogs
+  add constraint dogs_unclaimed_shelter_id_fkey
+  foreign key (unclaimed_shelter_id) references public.unclaimed_shelters (id) on delete restrict not valid;
+alter table public.dogs validate constraint dogs_unclaimed_shelter_id_fkey;
+
 alter table public.dogs
   add constraint dogs_exactly_one_owner
-  check ((shelter_id is not null) <> (unclaimed_shelter_id is not null));
+  check ((shelter_id is not null) <> (unclaimed_shelter_id is not null)) not valid;
+alter table public.dogs validate constraint dogs_exactly_one_owner;
 
 create unique index dogs_source_unique on public.dogs (source, source_id) where source is not null;
 create index dogs_unclaimed_shelter_idx on public.dogs (unclaimed_shelter_id) where unclaimed_shelter_id is not null;
