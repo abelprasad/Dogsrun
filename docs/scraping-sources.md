@@ -55,6 +55,14 @@ keys in a local `.env.local` — never commit them.
   (The Bond Between, 38131) — so the adapter reads the backing endpoint
   `GET /api/v3/available-animals/13458`.
 - Adapter: `src/lib/scraping/adapters/acct.ts` — source `acct-shelterluv`
+- Generic Shelterluv adapter: `createShelterluvAdapter({ source,
+  shelterName, shelterId })` in `adapters/shelterluv.ts`; `acct.ts` is
+  just ACCT's config. Known sources live in `src/lib/scraping/registry.ts`.
+  The endpoint has no total field (keys: `animals`, `show`), so
+  `reportedTotal()` is the count of dog rows in the same `animals` array
+  (126 on Dec 8, 2026); `checkCount()` flags dogs our mapping dropped, not
+  a mismatch with the public site. See `docs/petango-notes.md` for the
+  Petango generic-adapter research.
 - Dry run (Nov 11, 2026): 142 dogs seen, 142 unique, 0 exact duplicates,
   3.8s. Example: `ACCT-A-235558` (Mellonade, Mixed Breed, 5.05y, 40 lbs,
   female, 14 photos).
