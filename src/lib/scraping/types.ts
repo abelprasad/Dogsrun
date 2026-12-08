@@ -34,6 +34,7 @@ export type ScrapedDog = {
   intakeDate: string | null
   euthanasiaDate: string | null // ACCT urgent dogs only, when shown
   scrapedAt: string // ISO timestamp of this scrape
+  lastCheckedAt: string // ISO timestamp the source last confirmed this dog (== scrapedAt on a fresh scrape)
 }
 
 export interface ShelterAdapter {
@@ -41,6 +42,12 @@ export interface ShelterAdapter {
   shelterName: string
   /** Paginate until empty, polite delay. Throws AdapterBlockedError on a block. */
   listDogs(): Promise<ScrapedDog[]>
+  /**
+   * How many dogs the source itself says it has, when it exposes one
+   * (a total field or a countable list). Null when it does not. Compare
+   * against listDogs().length with checkCount().
+   */
+  reportedTotal?(): Promise<number | null>
 }
 
 /**

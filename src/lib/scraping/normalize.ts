@@ -188,6 +188,7 @@ export type RawScrapedDogInput = {
   intakeDate?: string | null
   euthanasiaDate?: string | null
   scrapedAt?: string
+  lastCheckedAt?: string
 }
 
 /**
@@ -209,6 +210,7 @@ export function normalizeScrapedDog(input: RawScrapedDogInput): ScrapedDog | nul
         .filter((u) => u.startsWith('http://') || u.startsWith('https://')),
     ),
   )
+  const scrapedAt = input.scrapedAt ?? new Date().toISOString()
   return {
     source: input.source,
     sourceId: input.sourceId.trim(),
@@ -225,6 +227,7 @@ export function normalizeScrapedDog(input: RawScrapedDogInput): ScrapedDog | nul
     status: input.status ?? 'available',
     intakeDate: input.intakeDate ?? null,
     euthanasiaDate: input.euthanasiaDate ?? null,
-    scrapedAt: input.scrapedAt ?? new Date().toISOString(),
+    scrapedAt,
+    lastCheckedAt: input.lastCheckedAt ?? scrapedAt,
   }
 }
