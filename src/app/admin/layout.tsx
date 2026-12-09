@@ -24,6 +24,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               Claims
             </Link>
             <Link
+              href="/admin/sources"
+              className="text-xs font-bold text-[#f5f0e8]/30 hover:text-[#f5f0e8]/70 uppercase tracking-[0.24em] transition-colors"
+            >
+              Sources
+            </Link>
+            <Link
               href={dashboardHref}
               className="text-xs font-bold text-[#f5f0e8]/30 hover:text-[#f5f0e8]/70 uppercase tracking-[0.24em] transition-colors"
             >
