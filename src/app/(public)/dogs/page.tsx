@@ -6,8 +6,10 @@ import Pagination from '@/components/ui/pagination'
 import BrowseFilters, { type UrgencyFilter } from '@/components/browse-filters'
 import { PUBLIC_VISIBLE_STATUSES } from '@/lib/dog-status'
 import { parsePageParam } from '@/lib/pagination'
+import { countDogOwners, isUuid, safeWebsiteUrl, sortShelters } from './browse-utils'
 
 const PAGE_SIZE = 12
+const DOG_OWNER_COUNT_PAGE_SIZE = 1000
 
 type Tab = 'dogs' | 'shelters' | 'rescues'
 
@@ -43,6 +45,12 @@ type PublicDogRow = Omit<DogCard, 'organizations'> & {
 
 interface ShelterCard extends OrganizationSummary {
   dog_count: number
+  kind: 'organization' | 'stub'
+  website_url: string | null
+}
+
+interface UnclaimedShelterSummary extends OrganizationSummary {
+  website_url: string | null
 }
 
 interface RescueCriteriaSummary {
@@ -67,7 +75,7 @@ const HERO: Record<Tab, { heading: string; sub: string }> = {
   },
   shelters: {
     heading: 'Shelters in the network.',
-    sub: 'Approved, verified shelters actively listing dogs for rescue.',
+    sub: 'Verified shelter partners and shelters listed from public adoption pages.',
   },
   rescues: {
     heading: 'Rescues in the network.',
@@ -82,12 +90,33 @@ function sanitizeQuery(q: string | undefined): string {
 export default async function BrowsePage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; page?: string; state?: string; q?: string; urgency?: string }>
+  searchParams: Promise<{
+    tab?: string
+    page?: string
+    state?: string
+    q?: string
+    urgency?: string
+    shelter_id?: string
+    unclaimed_shelter_id?: string
+  }>
 }) {
-  const { tab: tabParam, page: pageParam, state: stateParam, q: qParam, urgency: urgencyParam } = await searchParams
+  const {
+    tab: tabParam,
+    page: pageParam,
+    state: stateParam,
+    q: qParam,
+    urgency: urgencyParam,
+    shelter_id: shelterIdParam,
+    unclaimed_shelter_id: unclaimedShelterIdParam,
+  } = await searchParams
   const stateFilter = stateParam && stateParam.length === 2 ? stateParam.toUpperCase() : ''
   const tab: Tab = (tabParam === 'shelters' || tabParam === 'rescues') ? tabParam : 'dogs'
   const urgency: UrgencyFilter = urgencyParam === 'urgent' || urgencyParam === 'available' ? urgencyParam : 'all'
+  const shelterId = isUuid(shelterIdParam) ? shelterIdParam : null
+  const unclaimedShelterId = isUuid(unclaimedShelterIdParam) ? unclaimedShelterIdParam : null
+  const hasInvalidOwnerFilter =
+    (shelterIdParam !== undefined && !shelterId) ||
+    (unclaimedShelterIdParam !== undefined && !unclaimedShelterId)
   const query = sanitizeQuery(qParam)
   const page = parsePageParam(pageParam)
   const from = (page - 1) * PAGE_SIZE
@@ -99,6 +128,8 @@ export default async function BrowsePage({
     if (stateFilter) p.set('state', stateFilter)
     if (query) p.set('q', query)
     if (urgency !== 'all') p.set('urgency', urgency)
+    if (shelterId) p.set('shelter_id', shelterId)
+    if (unclaimedShelterId) p.set('unclaimed_shelter_id', unclaimedShelterId)
     for (const [k, v] of Object.entries(extra)) {
       if (v === null) p.delete(k)
       else p.set(k, v)
@@ -111,7 +142,7 @@ export default async function BrowsePage({
   let dogCount = 0
   let totalPages = 1
 
-  if (tab === 'dogs') {
+  if (tab === 'dogs' && !hasInvalidOwnerFilter) {
     // public_dogs applies the publish rule once: not hidden, and owned by an active non-test organization
     // or by an approved unclaimed shelter. Never query `dogs` directly for public pages.
     let dbQuery = supabaseAdmin
@@ -130,6 +161,8 @@ export default async function BrowsePage({
     }
 
     if (stateFilter) dbQuery = dbQuery.eq('owner_state', stateFilter)
+    if (shelterId) dbQuery = dbQuery.eq('shelter_id', shelterId)
+    if (unclaimedShelterId) dbQuery = dbQuery.eq('unclaimed_shelter_id', unclaimedShelterId)
     if (query) dbQuery = dbQuery.or(`name.ilike.%${query}%,breed.ilike.%${query}%`)
 
     const { data, count, error } = await dbQuery
@@ -164,20 +197,55 @@ export default async function BrowsePage({
       .order('name')
     if (stateFilter) shelterQuery = shelterQuery.eq('state', stateFilter)
     if (query) shelterQuery = shelterQuery.ilike('name', `%${query}%`)
-    const { data, error } = await shelterQuery
-    if (error) console.error('Shelters query failed:', error.message)
-    const shelterOrgs = (data || []) as OrganizationSummary[]
+    const stubQuery = supabaseAdmin
+      .from('unclaimed_shelters')
+      .select('id, name, city, state, website_url')
+      .eq('source_status', 'approved')
+      .is('opted_out_at', null)
+      .order('name')
+    let filteredStubQuery = stubQuery
+    if (stateFilter) filteredStubQuery = filteredStubQuery.eq('state', stateFilter)
+    if (query) filteredStubQuery = filteredStubQuery.ilike('name', `%${query}%`)
 
-    const counts = await Promise.all(
-      shelterOrgs.map(s =>
-        supabaseAdmin
-          .from('dogs')
-          .select('id', { count: 'exact', head: true })
-          .eq('shelter_id', s.id)
-          .in('status', PUBLIC_VISIBLE_STATUSES)
-      )
-    )
-    shelters = shelterOrgs.map((s, i) => ({ ...s, dog_count: counts[i].count || 0 }))
+    const [orgResult, stubResult] = await Promise.all([shelterQuery, filteredStubQuery])
+    if (orgResult.error) throw new Error(`Shelters query failed: ${orgResult.error.message}`)
+    if (stubResult.error) throw new Error(`Public shelter listings query failed: ${stubResult.error.message}`)
+
+    const shelterOrgs = (orgResult.data || []) as OrganizationSummary[]
+    const shelterStubs = (stubResult.data || []) as UnclaimedShelterSummary[]
+    const ownerRows: { shelter_id: string | null; unclaimed_shelter_id: string | null }[] = []
+    const firstOwnerPage = await supabaseAdmin
+      .from('public_dogs')
+      .select('shelter_id, unclaimed_shelter_id', { count: 'exact' })
+      .in('status', PUBLIC_VISIBLE_STATUSES)
+      .range(0, DOG_OWNER_COUNT_PAGE_SIZE - 1)
+    if (firstOwnerPage.error) throw new Error(`Shelter dog counts query failed: ${firstOwnerPage.error.message}`)
+    ownerRows.push(...(firstOwnerPage.data || []))
+
+    for (let from = DOG_OWNER_COUNT_PAGE_SIZE; from < (firstOwnerPage.count || 0); from += DOG_OWNER_COUNT_PAGE_SIZE) {
+      const { data, error } = await supabaseAdmin
+        .from('public_dogs')
+        .select('shelter_id, unclaimed_shelter_id')
+        .in('status', PUBLIC_VISIBLE_STATUSES)
+        .range(from, from + DOG_OWNER_COUNT_PAGE_SIZE - 1)
+      if (error) throw new Error(`Shelter dog counts query failed: ${error.message}`)
+      ownerRows.push(...(data || []))
+    }
+
+    const ownerCounts = countDogOwners(ownerRows)
+    shelters = sortShelters([
+      ...shelterOrgs.map(s => ({
+        ...s,
+        kind: 'organization' as const,
+        website_url: null,
+        dog_count: ownerCounts.get(s.id) || 0,
+      })),
+      ...shelterStubs.map(s => ({
+        ...s,
+        kind: 'stub' as const,
+        dog_count: ownerCounts.get(s.id) || 0,
+      })),
+    ])
   }
 
   // ── Rescues ───────────────────────────────────────────────────────────────
@@ -236,7 +304,7 @@ export default async function BrowsePage({
               <Link
                 key={t.key}
                 href={baseParams({ tab: t.key, page: null })}
-                className={`px-6 py-3 text-xs font-black uppercase tracking-[0.2em] transition-colors ${
+                className={`px-4 py-3 text-xs font-black uppercase tracking-[0.2em] transition-colors sm:px-6 ${
                   tab === t.key
                     ? 'bg-[#c08a3e] text-[#140a08]'
                     : 'border border-white/15 text-[#f8f1e8]/50 hover:border-[#c08a3e]/60 hover:text-[#f8f1e8]'
@@ -387,37 +455,59 @@ export default async function BrowsePage({
         {tab === 'shelters' && (
           shelters.length > 0 ? (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {shelters.map((shelter) => (
-                <Link
-                  key={shelter.id}
-                  href="/dogs?tab=dogs"
-                  className="card-craft hover-lift hover-press group p-7 hover:border-[#c08a3e]/60"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-[#c08a3e] text-2xl font-black text-[#140a08]">
-                      {shelter.name?.[0] || 'S'}
+              {shelters.map((shelter) => {
+                const dogsHref = shelter.kind === 'organization'
+                  ? `/dogs?tab=dogs&shelter_id=${shelter.id}`
+                  : `/dogs?tab=dogs&unclaimed_shelter_id=${shelter.id}`
+                const websiteUrl = shelter.kind === 'stub' ? safeWebsiteUrl(shelter.website_url) : null
+                return (
+                  <article
+                    key={`${shelter.kind}-${shelter.id}`}
+                    className="card-craft hover-lift group p-7 hover:border-[#c08a3e]/60"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-[#c08a3e] text-2xl font-black text-[#140a08]">
+                        {shelter.name?.[0] || 'S'}
+                      </div>
+                      <span className={`border px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] ${
+                        shelter.kind === 'organization'
+                          ? 'border-[#c08a3e]/40 text-[#c08a3e]'
+                          : 'border-white/20 text-[#f8f1e8]/55'
+                      }`}>
+                        {shelter.kind === 'organization' ? 'Verified' : 'Listed from public adoption page'}
+                      </span>
                     </div>
-                    <span className="border border-[#c08a3e]/40 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#c08a3e]">
-                      Verified
-                    </span>
-                  </div>
-                  <h2 className="mt-5 text-2xl font-black tracking-tight text-white">{shelter.name}</h2>
-                  {(shelter.city || shelter.state) && (
-                    <p className="mt-1 text-sm text-[#f8f1e8]/50">
-                      {shelter.city}{shelter.city && shelter.state ? ', ' : ''}{shelter.state}
-                    </p>
-                  )}
-                  <div className="mt-6 flex items-end justify-between border-t border-white/10 pt-5">
-                    <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#f8f1e8]/40">Dogs listed</p>
-                      <p className="mt-1 text-4xl font-black text-[#c08a3e]">{shelter.dog_count}</p>
+                    <h2 className="mt-5 text-2xl font-black tracking-tight text-white">{shelter.name}</h2>
+                    {(shelter.city || shelter.state) && (
+                      <p className="mt-1 text-sm text-[#f8f1e8]/50">
+                        {shelter.city}{shelter.city && shelter.state ? ', ' : ''}{shelter.state}
+                      </p>
+                    )}
+                    {websiteUrl && (
+                      <a
+                        href={websiteUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-3 inline-block text-xs font-bold text-[#f8f1e8]/60 underline decoration-white/20 underline-offset-4 hover:text-[#c08a3e]"
+                      >
+                        Visit shelter website ↗
+                      </a>
+                    )}
+                    <div className="mt-6 flex items-end justify-between border-t border-white/10 pt-5">
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#f8f1e8]/40">Dogs listed</p>
+                        <p className="mt-1 text-4xl font-black text-[#c08a3e]">{shelter.dog_count}</p>
+                      </div>
+                      <Link
+                        href={dogsHref}
+                        className="text-xs font-black uppercase tracking-[0.18em] text-[#c08a3e] hover:underline"
+                      >
+                        View dogs →
+                      </Link>
                     </div>
-                    <span className="text-xs font-black uppercase tracking-[0.18em] text-[#c08a3e] group-hover:underline">
-                      View dogs →
-                    </span>
-                  </div>
-                </Link>
-              ))}
+                  </article>
+                )
+              })}
             </div>
           ) : (
             <div className="card-craft rule-double px-6 py-20 text-center">
