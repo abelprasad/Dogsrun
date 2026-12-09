@@ -6,6 +6,7 @@ import type { DogStatus } from '@/lib/dog-status'
 import EuthanasiaCountdown from '@/components/euthanasia-countdown'
 import { fetchDogWithShelter, rescueWasAlertedAboutDog } from '@/lib/data/dog-profile'
 import { hasSpecialNeeds } from '@/lib/special-needs'
+import { formatAge } from '@/lib/format-age'
 
 interface Dog {
   id: string
@@ -13,7 +14,7 @@ interface Dog {
   name: string
   breed: string
   mix: boolean
-  age_years: number
+  age_years: number | null
   weight_lbs: number
   sex: string
   color: string[] | null
@@ -82,7 +83,7 @@ export default async function DogProfilePage({ params }: { params: Promise<{ id:
                 <div className="p-8 space-y-8">
                   <div className="grid grid-cols-2 gap-y-6 gap-x-8">
                     {[
-                      { label: 'Age', value: dog.age_years ? `${dog.age_years}y` : '—' },
+                      { label: 'Age', value: formatAge(dog.age_years) },
                       { label: 'Sex', value: dog.sex || '—', capitalize: true },
                       { label: 'Weight', value: dog.weight_lbs ? `${dog.weight_lbs} lbs` : '—' },
                       { label: 'Color', value: dog.color?.length ? dog.color.join(', ') : '—', capitalize: true },

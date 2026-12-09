@@ -10,6 +10,7 @@ import Pagination from '@/components/ui/pagination'
 import { parsePageParam } from '@/lib/pagination'
 import { hasSpecialNeeds } from '@/lib/special-needs'
 import { ALERT_STATUS } from '@/lib/alert-status'
+import { formatAge } from '@/lib/format-age'
 
 const PAGE_SIZE = 10
 
@@ -64,7 +65,7 @@ export default async function MyDogsPage({ searchParams }: { searchParams: Promi
                     )}
                   </div>
                   <p className="text-sm text-[#5d6a64]">
-                    {dog.breed || 'Unknown breed'}{dog.mix ? ' mix' : ''}{dog.age_years ? ` · ${dog.age_years}y` : ''}{dog.sex ? ` · ${dog.sex}` : ''}{dog.weight_lbs ? ` · ${dog.weight_lbs} lbs` : ''}
+                    {dog.breed || 'Unknown breed'}{dog.mix ? ' mix' : ''} · {formatAge(dog.age_years, 'short')}{dog.sex ? ` · ${dog.sex}` : ''}{dog.weight_lbs ? ` · ${dog.weight_lbs} lbs` : ''}
                   </p>
                   {(() => {
                     const interested = (dog.alerts || []).filter((a: {status: string}) => a.status === ALERT_STATUS.RESPONDED).length

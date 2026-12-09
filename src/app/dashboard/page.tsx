@@ -7,6 +7,7 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 import PageHeader from '@/components/ui/page-header'
 import Button from '@/components/ui/button'
 import { ALERT_STATUS } from '@/lib/alert-status'
+import { formatAge } from '@/lib/format-age'
 
 export default async function DashboardPage() {
   const { org, isAdmin } = await requireAuthContext()
@@ -84,7 +85,7 @@ export default async function DashboardPage() {
                     <h2 className="text-base font-black text-[#13241d]">{dog.name}</h2>
                     <StatusBadge status={dog.status || 'available'} euthanasiaDate={dog.euthanasia_date} />
                   </div>
-                  <p className="text-xs text-[#5d6a64] mb-2">{dog.breed || 'Unknown breed'}{dog.age_years ? ` · ${dog.age_years}y` : ''}</p>
+                  <p className="text-xs text-[#5d6a64] mb-2">{dog.breed || 'Unknown breed'} · {formatAge(dog.age_years, 'short')}</p>
                   {(() => {
                     const interested = (dog.alerts || []).filter((a: { status: string }) => a.status === ALERT_STATUS.RESPONDED).length
                     return interested > 0 ? (
