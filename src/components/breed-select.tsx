@@ -65,10 +65,13 @@ interface BreedSelectProps {
   placeholder?: string
   className?: string
   id?: string
+  required?: boolean
+  invalid?: boolean
+  describedBy?: string
 }
 
 // REVIEW: custom combobox; native <input list> + <datalist> does this. The "X mix" entries above are redundant with the mix checkbox and substring matching.
-export default function BreedSelect({ value, onChange, placeholder = 'Search breed...', className = '', id }: BreedSelectProps) {
+export default function BreedSelect({ value, onChange, placeholder = 'Search breed...', className = '', id, required, invalid, describedBy }: BreedSelectProps) {
   const [query, setQuery] = useState(value)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -114,12 +117,15 @@ export default function BreedSelect({ value, onChange, placeholder = 'Search bre
         role="combobox"
         aria-expanded={open}
         aria-autocomplete="list"
+        aria-required={required || undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         type="text"
         value={query}
         onChange={handleInputChange}
         onFocus={() => setOpen(true)}
         placeholder={placeholder}
-        className="w-full border border-[#13241d]/20 bg-[#fffaf2] px-4 py-3 text-sm text-[#13241d] placeholder-[#5d6a64]/50 transition-all focus:border-[#c08a3e] focus:outline-none focus:ring-1 focus:ring-[#c08a3e]"
+        className={`w-full border bg-[#fffaf2] px-4 py-3 text-sm ${invalid ? 'border-red-600' : 'border-[#13241d]/20'}  text-[#13241d] placeholder-[#5d6a64]/50 transition-all focus:border-[#c08a3e] focus:outline-none focus:ring-1 focus:ring-[#c08a3e]`}
       />
       {open && (
         <div role="listbox" className="absolute z-50 mt-1 w-full border border-[#13241d]/20 bg-[#fffaf2] shadow-lg max-h-56 overflow-y-auto">

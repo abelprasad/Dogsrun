@@ -194,7 +194,7 @@ export default function AdminDogsTable() {
                     ) : (
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-[#f8f1e8]/55">
-                          {dog.euthanasia_date ? parseLocalDate(dog.euthanasia_date).toLocaleDateString() : '—'}
+                          {parseLocalDate(dog.euthanasia_date)?.toLocaleDateString() ?? '—'}
                         </span>
                         <button
                           onClick={() => { setEditingDate(dog.id); setDateValue(dog.euthanasia_date?.split('T')[0] ?? '') }}

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServerClient, supabaseAdmin } from '@/lib/supabase-server'
 import { VALID_DOG_STATUSES } from '@/lib/dog-status'
 import { classifyDog } from '@/lib/classify'
+import { REQUIRED_DOG_FIELD_ERRORS } from '@/lib/dog-form'
 
 const EDITABLE_DOG_FIELDS = [
   'name',
@@ -47,12 +48,18 @@ export async function POST(req: NextRequest) {
 
     const { data: org } = await supabaseAdmin
       .from('organizations')
-      .select('id')
+      .select('id, approval_status')
       .eq('id', user.id)
       .single()
 
     if (!org) {
       return NextResponse.json({ error: 'Organization not found' }, { status: 403 })
+    }
+    if (org.approval_status !== 'approved') {
+      return NextResponse.json(
+        { error: 'Your shelter account is awaiting approval. You can edit dogs once it is approved.', code: 'awaiting_approval' },
+        { status: 403 },
+      )
     }
 
     const { data: dog } = await supabaseAdmin
@@ -70,6 +77,14 @@ export async function POST(req: NextRequest) {
       if (field in updateFields) updates[field] = updateFields[field]
     }
 
+    // Mandatory fields can never be blanked: name, breed and state, when sent, must be non-empty text (trimmed).
+    for (const field of ['name', 'breed', 'state'] as const) {
+      if (field in updates) {
+        const value = typeof updates[field] === 'string' ? (updates[field] as string).trim() : ''
+        if (!value) return NextResponse.json({ error: `${field} is required`, fieldErrors: { [field]: REQUIRED_DOG_FIELD_ERRORS[field] } }, { status: 400 })
+        updates[field] = value
+      }
+    }
     if ('sex' in updates && typeof updates.sex === 'string' && !VALID_SEXES.has(updates.sex)) {
       return NextResponse.json({ error: 'Invalid sex value' }, { status: 400 })
     }

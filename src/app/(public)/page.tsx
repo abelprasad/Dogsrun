@@ -38,13 +38,14 @@ const btnOutline =
   "inline-flex min-h-12 items-center justify-center gap-3 border-2 border-rust px-8 py-3 text-sm font-black uppercase tracking-[0.16em] text-rust transition hover:bg-rust hover:text-white";
 
 export default async function Home() {
-  // Dogs on the clock: urgent status or a scheduled euthanasia date, soonest first.
+  // Dogs on the clock: urgent status or a scheduled euthanasia date, soonest first. Same set and source as
+  // /dogs?urgency=urgent (public_dogs applies the publish rule), so the home links never open an empty list.
   const { data } = await supabaseAdmin
-    .from("dogs")
+    .from("public_dogs")
     .select("id, name, breed, photo_url, status, euthanasia_date")
     .in("status", PUBLIC_VISIBLE_STATUSES)
-    .not("euthanasia_date", "is", null)
-    .order("euthanasia_date", { ascending: true })
+    .or("status.eq.urgent,euthanasia_date.not.is.null")
+    .order("euthanasia_date", { ascending: true, nullsFirst: false })
     .limit(8);
 
   const onTheClock = (data || [])
@@ -86,10 +87,12 @@ export default async function Home() {
               <Link href="/register" className={btnAmber}>
                 Start matching
               </Link>
-              <Link href="/dogs?urgency=urgent" className={btnOutline}>
-                <span className="animate-pulse-dot h-2 w-2 rounded-full bg-current" />
-                Dogs on the clock
-              </Link>
+              {onTheClock.length > 0 && (
+                <Link href="/dogs?urgency=urgent" className={btnOutline}>
+                  <span className="animate-pulse-dot h-2 w-2 rounded-full bg-current" />
+                  Dogs on the clock
+                </Link>
+              )}
             </div>
           </div>
 
