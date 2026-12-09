@@ -9,6 +9,8 @@ enter in waves of about 10. Wave 1 has five sources: three Shelterluv
 shelters and BARCS and AWA on Petango. PSPCA is in the registry but not in
 an approved wave. Six additional Petango sources are registered in wave 2.
 Seven Shelterluv sources are registered in wave 3.
+Seven additional Shelterluv sources that met the live dry-run threshold
+are registered in wave 4.
 
 ## Wave 1
 
@@ -42,6 +44,18 @@ Seven Shelterluv sources are registered in wave 3.
 | `houstonhumane-shelterluv` | Houston Humane Society | Houston, TX | 100000960 | `HHTX-A-` | 138 | https://www.houstonhumane.org/adopt-a-pet/dog-adoptables | Adopt path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
 | `anticruelty-shelterluv` | Anti-Cruelty | Chicago, IL | 100000846 | `ACIL-A-` | 20 | https://anticruelty.org/adoptable-backup | Adopt path allowed; search=yes, ai-train=no, use=reference | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
 | `angelcitypits-shelterluv` | Angel City Pit Bulls | Los Angeles, CA | 1091 | `ACPB-A-` | 27 | https://www.angelcitypits.org/available-dogs | Adopt path allowed; 10-second crawl delay | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+
+## Wave 4
+
+| Source key | Shelter | City, state | GID | Animal-ID prefix | Dogs seen, dry run | Adopt page | robots.txt | Terms status |
+|---|---|---|---:|---|---:|---|---|---|
+| `highcountry-shelterluv` | High Country Humane | Flagstaff, AZ | 13575 | `HCHF-A-` | 97 | https://highcountryhumane.org/adopt-dog/ | Public path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `pawsatlanta-shelterluv` | PAWS Atlanta | Atlanta, GA | 13912 | `PATL-A-` | 69 | https://www.pawsatlanta.org/adopt/dogs | No applicable disallow | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `carteretcounty-shelterluv` | Carteret County Humane Society | Newport, NC | 100000209 | `TSNC-A-` | 59 | https://cchsshelter.com/dogs/ | Public path allowed; 30-second crawl delay | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `ashevillehumane-shelterluv` | Asheville Humane Society | Asheville, NC | 1579 | `AHS-A-` | 34 | https://www.ashevillehumane.org/adopt/dogs-adopt/ | Public path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `etowahvalley-shelterluv` | Etowah Valley Humane Society | Cartersville, GA | 3951 | `EVHS-A-` | 29 | https://etowahvalleyhumane.org/adopt/adoptable-pets/ | Public path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `hstennessee-shelterluv` | Humane Society of the Tennessee Valley | Knoxville, TN | 100001653 | `HSTV-A-` | 19 | https://www.humanesocietytennessee.org/adoptable-pets/ | Public path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `hswestmi-shelterluv` | Humane Society of West Michigan | Grand Rapids, MI | 5968 | `HSWM-A-` | 18 | https://www.hswestmi.org/adoptabledogs | Public path allowed; dotbot crawl delay 10 seconds | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
 
 Notes:
 

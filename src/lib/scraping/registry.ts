@@ -78,6 +78,48 @@ export const ANGEL_CITY_PITS_CONFIG: ShelterluvConfig = {
   shelterId: 1091,
   idPattern: /^ACPB-A-\d+$/,
 }
+export const HIGH_COUNTRY_CONFIG: ShelterluvConfig = {
+  source: 'highcountry-shelterluv',
+  shelterName: 'High Country Humane',
+  shelterId: 13575,
+  idPattern: /^HCHF-A-\d+$/,
+}
+export const PAWS_ATLANTA_CONFIG: ShelterluvConfig = {
+  source: 'pawsatlanta-shelterluv',
+  shelterName: 'PAWS Atlanta',
+  shelterId: 13912,
+  idPattern: /^PATL-A-\d+$/,
+}
+export const CARTERET_COUNTY_CONFIG: ShelterluvConfig = {
+  source: 'carteretcounty-shelterluv',
+  shelterName: 'Carteret County Humane Society',
+  shelterId: 100000209,
+  idPattern: /^TSNC-A-\d+$/,
+}
+export const ASHEVILLE_HUMANE_CONFIG: ShelterluvConfig = {
+  source: 'ashevillehumane-shelterluv',
+  shelterName: 'Asheville Humane Society',
+  shelterId: 1579,
+  idPattern: /^AHS-A-\d+$/,
+}
+export const ETOWAH_VALLEY_CONFIG: ShelterluvConfig = {
+  source: 'etowahvalley-shelterluv',
+  shelterName: 'Etowah Valley Humane Society',
+  shelterId: 3951,
+  idPattern: /^EVHS-A-\d+$/,
+}
+export const HUMANE_SOCIETY_TENNESSEE_CONFIG: ShelterluvConfig = {
+  source: 'hstennessee-shelterluv',
+  shelterName: 'Humane Society of the Tennessee Valley',
+  shelterId: 100001653,
+  idPattern: /^HSTV-A-\d+$/,
+}
+export const HUMANE_SOCIETY_WEST_MI_CONFIG: ShelterluvConfig = {
+  source: 'hswestmi-shelterluv',
+  shelterName: 'Humane Society of West Michigan',
+  shelterId: 5968,
+  idPattern: /^HSWM-A-\d+$/,
+}
 
 export const SOURCES: readonly SourceEntry[] = [
   {
@@ -145,6 +187,48 @@ export const SOURCES: readonly SourceEntry[] = [
     platform: 'shelterluv',
     meta: { city: 'Los Angeles', state: 'CA', websiteUrl: 'https://www.angelcitypits.org/available-dogs' },
     create: (limits) => createShelterluvAdapter(ANGEL_CITY_PITS_CONFIG, limits),
+  },
+  {
+    key: HIGH_COUNTRY_CONFIG.source,
+    platform: 'shelterluv',
+    meta: { city: 'Flagstaff', state: 'AZ', websiteUrl: 'https://highcountryhumane.org/adopt-dog/' },
+    create: (limits) => createShelterluvAdapter(HIGH_COUNTRY_CONFIG, limits),
+  },
+  {
+    key: PAWS_ATLANTA_CONFIG.source,
+    platform: 'shelterluv',
+    meta: { city: 'Atlanta', state: 'GA', websiteUrl: 'https://www.pawsatlanta.org/adopt/dogs' },
+    create: (limits) => createShelterluvAdapter(PAWS_ATLANTA_CONFIG, limits),
+  },
+  {
+    key: CARTERET_COUNTY_CONFIG.source,
+    platform: 'shelterluv',
+    meta: { city: 'Newport', state: 'NC', websiteUrl: 'https://cchsshelter.com/dogs/' },
+    create: (limits) => createShelterluvAdapter(CARTERET_COUNTY_CONFIG, limits),
+  },
+  {
+    key: ASHEVILLE_HUMANE_CONFIG.source,
+    platform: 'shelterluv',
+    meta: { city: 'Asheville', state: 'NC', websiteUrl: 'https://www.ashevillehumane.org/adopt/dogs-adopt/' },
+    create: (limits) => createShelterluvAdapter(ASHEVILLE_HUMANE_CONFIG, limits),
+  },
+  {
+    key: ETOWAH_VALLEY_CONFIG.source,
+    platform: 'shelterluv',
+    meta: { city: 'Cartersville', state: 'GA', websiteUrl: 'https://etowahvalleyhumane.org/adopt/adoptable-pets/' },
+    create: (limits) => createShelterluvAdapter(ETOWAH_VALLEY_CONFIG, limits),
+  },
+  {
+    key: HUMANE_SOCIETY_TENNESSEE_CONFIG.source,
+    platform: 'shelterluv',
+    meta: { city: 'Knoxville', state: 'TN', websiteUrl: 'https://www.humanesocietytennessee.org/adoptable-pets/' },
+    create: (limits) => createShelterluvAdapter(HUMANE_SOCIETY_TENNESSEE_CONFIG, limits),
+  },
+  {
+    key: HUMANE_SOCIETY_WEST_MI_CONFIG.source,
+    platform: 'shelterluv',
+    meta: { city: 'Grand Rapids', state: 'MI', websiteUrl: 'https://www.hswestmi.org/adoptabledogs' },
+    create: (limits) => createShelterluvAdapter(HUMANE_SOCIETY_WEST_MI_CONFIG, limits),
   },
   ...PETANGO_SOURCES,
 ]

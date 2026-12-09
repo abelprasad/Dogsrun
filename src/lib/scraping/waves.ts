@@ -30,6 +30,15 @@ export const APPROVED_WAVES: Record<string, readonly string[]> = {
     'anticruelty-shelterluv',
     'angelcitypits-shelterluv',
   ],
+  'wave-4': [
+    'highcountry-shelterluv',
+    'pawsatlanta-shelterluv',
+    'carteretcounty-shelterluv',
+    'ashevillehumane-shelterluv',
+    'etowahvalley-shelterluv',
+    'hstennessee-shelterluv',
+    'hswestmi-shelterluv',
+  ],
 }
 
 export function isApprovedSource(key: string): boolean {

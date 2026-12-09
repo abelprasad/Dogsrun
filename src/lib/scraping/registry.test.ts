@@ -10,6 +10,13 @@ import {
   HOUSTON_HUMANE_CONFIG,
   ANTI_CRUELTY_CONFIG,
   ANGEL_CITY_PITS_CONFIG,
+  HIGH_COUNTRY_CONFIG,
+  PAWS_ATLANTA_CONFIG,
+  CARTERET_COUNTY_CONFIG,
+  ASHEVILLE_HUMANE_CONFIG,
+  ETOWAH_VALLEY_CONFIG,
+  HUMANE_SOCIETY_TENNESSEE_CONFIG,
+  HUMANE_SOCIETY_WEST_MI_CONFIG,
   SOURCES,
 } from './registry'
 import { isApprovedSource } from './waves'
@@ -28,6 +35,13 @@ describe('registry', () => {
       ['houstonhumane-shelterluv', 'shelterluv'],
       ['anticruelty-shelterluv', 'shelterluv'],
       ['angelcitypits-shelterluv', 'shelterluv'],
+      ['highcountry-shelterluv', 'shelterluv'],
+      ['pawsatlanta-shelterluv', 'shelterluv'],
+      ['carteretcounty-shelterluv', 'shelterluv'],
+      ['ashevillehumane-shelterluv', 'shelterluv'],
+      ['etowahvalley-shelterluv', 'shelterluv'],
+      ['hstennessee-shelterluv', 'shelterluv'],
+      ['hswestmi-shelterluv', 'shelterluv'],
       ['barcs-petango', 'petango'],
       ['awanj-petango', 'petango'],
       ['luzerne-petango', 'petango'],
@@ -90,6 +104,38 @@ describe('registry', () => {
       [HOUSTON_HUMANE_CONFIG, 'HHTX-A-254'],
       [ANTI_CRUELTY_CONFIG, 'ACIL-A-3040'],
       [ANGEL_CITY_PITS_CONFIG, 'ACPB-A-3700'],
+    ] as const
+    for (const [config, sourceId] of configs) {
+      expect(config.idPattern?.test(sourceId)).toBe(true)
+      expect(config.idPattern?.test('OTHER-A-1')).toBe(false)
+    }
+  })
+
+  it('approves only the seven qualified Round 3 shelters in wave 4', () => {
+    const wave4 = [
+      'highcountry-shelterluv',
+      'pawsatlanta-shelterluv',
+      'carteretcounty-shelterluv',
+      'ashevillehumane-shelterluv',
+      'etowahvalley-shelterluv',
+      'hstennessee-shelterluv',
+      'hswestmi-shelterluv',
+    ]
+    for (const key of wave4) expect(isApprovedSource(key)).toBe(true)
+    expect(isApprovedSource('coloradoanimalrescue-shelterluv')).toBe(false)
+    expect(isApprovedSource('tricountyhs-shelterluv')).toBe(false)
+    expect(isApprovedSource('elmbrook-shelterluv')).toBe(false)
+  })
+
+  it('uses only dry-run id prefixes as wrong-shelter guards for wave 4', () => {
+    const configs = [
+      [HIGH_COUNTRY_CONFIG, 'HCHF-A-5288'],
+      [PAWS_ATLANTA_CONFIG, 'PATL-A-472'],
+      [CARTERET_COUNTY_CONFIG, 'TSNC-A-1165'],
+      [ASHEVILLE_HUMANE_CONFIG, 'AHS-A-86195'],
+      [ETOWAH_VALLEY_CONFIG, 'EVHS-A-1906'],
+      [HUMANE_SOCIETY_TENNESSEE_CONFIG, 'HSTV-A-437'],
+      [HUMANE_SOCIETY_WEST_MI_CONFIG, 'HSWM-A-49662'],
     ] as const
     for (const [config, sourceId] of configs) {
       expect(config.idPattern?.test(sourceId)).toBe(true)
