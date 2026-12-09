@@ -5,19 +5,19 @@ import { ORG } from '@/lib/site-content'
 // M-F10: server component for static hero + info rail; interactive form is a client island.
 export default function ContactPage() {
   return (
-    <div className="bg-[#0b140e] text-[#f8f1e8]">
+    <div className="bg-cream text-ink">
       {/* ── HERO ── */}
       <header className="px-5 pb-16 pt-24 sm:px-10 sm:pt-32 lg:px-16">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">
-            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#a8583f]" />
+          <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
+            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             Get in touch
           </div>
           <h1 className="font-black uppercase leading-[0.82] tracking-tight">
-            <span className="block text-[clamp(3rem,10vw,9rem)] text-[#f8f1e8]">Say it</span>
-            <span className="block text-[clamp(3rem,10vw,9rem)] text-[#c08a3e]">fast.</span>
+            <span className="block text-[clamp(2.75rem,8vw,7rem)] text-ink-strong">Say it</span>
+            <span className="block text-[clamp(2.75rem,8vw,7rem)] text-amber-text">fast.</span>
           </h1>
-          <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-[#f8f1e8]/70">
+          <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-ink">
             Question, bug report, partnership, press — it lands in a human inbox.
             We reply as fast as we can.
           </p>
@@ -34,31 +34,31 @@ export default function ContactPage() {
 
           {/* Info rail */}
           <aside className="lg:col-span-1">
-            <div className="border-l-4 border-[#a8583f] bg-[#122016] p-8">
+            <div className="border-2 border-l-8 border-line border-l-rust bg-card p-8">
               <div className="space-y-8">
                 <div>
-                  <h3 className="mb-2 text-[10px] font-black uppercase tracking-[0.24em] text-[#c08a3e]">Email</h3>
-                  <a href={`mailto:${ADMIN_EMAIL}`} className="text-lg font-black text-[#f8f1e8] hover:text-[#c08a3e] hover:underline">
+                  <h3 className="mb-2 text-[11px] font-black uppercase tracking-[0.24em] text-amber-text">Email</h3>
+                  <a href={`mailto:${ADMIN_EMAIL}`} className="text-lg font-black text-link underline hover:text-ink-strong">
                     {ADMIN_EMAIL}
                   </a>
                 </div>
                 <div>
-                  <h3 className="mb-2 text-[10px] font-black uppercase tracking-[0.24em] text-[#c08a3e]">Phone</h3>
-                  <a href={ORG.phoneHref} className="text-lg font-black text-[#f8f1e8] hover:text-[#c08a3e]">
+                  <h3 className="mb-2 text-[11px] font-black uppercase tracking-[0.24em] text-amber-text">Phone</h3>
+                  <a href={ORG.phoneHref} className="text-lg font-black text-link underline hover:text-ink-strong">
                     {ORG.phone}
                   </a>
                 </div>
                 <div>
-                  <h3 className="mb-2 text-[10px] font-black uppercase tracking-[0.24em] text-[#c08a3e]">Mailing address</h3>
-                  <div className="text-sm leading-7 text-[#f8f1e8]/60">
-                    <p className="font-black text-[#f8f1e8]">{ORG.legalName}</p>
+                  <h3 className="mb-2 text-[11px] font-black uppercase tracking-[0.24em] text-amber-text">Mailing address</h3>
+                  <div className="text-sm leading-7 text-muted">
+                    <p className="font-black text-ink-strong">{ORG.legalName}</p>
                     {ORG.addressLines.map((line) => (
                       <p key={line}>{line}</p>
                     ))}
                   </div>
                 </div>
-                <div className="border-t border-white/10 pt-6">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#f8f1e8]/40">
+                <div className="border-t-2 border-line pt-6">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">
                     501(c)(3) nonprofit · EIN {ORG.ein}
                   </p>
                 </div>
