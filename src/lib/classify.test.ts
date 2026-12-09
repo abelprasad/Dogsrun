@@ -167,3 +167,9 @@ describe('age thresholds (years, via rounded months)', () => {
     expect(ageGroupOf(a as number | null)).toBe(expected)
   })
 })
+
+describe('robustness', () => {
+  it('does not throw on non-string breed values from a request body', () => {
+    expect(classifyDog({ breed: 42 as unknown as string })).toMatchObject({ breed_canonical: 'Unknown', breed_group: 'unknown' })
+  })
+})

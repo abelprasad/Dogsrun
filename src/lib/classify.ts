@@ -62,7 +62,7 @@ function titleCase(text: string): string {
 }
 
 function breedOf(raw: string | null | undefined): { name: string; group: BreedGroup } {
-  const simple = simplify(raw ?? '')
+  const simple = simplify(typeof raw === 'string' ? raw : '')
   if (UNKNOWN_WORDS.test(simple)) return { name: UNKNOWN_BREED_NAME, group: 'unknown' }
   if (MIXED_WORDS.test(simple)) return { name: MIXED_BREED_NAME, group: 'mixed' }
 

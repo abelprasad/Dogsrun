@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServerClient, supabaseAdmin } from '@/lib/supabase-server'
 import { VALID_DOG_STATUSES } from '@/lib/dog-status'
+import { classifyDog } from '@/lib/classify'
 
 const EDITABLE_DOG_FIELDS = [
   'name',
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
 
     const { data: dog } = await supabaseAdmin
       .from('dogs')
-      .select('shelter_id')
+      .select('shelter_id, breed, weight_lbs, age_years')
       .eq('id', dog_id)
       .single()
 
@@ -114,6 +115,16 @@ export async function POST(req: NextRequest) {
     }
     if ('color' in updates && updates.color !== null && !Array.isArray(updates.color)) {
       return NextResponse.json({ error: 'Invalid color value' }, { status: 400 })
+    }
+
+    // Internal classification: derived on the server from the merged breed/weight/age, never accepted from the
+    // request body (it is not in EDITABLE_DOG_FIELDS).
+    if ('breed' in updates || 'weight_lbs' in updates || 'age_years' in updates) {
+      Object.assign(updates, classifyDog({
+        breed: ('breed' in updates ? updates.breed : dog.breed) as string | null,
+        weight_lbs: ('weight_lbs' in updates ? updates.weight_lbs : dog.weight_lbs) as number | null,
+        age_years: ('age_years' in updates ? updates.age_years : dog.age_years) as number | null,
+      }))
     }
 
     const { error } = await supabaseAdmin
