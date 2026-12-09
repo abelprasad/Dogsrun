@@ -7,7 +7,9 @@
  * service-role key (Phase 1); this phase writes nothing to Supabase.
  */
 
-export type ScrapingSource = 'acct-shelterluv' | 'pspca-petango' | 'petfinder-api'
+// A source key is any string registered in src/lib/scraping/registry.ts ('acct-shelterluv', 'pspca-petango', ...).
+// It was a closed union; with many shelters the registry is the single list, so a new shelter is one registry entry.
+export type ScrapingSource = string
 // NOTE: 'petfinder-api' is RETIRED — Petfinder ended its API Dec 2, 2025
 // (verified Nov 11, 2026) and is removed as a feed. The value stays in
 // this union only so old rows still typecheck; no new code may use it
@@ -34,6 +36,7 @@ export type ScrapedDog = {
   intakeDate: string | null
   euthanasiaDate: string | null // ACCT urgent dogs only, when shown
   scrapedAt: string // ISO timestamp of this scrape
+  lastCheckedAt: string // ISO timestamp the source last confirmed this dog (== scrapedAt on a fresh scrape)
 }
 
 export interface ShelterAdapter {
@@ -41,6 +44,12 @@ export interface ShelterAdapter {
   shelterName: string
   /** Paginate until empty, polite delay. Throws AdapterBlockedError on a block. */
   listDogs(): Promise<ScrapedDog[]>
+  /**
+   * How many dogs the source itself says it has, when it exposes one
+   * (a total field or a countable list). Null when it does not. Compare
+   * against listDogs().length with checkCount().
+   */
+  reportedTotal?(): Promise<number | null>
 }
 
 /**

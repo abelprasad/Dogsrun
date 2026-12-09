@@ -4,8 +4,9 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 import { sendEmail } from '@/lib/resend'
 
 interface InterestAlert {
-  dogs: { name: string; shelter_id: string }
+  dogs: { id: string; name: string; shelter_id: string | null }
   organizations: { name: string; email: string }
+  rescue_id: string
 }
 
 /**
@@ -16,13 +17,28 @@ export async function notifyShelterOfInterest(alert: InterestAlert, { viaEmailMa
   const dog = alert.dogs
   const rescue = alert.organizations
 
+  // A dog listed from public info has no organization and no account to email. Record the request instead of
+  // dropping it; the "Ask about this dog" email to the shelter's public contact is sent by the outreach step
+  // (needs the sender, footer address and STOP handling decided), which reads rescue_requests where
+  // shelter_emailed_at is null. ponytail: record only, no email until the outreach step exists.
+  if (!dog.shelter_id) {
+    const { error } = await supabaseAdmin
+      .from('rescue_requests')
+      .upsert({ dog_id: dog.id, rescue_id: alert.rescue_id }, { onConflict: 'dog_id,rescue_id', ignoreDuplicates: true })
+    if (error) throw error
+    return
+  }
+
   const { data: shelter } = await supabaseAdmin
     .from('organizations')
     .select('name, email')
     .eq('id', dog.shelter_id)
     .single()
 
-  if (!shelter) return
+  if (!shelter) {
+    console.error('notifyShelterOfInterest: shelter not found for dog', dog.id)
+    return
+  }
 
   const safeRescueName = escapeHtml(rescue.name)
   const safeRescueEmail = escapeHtml(rescue.email)

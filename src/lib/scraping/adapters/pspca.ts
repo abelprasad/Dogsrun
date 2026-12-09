@@ -453,7 +453,8 @@ export class PspcaPetangoAdapter implements ShelterAdapter {
           'PSPCA list entries could not be read as dogs — treated as a failed run, not an empty shelter',
         )
       }
-      return dogs
+      const runAt = new Date().toISOString()
+      return dogs.map((dog) => ({ ...dog, scrapedAt: runAt, lastCheckedAt: runAt }))
     } finally {
       await browser.close()
     }

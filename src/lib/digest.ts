@@ -28,13 +28,16 @@ export async function getActiveCriteria(rescueId: string) {
 
 /** Available dogs from other shelters that match the criteria. `availableCount` distinguishes "no dogs" from "no matches". */
 export async function findDigestMatches(rescueId: string, criteria: DigestCriteria) {
+  // public_dogs = published dogs only (organization-owned and approved-stub dogs). `.neq('shelter_id', x)`
+  // alone would drop every stub dog: SQL `shelter_id <> x` is NULL when shelter_id is NULL.
   const { data: dogs } = await supabaseAdmin
-    .from('dogs')
-    .select('*, organizations(name)')
+    .from('public_dogs')
+    .select('*')
     .eq('status', 'available')
-    .neq('shelter_id', rescueId)
+    .or(`shelter_id.is.null,shelter_id.neq.${rescueId}`)
 
-  const available = (dogs ?? []) as DigestDog[]
+  const available = ((dogs ?? []) as (Omit<DigestDog, 'organizations'> & { owner_name: string | null })[])
+    .map(({ owner_name, ...d }) => ({ ...d, organizations: owner_name ? { name: owner_name } : null })) as DigestDog[]
   return {
     availableCount: available.length,
     matches: available.filter(dog => dogMatchesCriteria(dog, criteria)),

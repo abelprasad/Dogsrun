@@ -99,6 +99,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
+  // Instant alerts are for dogs an organization entered by hand, or flagged "needs rescue" (plan decision 7).
+  // A dog listed from public info (no owner yet) or synced from a source without the flag goes to the digest only.
+  if (!dog.shelter_id || (dog.source && !dog.needs_rescue)) {
+    return NextResponse.json({ message: 'Skipped: this dog is covered by the digest, not instant alerts', matches: 0 })
+  }
+
   const { data: criteriaList } = await supabaseAdmin
     .from('rescue_criteria')
     .select('*, organizations(id, name, email, approval_status, is_test, is_active)')

@@ -15,3 +15,12 @@ export function daysLeftLabel(days: number | null): string | null {
 export function isDogUrgent(status: string | null | undefined, euthanasiaDate: string | null | undefined): boolean {
   return status === 'urgent' || Boolean(euthanasiaDate);
 }
+
+/** "less than an hour ago" / "5 hours ago" / "3 days ago" for a last-checked timestamp; null when unknown. */
+export function lastCheckedLabel(iso: string | null | undefined): string | null {
+  if (!iso) return null
+  const hours = Math.floor((Date.now() - new Date(iso).getTime()) / 3_600_000)
+  if (hours < 1) return 'less than an hour ago'
+  if (hours < 48) return `${hours} hour${hours === 1 ? '' : 's'} ago`
+  return `${Math.floor(hours / 24)} days ago`
+}

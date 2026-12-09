@@ -20,7 +20,8 @@
  * Exit codes: 0 ok, 2 blocked/failed run (a failed sync, not an empty
  * import), 1 unexpected error.
  */
-import { ACCT_SOURCE, AcctShelterluvAdapter, MAX_DETAIL_FETCHES } from '../src/lib/scraping/adapters/acct'
+import { ACCT_SOURCE, createAcctAdapter, MAX_DETAIL_FETCHES } from '../src/lib/scraping/adapters/acct'
+import { checkCount } from '../src/lib/scraping/check-count'
 import { dedupeExact } from '../src/lib/scraping/dedup'
 import { AdapterBlockedError } from '../src/lib/scraping/types'
 
@@ -50,7 +51,7 @@ async function main(): Promise<void> {
       ? 'Mode: DRY RUN — prints what would be imported, imports nothing.'
       : 'Mode: LIVE — full list. Phase 0–1: still writes NOTHING to Supabase.',
   )
-  const adapter = new AcctShelterluvAdapter({ maxPages, maxDetailFetches: dryRun ? 5 : MAX_DETAIL_FETCHES })
+  const adapter = createAcctAdapter({ maxPages, maxDetailFetches: dryRun ? 5 : MAX_DETAIL_FETCHES })
   const startedAt = Date.now()
   let dogs
   try {
@@ -65,6 +66,9 @@ async function main(): Promise<void> {
   }
   const { unique, duplicates } = dedupeExact(dogs)
   const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1)
+  // Reuses the list endpoint's row count from the run above (no extra request).
+  const count = checkCount(dogs.length, await adapter.reportedTotal())
+  if (!count.ok) console.warn(`Count check: MISMATCH — ${count.message}`)
   const shown = limit === 0 ? unique : unique.slice(0, limit)
 
   if (json) {
@@ -73,6 +77,7 @@ async function main(): Promise<void> {
     console.log(
       `\nSeen: ${dogs.length} dogs | Unique: ${unique.length} | Exact duplicates dropped: ${duplicates.length} | ${elapsedSec}s`,
     )
+    if (count.ok) console.info(`Count check: OK (scraped ${count.scraped}, source reports ${count.reported ?? 'no total'})`)
     for (const dog of shown) {
       console.log(
         `- ${dog.name} | ${dog.sourceId} | ${dog.breed}${dog.mix ? ' (mix)' : ''} | ${formatAge(dog.ageYears)} | ${dog.sex} | ${dog.weightLbs ?? '?'} lbs | ${dog.photoUrls.length} photos | ${dog.sourceUrl}`,

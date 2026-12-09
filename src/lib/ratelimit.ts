@@ -61,7 +61,7 @@ function makeLimiter(maxRequests: number, window: LimiterWindow, prefix: string)
   }
   const num = parseInt(window)
   const ms = window.endsWith('m') ? num * 60 * 1000 : num * 60 * 60 * 1000
-  return new MemoryRatelimit(num, ms)
+  return new MemoryRatelimit(maxRequests, ms)
 }
 
 // M-S4: take the LAST XFF entry, not the first.
@@ -83,3 +83,4 @@ export const registerRatelimit = makeLimiter(3, '1 h', 'rl:register')
 export const alertsRatelimit = makeLimiter(10, '1 h', 'rl:alerts')
 export const respondRatelimit = makeLimiter(30, '1 h', 'rl:respond')
 export const adminEmailRatelimit = makeLimiter(20, '1 h', 'rl:admin-email')
+export const claimsRatelimit = makeLimiter(5, '1 h', 'rl:claims')

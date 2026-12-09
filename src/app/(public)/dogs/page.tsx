@@ -31,7 +31,14 @@ interface DogCard {
   euthanasia_date: string | null
   photo_url: string | null
   dogsrun_id: string | null
-  organizations: OrganizationSummary | null
+  organizations: Omit<OrganizationSummary, 'id'> | null
+}
+
+// Row shape of the public_dogs view (a dog plus its public owner, organization or unclaimed shelter).
+type PublicDogRow = Omit<DogCard, 'organizations'> & {
+  owner_name: string | null
+  owner_city: string | null
+  owner_state: string | null
 }
 
 interface ShelterCard extends OrganizationSummary {
@@ -105,11 +112,11 @@ export default async function BrowsePage({
   let totalPages = 1
 
   if (tab === 'dogs') {
+    // public_dogs applies the publish rule once: not hidden, and owned by an active non-test organization
+    // or by an approved unclaimed shelter. Never query `dogs` directly for public pages.
     let dbQuery = supabaseAdmin
-      .from('dogs')
-      .select('*, organizations!inner(name, city, state)', { count: 'exact' })
-      .eq('organizations.is_test', false)
-      .eq('organizations.is_active', true)
+      .from('public_dogs')
+      .select('*', { count: 'exact' })
       .order('euthanasia_date', { ascending: true, nullsFirst: false })
       .order('created_at', { ascending: false })
       .range(from, to)
@@ -122,16 +129,21 @@ export default async function BrowsePage({
       dbQuery = dbQuery.in('status', PUBLIC_VISIBLE_STATUSES)
     }
 
-    if (stateFilter) dbQuery = dbQuery.eq('organizations.state', stateFilter)
+    if (stateFilter) dbQuery = dbQuery.eq('owner_state', stateFilter)
     if (query) dbQuery = dbQuery.or(`name.ilike.%${query}%,breed.ilike.%${query}%`)
 
     const { data, count, error } = await dbQuery
     if (error) console.error('Dogs query failed:', error.message)
-    const rows = (data || []) as DogCard[]
+    const rows = (data || []) as PublicDogRow[]
     dogs = rows
-      .map((d) => {
+      .map(({ owner_name, owner_city, owner_state, ...d }) => {
         const daysLeft = daysUntilEuthanasia(d.euthanasia_date)
-        return { ...d, _daysLeft: daysLeft, _urgent: isDogUrgent(d.status, d.euthanasia_date) }
+        return {
+          ...d,
+          organizations: { name: owner_name, city: owner_city, state: owner_state },
+          _daysLeft: daysLeft,
+          _urgent: isDogUrgent(d.status, d.euthanasia_date),
+        }
       })
       .sort((a, b) => Number(b._urgent) - Number(a._urgent))
     dogCount = count || 0

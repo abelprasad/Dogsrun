@@ -34,6 +34,9 @@ interface Dog {
   other_issues_notes: string;
   intake_date: string | null;
   euthanasia_date: string | null;
+  needs_rescue?: boolean | null;
+  needs_rescue_note?: string | null;
+  needs_rescue_by?: string | null;
 }
 
 interface EditDogFormProps {
@@ -46,6 +49,12 @@ export default function EditDogForm({ dog }: EditDogFormProps) {
   const [photo, setPhoto] = useState<File | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ age_years?: string; weight_lbs?: string }>({});
   const toast = useToast();
+  // "Needs rescue" flag (plan decision 7): the only thing that triggers an instant alert for a synced dog.
+  const [rescue, setRescue] = useState({
+    needs_rescue: dog.needs_rescue ?? false,
+    needs_rescue_note: dog.needs_rescue_note ?? '',
+    needs_rescue_by: dog.needs_rescue_by ? dog.needs_rescue_by.split('T')[0] : '',
+  });
   const [form, setForm] = useState<DogFormValues>({
     name: dog.name || '',
     breed: dog.breed || '',
@@ -100,6 +109,9 @@ export default function EditDogForm({ dog }: EditDogFormProps) {
         dog_id: dog.id,
         ...form,
         ...normalizedOptionalFields(form),
+        needs_rescue: rescue.needs_rescue,
+        needs_rescue_note: rescue.needs_rescue ? rescue.needs_rescue_note || null : null,
+        needs_rescue_by: rescue.needs_rescue ? rescue.needs_rescue_by || null : null,
         photo_url,
       }),
     });
@@ -108,6 +120,14 @@ export default function EditDogForm({ dog }: EditDogFormProps) {
       const data = await response.json();
       toast.error(reportError(data.error ?? `update ${response.status}`, "Couldn't update dog — try again."));
     } else {
+      // Newly flagged: send the instant alert now (the alerts route dedupes per rescue and enforces the rules).
+      if (rescue.needs_rescue && !dog.needs_rescue) {
+        await fetch('/api/alerts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dog_id: dog.id }),
+        }).catch(() => {});
+      }
       router.push('/dashboard/dogs');
       router.refresh();
     }
@@ -229,6 +249,24 @@ export default function EditDogForm({ dog }: EditDogFormProps) {
         {form.other_issues && (
           <input type="text" placeholder="Describe the issue(s)..." value={form.other_issues_notes}
             onChange={e => setForm(f => ({ ...f, other_issues_notes: e.target.value }))} className={inputCls} />
+        )}
+      </div>
+
+      <div className="space-y-4">
+        <h3 className="text-lg font-bold text-[#13241d]">Needs a rescue</h3>
+        <label className="flex items-center gap-3 p-3 border border-[#13241d]/10 rounded-lg cursor-pointer hover:bg-[#f8f1e8] transition-colors">
+          <input type="checkbox" checked={rescue.needs_rescue}
+            onChange={e => setRescue(r => ({ ...r, needs_rescue: e.target.checked }))}
+            className="w-4 h-4 border-[#13241d]/30 text-[#c08a3e] focus:ring-[#c08a3e]" />
+          <span className="text-sm font-semibold text-[#13241d]">This dog needs a rescue (matching rescues get an instant alert)</span>
+        </label>
+        {rescue.needs_rescue && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="text" maxLength={500} placeholder="Why, in a sentence (optional)" value={rescue.needs_rescue_note}
+              onChange={e => setRescue(r => ({ ...r, needs_rescue_note: e.target.value }))} className={inputCls} />
+            <input type="date" aria-label="Needs a rescue by" value={rescue.needs_rescue_by}
+              onChange={e => setRescue(r => ({ ...r, needs_rescue_by: e.target.value }))} className={inputCls} />
+          </div>
         )}
       </div>
 

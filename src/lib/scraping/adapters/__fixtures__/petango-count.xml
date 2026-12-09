@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfXmlNode>
+  <XmlNode><adoptableSearch><ID>48236131</ID><Species>Dog</Species></adoptableSearch></XmlNode>
+  <XmlNode><adoptableSearch><ID>48594336</ID><Species>Dog</Species></adoptableSearch></XmlNode>
+  <XmlNode><adoptableSearch><ID>62192848</ID><Species>Dog</Species></adoptableSearch></XmlNode>
+  <XmlNode><adoptableSearch><ID>62196399</ID><Species>Dog</Species></adoptableSearch></XmlNode>
+  <XmlNode><adoptableSearch><ID>70000001</ID><Species>Cat</Species></adoptableSearch></XmlNode>
+  <XmlNode><adoptableSearch><ID>48236131</ID><Species>Dog</Species></adoptableSearch></XmlNode>
+  <XmlNode><adoptableSearch><ID>Dog42</ID><Species>Dog</Species></adoptableSearch></XmlNode>
+  <XmlNode />
+</ArrayOfXmlNode>
