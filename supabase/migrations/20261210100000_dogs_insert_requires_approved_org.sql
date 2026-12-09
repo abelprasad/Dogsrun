@@ -14,6 +14,7 @@
 -- The scraper / sync engine use service_role, which bypasses RLS, so it is unaffected.
 -- No REVOKE EXECUTE anywhere (Postgres 17.6.1.104 segfault, ADR-0002); this only replaces one policy.
 set local lock_timeout = '3s';
+set local statement_timeout = '5s';
 
 drop policy if exists "Shelters insert own dogs" on public.dogs;
 
