@@ -10,8 +10,8 @@
  *   `https://ws.petango.com/webservices/adoptablesearch/wsAdoptableAnimals2.aspx?species=Dog&...&authkey=<KEY>`.
  *   That page is server-rendered HTML, ONE page with every dog (97 for BARCS,
  *   no pagination), one `<li><div class="list-item">` per dog carrying id,
- *   name, sex, breed, age and the primary photo. It shows no total count, so
- *   reportedTotal() is null (nothing is invented).
+ *   name, sex, breed, age and the primary photo. It shows no total count;
+ *   reportedTotal() uses a separate XML service request.
  * - The public detail page `wsAdoptableAnimalDetails.aspx?id=<petId>` needs no
  *   authkey and adds description, color, intake date and every photo.
  * - Plain HTTP + HTML parsing, no browser.
@@ -37,6 +37,7 @@ import { normalizeScrapedDog, parseAgeYears } from '../normalize'
 import { detectBlock } from './shelterluv'
 
 export const PETANGO_BASE = 'https://ws.petango.com/webservices/adoptablesearch/'
+export const PETANGO_COUNT_URL = 'https://ws.petango.com/webservices/wsAdoption.asmx/AdoptableSearch'
 export const PETANGO_ID_PATTERN = /^\d+$/
 /** Polite delay between requests (plan: >= 1s). */
 export const POLITE_DELAY_MS = 1500
@@ -89,6 +90,119 @@ export function petangoListUrl(authkey: string): string {
     stageID: '',
   })
   return `${PETANGO_BASE}wsAdoptableAnimals2.aspx?${q.toString()}`
+}
+
+export function petangoCountUrl(authkey: string): string {
+  const q = new URLSearchParams({
+    authkey,
+    speciesID: 'Dog',
+    sex: 'A',
+    ageGroup: 'All',
+    location: '',
+    site: '',
+    onHold: 'A',
+    orderBy: 'ID',
+    primaryBreed: '',
+    secondaryBreed: '',
+    specialNeeds: '',
+    noDogs: '',
+    noCats: '',
+    noKids: '',
+    stageID: '',
+    featuredPet: 'Include',
+  })
+  return `${PETANGO_COUNT_URL}?${q.toString()}`
+}
+
+type XmlElement = { name: string; text: string; children: XmlElement[] }
+
+function decodeXmlText(value: string): string | null {
+  let invalid = false
+  const decoded = value.replace(/&([^;]+);/g, (entity, name: string) => {
+    if (name === 'amp') return '&'
+    if (name === 'lt') return '<'
+    if (name === 'gt') return '>'
+    if (name === 'quot') return '"'
+    if (name === 'apos') return "'"
+    const numeric = name.match(/^#(?:x([0-9a-f]+)|([0-9]+))$/i)
+    if (numeric) {
+      const codePoint = Number.parseInt(numeric[1] ?? numeric[2], numeric[1] ? 16 : 10)
+      if (codePoint <= 0x10ffff && !(codePoint >= 0xd800 && codePoint <= 0xdfff)) {
+        return String.fromCodePoint(codePoint)
+      }
+    }
+    invalid = true
+    return entity
+  })
+  const rawAmpersands = value.replace(/&(?:amp|lt|gt|quot|apos|#(?:x[0-9a-f]+|[0-9]+));/gi, '')
+  return invalid || rawAmpersands.includes('&') ? null : decoded
+}
+
+function parseXml(xml: string): XmlElement | null {
+  const tokens = /<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<[^>]*>|[^<]+/g
+  const stack: XmlElement[] = []
+  let root: XmlElement | null = null
+  let cursor = 0
+
+  for (const match of xml.matchAll(tokens)) {
+    if (match.index !== cursor) return null
+    cursor += match[0].length
+    const token = match[0]
+    if (token.startsWith('<?') || token.startsWith('<!--')) continue
+    if (token.startsWith('<![CDATA[')) {
+      if (stack.length === 0) return null
+      stack[stack.length - 1].text += token.slice(9, -3)
+      continue
+    }
+    if (token.startsWith('<!')) return null
+    if (token.startsWith('</')) {
+      const closing = token.match(/^<\/([A-Za-z_][\w:.-]*)\s*>$/)
+      if (!closing || stack.pop()?.name !== closing[1]) return null
+      continue
+    }
+    if (token.startsWith('<')) {
+      const opening = token.match(/^<([A-Za-z_][\w:.-]*)(?:\s+[^<>]*?)?\s*(\/?)>$/)
+      if (!opening) return null
+      const element: XmlElement = { name: opening[1], text: '', children: [] }
+      if (stack.length > 0) stack[stack.length - 1].children.push(element)
+      else if (root) return null
+      else root = element
+      if (!opening[2]) stack.push(element)
+      continue
+    }
+    if (stack.length === 0) {
+      if (token.trim()) return null
+      continue
+    }
+    const decoded = decodeXmlText(token)
+    if (decoded === null) return null
+    stack[stack.length - 1].text += decoded
+  }
+  if (cursor !== xml.length || stack.length !== 0 || !root) return null
+  return root
+}
+
+/** Return null unless the response is a clean Petango XML record set. */
+export function parsePetangoCountXml(xml: string): number | null {
+  const root = parseXml(xml)
+  if (!root || root.name.split(':').at(-1) !== 'ArrayOfXmlNode' || root.children.length === 0) return null
+
+  const dogIds = new Set<string>()
+  for (const wrapper of root.children) {
+    if (wrapper.name.split(':').at(-1) !== 'XmlNode') return null
+    if (wrapper.children.length === 0) continue
+    if (wrapper.children.length !== 1) return null
+    const record = wrapper.children[0]
+    if (record.name.split(':').at(-1) !== 'adoptableSearch') return null
+    const fields = (name: string) =>
+      record.children.filter((child) => child.name.split(':').at(-1) === name)
+    const ids = fields('ID')
+    const species = fields('Species')
+    if (ids.length !== 1 || species.length !== 1 || ids[0].children.length || species[0].children.length) return null
+    const id = ids[0].text.trim()
+    if (species[0].text.trim() === 'Dog' && PETANGO_ID_PATTERN.test(id)) dogIds.add(id)
+  }
+  return dogIds.size > 0 ? dogIds.size : null
 }
 
 function text(value: string): string {
@@ -248,26 +362,26 @@ export function createPetangoAdapter(config: PetangoConfig, options: PetangoOpti
     new AdapterBlockedError(config.source, reason, msg)
 
   /** One GET, spaced >= delay from the previous one. Throws AdapterBlockedError on a block. */
-  async function get(url: string, what: string): Promise<{ status: number; html: string }> {
+  async function get(url: string, what: string, accept = 'text/html'): Promise<{ status: number; body: string }> {
     const wait = lastRequestAt + delay - Date.now()
     if (wait > 0) await sleep(wait)
     lastRequestAt = Date.now()
     let status: number
-    let html: string
+    let body: string
     try {
       // The URL can carry the authkey, so no error message below ever includes it.
       const res = await doFetch(url, {
-        headers: { 'user-agent': USER_AGENT, accept: 'text/html' },
+        headers: { 'user-agent': USER_AGENT, accept },
         signal: AbortSignal.timeout(30000),
       })
       status = res.status
-      html = await res.text()
+      body = await res.text()
     } catch {
       throw blocked('network', `Petango ${what} request failed (network/timeout); run stopped`)
     }
-    const block = detectBlock(html, status)
+    const block = detectBlock(body, status)
     if (block) throw blocked(block, `Petango ${what} blocked (HTTP ${status}); run stopped, nothing imported`)
-    return { status, html }
+    return { status, body }
   }
 
   return {
@@ -283,7 +397,7 @@ export function createPetangoAdapter(config: PetangoConfig, options: PetangoOpti
       if (list.status !== 200) {
         throw blocked('unknown', `Petango list returned HTTP ${list.status}; run stopped`)
       }
-      const entries = parsePetangoListHtml(list.html).filter((e) => e.species === 'Dog')
+      const entries = parsePetangoListHtml(list.body).filter((e) => e.species === 'Dog')
       if (entries.length === 0) {
         throw blocked('zero-dogs', 'Petango list returned zero dogs (bad authkey or changed page); failed run, not an empty shelter')
       }
@@ -295,7 +409,7 @@ export function createPetangoAdapter(config: PetangoConfig, options: PetangoOpti
         if (i < maxDetails) {
           // Best-effort enrichment: a missing detail page never drops the dog, a block still stops the run.
           const res = await get(petangoDetailUrl(entry.sourceId), `detail ${entry.sourceId}`)
-          if (res.status === 200) detail = parsePetangoDetailHtml(res.html)
+          if (res.status === 200) detail = parsePetangoDetailHtml(res.body)
         }
         const dog = mapPetangoDog(config, entry, detail, runAt)
         if (dog) dogs.push(dog)
@@ -306,9 +420,20 @@ export function createPetangoAdapter(config: PetangoConfig, options: PetangoOpti
       return dogs
     },
 
-    // The embed shows no total, so there is nothing to compare against (null, not invented).
     async reportedTotal(): Promise<number | null> {
-      return null
+      const envName = petangoAuthkeyEnv(config.source)
+      const authkey = options.authkey ?? process.env[envName]
+      if (!authkey) throw new Error(`Missing Petango authkey: set ${envName} in .env.local`)
+
+      let response: { status: number; body: string }
+      try {
+        response = await get(petangoCountUrl(authkey), 'count', 'application/xml')
+      } catch (error) {
+        if (error instanceof AdapterBlockedError && error.reason === 'network') return null
+        throw error
+      }
+      if (response.status !== 200) return null
+      return parsePetangoCountXml(response.body)
     },
   }
 }

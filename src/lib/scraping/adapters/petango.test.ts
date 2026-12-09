@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { evaluateRun } from '../gate'
 import { AdapterBlockedError } from '../types'
 import {
   createPetangoAdapter,
   mapPetangoDog,
+  parsePetangoCountXml,
   parsePetangoDetailHtml,
   parsePetangoListHtml,
   petangoAuthkeyEnv,
+  petangoCountUrl,
   petangoDetailUrl,
   splitPetangoBreed,
 } from './petango'
@@ -16,6 +19,7 @@ import { PETANGO_SOURCES } from './petango-sources'
 // Fixtures are real BARCS pages fetched 2026-12-08, trimmed to 4 list rows, authkey replaced with REDACTED.
 const LIST = readFileSync(join(__dirname, '__fixtures__/petango-list.html'), 'utf8')
 const DETAIL = readFileSync(join(__dirname, '__fixtures__/petango-detail.html'), 'utf8')
+const COUNT = readFileSync(join(__dirname, '__fixtures__/petango-count.xml'), 'utf8')
 const CONFIG = { source: 'barcs-petango', shelterName: 'BARCS' }
 const res = (body: string, status = 200) => async () => new Response(body, { status })
 
@@ -110,12 +114,85 @@ describe('parsePetangoDetailHtml + mapPetangoDog', () => {
 })
 
 describe('createPetangoAdapter', () => {
-  it('lists dogs from the list page (no detail requests) and reports no total', async () => {
-    const adapter = createPetangoAdapter(CONFIG, { authkey: 'SECRETKEY', maxDetailFetches: 0, fetchFn: res(LIST) })
+  it('gets an independent XML total and verifies matching mapped dogs', async () => {
+    const urls: string[] = []
+    const fetchFn = (async (input: string | URL | Request) => {
+      const url = String(input)
+      urls.push(url)
+      return new Response(url.includes('wsAdoption.asmx') ? COUNT : LIST)
+    }) as typeof fetch
+    const adapter = createPetangoAdapter(CONFIG, {
+      authkey: 'SECRETKEY',
+      maxDetailFetches: 0,
+      politeDelayMs: 1000,
+      fetchFn,
+    })
     const dogs = await adapter.listDogs()
     expect(dogs).toHaveLength(4)
     expect(JSON.stringify(dogs)).not.toContain('SECRETKEY')
-    expect(await adapter.reportedTotal?.()).toBeNull()
+    const reported = await adapter.reportedTotal?.()
+    expect(reported).toBe(4)
+    expect(urls).toHaveLength(2)
+    expect(urls[1]).toBe(petangoCountUrl('SECRETKEY'))
+    expect(evaluateRun({ scraped: dogs, reportedTotal: reported ?? null, previousLiveCount: 0 })).toMatchObject({
+      ok: true,
+      countVerified: true,
+    })
+  })
+  it('makes a count mismatch fail the existing gate', async () => {
+    const mapped = parsePetangoListHtml(LIST)
+      .slice(0, 3)
+      .map((entry) => mapPetangoDog(CONFIG, entry, null))
+      .filter((dog) => dog !== null)
+    const reported = parsePetangoCountXml(COUNT)
+    const gate = evaluateRun({ scraped: mapped, reportedTotal: reported, previousLiveCount: 0 })
+    expect(gate.ok).toBe(false)
+    expect(gate.countVerified).toBe(false)
+    expect(gate.reasons.join(' ')).toMatch(/count check failed/)
+  })
+  it.each([
+    ['malformed XML', '<ArrayOfXmlNode><XmlNode><adoptableSearch><ID>12</ID><Species>Dog</XmlNode></ArrayOfXmlNode>'],
+    ['empty result', '<ArrayOfXmlNode></ArrayOfXmlNode>'],
+    ['changed root', '<Animals><XmlNode><adoptableSearch><ID>12</ID><Species>Dog</Species></adoptableSearch></XmlNode></Animals>'],
+    ['missing record fields', '<ArrayOfXmlNode><XmlNode><adoptableSearch><ID>12</ID></adoptableSearch></XmlNode></ArrayOfXmlNode>'],
+  ])('returns no total for %s', (_label, xml) => {
+    expect(parsePetangoCountXml(xml)).toBeNull()
+  })
+  it.each([
+    [429, ''],
+    [200, '<html>please solve the CAPTCHA</html>'],
+  ])('stops the run on a count block (HTTP %i)', async (status, body) => {
+    const blocked = createPetangoAdapter(CONFIG, {
+      authkey: 'SECRETKEY',
+      politeDelayMs: 1000,
+      fetchFn: res(body, status),
+    })
+    await expect(blocked.reportedTotal?.()).rejects.toBeInstanceOf(AdapterBlockedError)
+  })
+  it('returns no total for a non-200 or unavailable count response', async () => {
+    const unavailable = createPetangoAdapter(CONFIG, {
+      authkey: 'SECRETKEY',
+      politeDelayMs: 1000,
+      fetchFn: res('<html>temporarily unavailable</html>', 503),
+    })
+    expect(await unavailable.reportedTotal?.()).toBeNull()
+
+    const fetchFn = (async () => {
+      throw new Error('network unavailable')
+    }) as unknown as typeof fetch
+    const network = createPetangoAdapter(CONFIG, { authkey: 'SECRETKEY', fetchFn })
+    expect(await network.reportedTotal?.()).toBeNull()
+  })
+  it('stops the run on a blocked count endpoint', async () => {
+    const blocked = createPetangoAdapter(CONFIG, {
+      authkey: 'SECRETKEY',
+      politeDelayMs: 1000,
+      fetchFn: res('forbidden', 403),
+    })
+    await expect(blocked.reportedTotal?.()).rejects.toMatchObject({
+      name: 'AdapterBlockedError',
+      reason: 'http-403',
+    })
   })
   it('enriches from the keyless detail page', async () => {
     const urls: string[] = []
