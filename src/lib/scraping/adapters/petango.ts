@@ -11,7 +11,7 @@
  *   That page is server-rendered HTML, ONE page with every dog (97 for BARCS,
  *   no pagination), one `<li><div class="list-item">` per dog carrying id,
  *   name, sex, breed, age and the primary photo. It shows no total count;
- *   reportedTotal() uses a separate XML service request.
+ *   reportedTotal() requires a valid dog total from a separate XML request.
  * - The public detail page `wsAdoptableAnimalDetails.aspx?id=<petId>` needs no
  *   authkey and adds description, color, intake date and every photo.
  * - Plain HTTP + HTML parsing, no browser.
@@ -21,9 +21,9 @@
  * is never logged, never put in a URL we store (sourceUrl is the keyless detail
  * URL) and never committed.
  *
- * Safety rules (same as the other adapters): >= 1 s between requests; stop on
- * HTTP 403/429/CAPTCHA/bot challenge with AdapterBlockedError, no retry in the
- * same run, never solve a CAPTCHA; zero dogs is a failed run.
+ * Safety rules: >= 1 s between requests; identify as DOGSRUN, cap every
+ * response at 8 MiB, and stop on HTTP 403/429/CAPTCHA/bot challenge with
+ * AdapterBlockedError. No retry or CAPTCHA solving; zero dogs is a failed run.
  *
  * NOT checked: Petango's own terms of use (petango.com redirects to petplace.com).
  */
@@ -41,11 +41,12 @@ export const PETANGO_COUNT_URL = 'https://ws.petango.com/webservices/wsAdoption.
 export const PETANGO_ID_PATTERN = /^\d+$/
 /** Polite delay between requests (plan: >= 1s). */
 export const POLITE_DELAY_MS = 1500
+/** Bound list, detail, and count response buffering. */
+export const PETANGO_MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 /** Default detail-page enrichments per run (one request each). */
 export const MAX_DETAIL_FETCHES = 200
 
-const USER_AGENT =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+const USER_AGENT = 'DOGSRUN-scraper/0.1 (+https://dogsrun.org)'
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -361,23 +362,73 @@ export function createPetangoAdapter(config: PetangoConfig, options: PetangoOpti
   const blocked = (reason: ConstructorParameters<typeof AdapterBlockedError>[1], msg: string) =>
     new AdapterBlockedError(config.source, reason, msg)
 
+  async function readBody(response: Response, what: string): Promise<string> {
+    const reader = response.body?.getReader()
+    if (!reader) return ''
+
+    const chunks: Uint8Array[] = []
+    let size = 0
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        if (size + value.byteLength > PETANGO_MAX_RESPONSE_BYTES) {
+          const prefix = new Uint8Array(size)
+          let offset = 0
+          for (const chunk of chunks) {
+            prefix.set(chunk, offset)
+            offset += chunk.byteLength
+          }
+          const block = detectBlock(new TextDecoder().decode(prefix), response.status)
+          await reader.cancel().catch(() => undefined)
+          throw blocked(
+            block ?? 'site-changed',
+            block
+              ? `Petango ${what} blocked; run stopped, nothing imported`
+              : `Petango ${what} response exceeded ${PETANGO_MAX_RESPONSE_BYTES} bytes; run stopped`,
+          )
+        }
+        chunks.push(value)
+        size += value.byteLength
+      }
+    } finally {
+      reader.releaseLock()
+    }
+
+    const body = new Uint8Array(size)
+    let offset = 0
+    for (const chunk of chunks) {
+      body.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+    return new TextDecoder().decode(body)
+  }
+
   /** One GET, spaced >= delay from the previous one. Throws AdapterBlockedError on a block. */
   async function get(url: string, what: string, accept = 'text/html'): Promise<{ status: number; body: string }> {
     const wait = lastRequestAt + delay - Date.now()
     if (wait > 0) await sleep(wait)
     lastRequestAt = Date.now()
-    let status: number
-    let body: string
+    let res: Response
     try {
       // The URL can carry the authkey, so no error message below ever includes it.
-      const res = await doFetch(url, {
+      res = await doFetch(url, {
         headers: { 'user-agent': USER_AGENT, accept },
         signal: AbortSignal.timeout(30000),
       })
-      status = res.status
-      body = await res.text()
     } catch {
       throw blocked('network', `Petango ${what} request failed (network/timeout); run stopped`)
+    }
+    const status = res.status
+    const statusBlock = detectBlock('', status)
+    if (statusBlock) throw blocked(statusBlock, `Petango ${what} blocked (HTTP ${status}); run stopped, nothing imported`)
+
+    let body: string
+    try {
+      body = await readBody(res, what)
+    } catch (error) {
+      if (error instanceof AdapterBlockedError) throw error
+      throw blocked('network', `Petango ${what} response failed (network/timeout); run stopped`)
     }
     const block = detectBlock(body, status)
     if (block) throw blocked(block, `Petango ${what} blocked (HTTP ${status}); run stopped, nothing imported`)
@@ -420,20 +471,20 @@ export function createPetangoAdapter(config: PetangoConfig, options: PetangoOpti
       return dogs
     },
 
-    async reportedTotal(): Promise<number | null> {
+    async reportedTotal(): Promise<number> {
       const envName = petangoAuthkeyEnv(config.source)
       const authkey = options.authkey ?? process.env[envName]
       if (!authkey) throw new Error(`Missing Petango authkey: set ${envName} in .env.local`)
 
-      let response: { status: number; body: string }
-      try {
-        response = await get(petangoCountUrl(authkey), 'count', 'application/xml')
-      } catch (error) {
-        if (error instanceof AdapterBlockedError && error.reason === 'network') return null
-        throw error
+      const response = await get(petangoCountUrl(authkey), 'count', 'application/xml')
+      if (response.status !== 200) {
+        throw blocked('site-changed', `Petango count returned HTTP ${response.status}; run stopped`)
       }
-      if (response.status !== 200) return null
-      return parsePetangoCountXml(response.body)
+      const total = parsePetangoCountXml(response.body)
+      if (total === null) {
+        throw blocked('site-changed', 'Petango count response was empty or changed; run stopped')
+      }
+      return total
     },
   }
 }

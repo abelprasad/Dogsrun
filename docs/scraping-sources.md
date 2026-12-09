@@ -152,10 +152,11 @@ Any shelter that asks us to stop is paused the same day.
 
 Petango `reportedTotal()` makes one separate, key-protected GET per sync to
 `wsAdoption.asmx/AdoptableSearch` and counts unique records with a numeric
-ID and `Species` exactly `Dog`. Mixed-species records are filtered out;
-malformed, empty, changed, or unavailable responses produce no total, while
-403, 429, and CAPTCHA blocks stop the run. The existing count gate compares
-this independent total with mapped dogs before a source can publish.
+ID and `Species` exactly `Dog`. Mixed-species records are filtered out. A
+missing, malformed, changed, unavailable, or oversized count response fails
+the run before planning, so no dogs are written or hidden; 403, 429, and
+CAPTCHA blocks also stop the run. All Petango responses are capped at 8 MiB
+and use the honest `DOGSRUN-scraper/0.1 (+https://dogsrun.org)` User-Agent.
 
 Nothing in this section is legal advice.
 

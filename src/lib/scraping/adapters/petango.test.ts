@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { evaluateRun } from '../gate'
+import { planChanges } from '../plan'
 import { AdapterBlockedError } from '../types'
 import {
   createPetangoAdapter,
   mapPetangoDog,
+  PETANGO_MAX_RESPONSE_BYTES,
   parsePetangoCountXml,
   parsePetangoDetailHtml,
   parsePetangoListHtml,
@@ -116,6 +118,7 @@ describe('parsePetangoDetailHtml + mapPetangoDog', () => {
 describe('createPetangoAdapter', () => {
   it('gets an independent XML total and verifies matching mapped dogs', async () => {
     const urls: string[] = []
+    let userAgent: string | null = null
     const fetchFn = (async (input: string | URL | Request) => {
       const url = String(input)
       urls.push(url)
@@ -125,7 +128,10 @@ describe('createPetangoAdapter', () => {
       authkey: 'SECRETKEY',
       maxDetailFetches: 0,
       politeDelayMs: 1000,
-      fetchFn,
+      fetchFn: async (input, init) => {
+        userAgent = new Headers(init?.headers).get('user-agent')
+        return fetchFn(input, init)
+      },
     })
     const dogs = await adapter.listDogs()
     expect(dogs).toHaveLength(4)
@@ -134,6 +140,7 @@ describe('createPetangoAdapter', () => {
     expect(reported).toBe(4)
     expect(urls).toHaveLength(2)
     expect(urls[1]).toBe(petangoCountUrl('SECRETKEY'))
+    expect(userAgent).toBe('DOGSRUN-scraper/0.1 (+https://dogsrun.org)')
     expect(evaluateRun({ scraped: dogs, reportedTotal: reported ?? null, previousLiveCount: 0 })).toMatchObject({
       ok: true,
       countVerified: true,
@@ -169,19 +176,82 @@ describe('createPetangoAdapter', () => {
     })
     await expect(blocked.reportedTotal?.()).rejects.toBeInstanceOf(AdapterBlockedError)
   })
-  it('returns no total for a non-200 or unavailable count response', async () => {
+  it.each([
+    ['empty response', ''],
+    ['malformed XML', '<ArrayOfXmlNode><XmlNode><adoptableSearch><ID>12</ID><Species>Dog</XmlNode></ArrayOfXmlNode>'],
+    ['changed root', '<Animals><XmlNode><adoptableSearch><ID>12</ID><Species>Dog</Species></adoptableSearch></XmlNode></Animals>'],
+    ['HTTP 200 HTML error page', '<html><body>Application error</body></html>'],
+    ['DTD/entity response', '<!DOCTYPE ArrayOfXmlNode [<!ENTITY animal "Dog">]><ArrayOfXmlNode><XmlNode><adoptableSearch><ID>12</ID><Species>&animal;</Species></adoptableSearch></XmlNode></ArrayOfXmlNode>'],
+  ])('fails before a hide can be planned for %s', async (_label, body) => {
+    const adapter = createPetangoAdapter(CONFIG, {
+      authkey: 'SECRETKEY',
+      politeDelayMs: 1000,
+      fetchFn: res(body),
+    })
+    const scraped = parsePetangoListHtml(LIST)
+      .map((entry) => mapPetangoDog(CONFIG, entry, null))
+      .filter((dog) => dog !== null)
+    const existing = [{
+      id: 'existing-dog',
+      source_id: 'missing-from-current-list',
+      last_checked_at: '2030-01-01T00:00:00.000Z',
+      hidden_at: null,
+      status: 'available',
+    }]
+    let planned: ReturnType<typeof planChanges> | undefined
+    const runThroughAdapterContract = async () => {
+      const reported = await adapter.reportedTotal?.()
+      if (reported === undefined) throw new Error('Petango must supply a count')
+      planned = planChanges({ existing, scraped, previousOkAt: '2031-01-01T00:00:00.000Z' })
+      return planned
+    }
+
+    await expect(runThroughAdapterContract()).rejects.toBeInstanceOf(AdapterBlockedError)
+    expect(planned).toBeUndefined()
+    expect(existing[0].hidden_at).toBeNull()
+  })
+  it('fails when the independent count request is unavailable', async () => {
     const unavailable = createPetangoAdapter(CONFIG, {
       authkey: 'SECRETKEY',
       politeDelayMs: 1000,
       fetchFn: res('<html>temporarily unavailable</html>', 503),
     })
-    expect(await unavailable.reportedTotal?.()).toBeNull()
+    await expect(unavailable.reportedTotal?.()).rejects.toBeInstanceOf(AdapterBlockedError)
 
     const fetchFn = (async () => {
       throw new Error('network unavailable')
     }) as unknown as typeof fetch
     const network = createPetangoAdapter(CONFIG, { authkey: 'SECRETKEY', fetchFn })
-    expect(await network.reportedTotal?.()).toBeNull()
+    await expect(network.reportedTotal?.()).rejects.toBeInstanceOf(AdapterBlockedError)
+  })
+  it('rejects a valid XML response larger than the byte cap on every Petango endpoint', async () => {
+    const prefix = COUNT.trimEnd()
+    const bytes = new TextEncoder().encode(prefix).byteLength
+    const oversizedBody = `${prefix}${' '.repeat(PETANGO_MAX_RESPONSE_BYTES - bytes + 1)}`
+    expect(new TextEncoder().encode(oversizedBody).byteLength).toBeGreaterThan(PETANGO_MAX_RESPONSE_BYTES)
+
+    const count = createPetangoAdapter(CONFIG, {
+      authkey: 'SECRETKEY',
+      politeDelayMs: 1000,
+      fetchFn: res(oversizedBody),
+    })
+    await expect(count.reportedTotal?.()).rejects.toMatchObject({ reason: 'site-changed' })
+
+    const list = createPetangoAdapter(CONFIG, {
+      authkey: 'SECRETKEY',
+      politeDelayMs: 1000,
+      fetchFn: res(oversizedBody),
+    })
+    await expect(list.listDogs()).rejects.toMatchObject({ reason: 'site-changed' })
+
+    let request = 0
+    const detail = createPetangoAdapter(CONFIG, {
+      authkey: 'SECRETKEY',
+      maxDetailFetches: 1,
+      politeDelayMs: 1000,
+      fetchFn: (async () => new Response(++request === 1 ? LIST : oversizedBody)) as typeof fetch,
+    })
+    await expect(detail.listDogs()).rejects.toMatchObject({ reason: 'site-changed' })
   })
   it('stops the run on a blocked count endpoint', async () => {
     const blocked = createPetangoAdapter(CONFIG, {
