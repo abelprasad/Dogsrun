@@ -8,6 +8,7 @@
  * Exit codes: 0 ok or skipped, 2 blocked/failed run (nothing changed), 3 refused, 1 unexpected error.
  */
 import { createClient } from '@supabase/supabase-js'
+import { hostedRefusal } from '../src/lib/scraping/db-guard'
 import { getSource, SOURCES } from '../src/lib/scraping/registry'
 import { syncSource } from '../src/lib/scraping/sync'
 
@@ -22,17 +23,9 @@ if (!entry) {
 }
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? ''
-function isLocalUrl(raw: string): boolean {
-  try {
-    const u = new URL(raw)
-    return (u.protocol === 'http:' || u.protocol === 'https:') && ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(u.hostname) && !u.username && !u.password
-  } catch {
-    return false
-  }
-}
-const isLocal = isLocalUrl(url)
-if (!isLocal && process.env.DOGSRUN_ALLOW_HOSTED_SYNC !== 'yes-abel-approved') {
-  err('REFUSED: the database is not local. A hosted sync needs Abel\'s explicit yes (see the header of this script).')
+const refusal = hostedRefusal(url, process.env)
+if (refusal) {
+  err(refusal)
   process.exit(3)
 }
 

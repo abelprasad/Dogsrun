@@ -347,6 +347,11 @@ keys in a local `.env.local` — never commit them.
 - DOGSRUN account: not started. Use the consent path before any production
   run.
 
+## Scheduled sync
+
+A nightly GitHub Actions refresh of every approved source exists but is off until the owner enables it. How to
+enable it, the secret names, guard rails and the blocked-source runbook: `docs/scheduled-sync.md`.
+
 ## Adding a new source (checklist)
 
 0. Record the terms and robots check in this file first. No source enters a
