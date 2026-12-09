@@ -3,12 +3,15 @@ import Link from 'next/link'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { daysUntilEuthanasia, daysLeftLabel, isDogUrgent } from '@/lib/urgency'
 import Pagination from '@/components/ui/pagination'
+import Section from '@/components/ui/section'
+import Card from '@/components/ui/card'
 import BrowseFilters, { type UrgencyFilter } from '@/components/browse-filters'
 import { PUBLIC_VISIBLE_STATUSES } from '@/lib/dog-status'
 import { parsePageParam } from '@/lib/pagination'
 import { countDogOwners, isUuid, safeWebsiteUrl, sortShelters } from './browse-utils'
 import { formatAge } from '@/lib/format-age'
 import { US_STATE_NAMES } from '@/lib/us-states'
+import { dogSearchFilter } from '@/lib/search-terms'
 
 const PAGE_SIZE = 12
 const DOG_OWNER_COUNT_PAGE_SIZE = 1000
@@ -165,7 +168,8 @@ export default async function BrowsePage({
     if (stateFilter) dbQuery = dbQuery.eq('owner_state', stateFilter)
     if (shelterId) dbQuery = dbQuery.eq('shelter_id', shelterId)
     if (unclaimedShelterId) dbQuery = dbQuery.eq('unclaimed_shelter_id', unclaimedShelterId)
-    if (query) dbQuery = dbQuery.or(`name.ilike.%${query}%,breed.ilike.%${query}%`)
+    const searchFilter = dogSearchFilter(query)
+    if (searchFilter) dbQuery = dbQuery.or(searchFilter)
 
     const { data, count, error } = await dbQuery
     if (error) console.error('Dogs query failed:', error.message)
@@ -297,9 +301,12 @@ export default async function BrowsePage({
 
   const hero = HERO[tab]
   const filtersActive = Boolean(stateFilter || query || urgency !== 'all' || shelterId || unclaimedShelterId)
-  const emptyCard = 'border-2 border-line bg-card px-6 py-16 text-center'
+  const emptyCard = 'px-6 py-16 text-center'
+  const resultsLabel = tab === 'dogs' ? `${dogCount} ${dogCount === 1 ? 'dog' : 'dogs'}` : tab === 'shelters' ? `${shelters.length} shelters` : `${rescues.length} rescues`
   const emptyTitle = 'text-sm font-black uppercase tracking-[0.24em] text-amber-text'
   const emptyText = 'mx-auto mt-4 max-w-md text-base leading-7 text-muted'
+  const emptyLink =
+    'inline-flex min-h-11 items-center border-2 border-amber-text bg-amber px-5 py-2 text-xs font-black uppercase tracking-[0.14em] text-on-amber hover:brightness-95'
   const clearLink = (
     <Link
       href={`/dogs?tab=${tab}`}
@@ -312,8 +319,7 @@ export default async function BrowsePage({
   return (
     <div className="min-h-screen bg-cream text-ink">
       {/* Hero */}
-      <header className="border-b-2 border-line">
-        <div className="mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-10 lg:px-16">
+      <Section tone="page" first>
           <p className="mb-5 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
             <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             DOGSRUN Network
@@ -342,10 +348,10 @@ export default async function BrowsePage({
               </Link>
             ))}
           </div>
-        </div>
-      </header>
+      </Section>
 
-      <main className="mx-auto max-w-7xl px-5 py-10 sm:px-10 lg:px-16">
+      {/* Search and filters: their own band above the results */}
+      <Section tone="band" compact>
         <BrowseFilters
           tab={tab}
           currentState={stateFilter}
@@ -355,7 +361,10 @@ export default async function BrowsePage({
           shelterId={shelterId}
           unclaimedShelterId={unclaimedShelterId}
         />
+      </Section>
 
+      {/* Results */}
+      <Section tone="page" label={resultsLabel}>
         {tab === 'dogs' && (
           <>
             {dogs.length > 0 ? (
@@ -418,21 +427,29 @@ export default async function BrowsePage({
                   ))}
                 </ul>
 
-                <Pagination
-                  page={page}
-                  totalPages={totalPages}
-                  getHref={(p) => baseParams({ page: String(p) })}
-                  summary={<>Page {page} of {totalPages} · {dogCount} dogs</>}
-                />
               </>
             ) : (
-              <div className={emptyCard}>
+              <Card className={emptyCard}>
                 <p className={emptyTitle}>No dogs found</p>
                 <p className={emptyText}>
-                  {query ? `Nothing matches "${query}". Try a different name or breed.` : 'No dogs match these filters right now.'}
+                  No dogs match{' '}
+                  {[
+                    query && `"${query}"`,
+                    stateFilter && `in ${US_STATE_NAMES[stateFilter] ?? stateFilter}`,
+                    urgency !== 'all' && `(${urgency} only)`,
+                  ].filter(Boolean).join(' ') || 'these filters'}
+                  {' '}right now.
                 </p>
-                {filtersActive && clearLink}
-              </div>
+                <div className="mt-8 flex flex-wrap justify-center gap-3">
+                  {stateFilter && (
+                    <Link href={baseParams({ state: null, page: null })} className={emptyLink}>Search without the state filter</Link>
+                  )}
+                  {query && (
+                    <Link href={baseParams({ q: null, page: null })} className={emptyLink}>Clear the search</Link>
+                  )}
+                  <Link href="/dogs?tab=dogs" className={emptyLink}>Show all dogs</Link>
+                </div>
+              </Card>
             )}
           </>
         )}
@@ -495,13 +512,13 @@ export default async function BrowsePage({
               })}
             </ul>
           ) : (
-            <div className={emptyCard}>
+            <Card className={emptyCard}>
               <p className={emptyTitle}>No shelter partners</p>
               <p className={emptyText}>
                 {filtersActive ? 'No shelters match these filters.' : "Shelters appear here once approved by the DOGSRUN team."}
               </p>
               {filtersActive && clearLink}
-            </div>
+            </Card>
           )
         )}
 
@@ -549,16 +566,29 @@ export default async function BrowsePage({
               })}
             </ul>
           ) : (
-            <div className={emptyCard}>
+            <Card className={emptyCard}>
               <p className={emptyTitle}>No rescue partners</p>
               <p className={emptyText}>
                 {filtersActive ? 'No rescues match these filters.' : "Rescues appear here once approved by the DOGSRUN team."}
               </p>
               {filtersActive && clearLink}
-            </div>
+            </Card>
           )
         )}
-      </main>
+      </Section>
+
+      {/* Pagination: its own strip */}
+      {tab === 'dogs' && totalPages > 1 && (
+        <Section tone="band" compact>
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            getHref={(p) => baseParams({ page: String(p) })}
+            summary={<>Page {page} of {totalPages} · {dogCount} dogs</>}
+            className="flex flex-wrap items-center justify-between gap-4"
+          />
+        </Section>
+      )}
     </div>
   )
 }

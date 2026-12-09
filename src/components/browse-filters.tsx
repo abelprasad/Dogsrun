@@ -38,7 +38,7 @@ export default function BrowseFilters({
       action="/dogs"
       method="get"
       role="search"
-      className={`mb-10 grid grid-cols-1 items-end gap-3 ${
+      className={`grid grid-cols-1 items-end gap-3 ${
         tab === 'dogs' ? 'md:grid-cols-[1fr_14rem_12rem_auto]' : 'md:grid-cols-[1fr_14rem_auto]'
       }`}
     >

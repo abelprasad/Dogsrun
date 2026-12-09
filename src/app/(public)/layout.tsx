@@ -8,7 +8,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     <div className="theme-cream flex flex-1 flex-col bg-cream text-ink">
       <Navbar />
       <div className="flex-1">{children}</div>
-      <footer className="on-dark border-t-2 border-amber-text bg-ink px-8 py-8">
+      <footer className="on-dark border-t-4 border-amber-text bg-ink px-5 py-10 sm:px-8 sm:py-12">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col items-center justify-between gap-8 text-sm text-deep-text md:flex-row">
             <div className="flex items-center gap-2">
