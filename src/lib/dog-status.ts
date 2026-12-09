@@ -2,6 +2,8 @@
 // euthanasia risk thresholds (previously duplicated across status-badge,
 // euthanasia-countdown, the admin dogs table, and API routes).
 
+import { parseLocalDate } from './date-utils'
+
 export type DogStatus =
   | 'available'
   | 'pending'
@@ -53,8 +55,9 @@ export type RiskLevel = 'past-due' | 'critical' | 'at-risk' | 'safe'
 
 /** Shared euthanasia risk classification. */
 export function getRiskLevel(euthanasiaDate: string | null | undefined): RiskLevel {
-  if (!euthanasiaDate) return 'safe'
-  const diffHours = (new Date(euthanasiaDate).getTime() - Date.now()) / (1000 * 60 * 60)
+  const target = parseLocalDate(euthanasiaDate)
+  if (!target) return 'safe'
+  const diffHours = (target.getTime() - Date.now()) / (1000 * 60 * 60)
   if (diffHours <= 0) return 'past-due'
   if (diffHours <= RISK_CRITICAL_HOURS) return 'critical'
   return 'at-risk'

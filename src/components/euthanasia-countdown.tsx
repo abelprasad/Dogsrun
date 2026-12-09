@@ -7,7 +7,7 @@ import { getRiskLevel } from '@/lib/dog-status';
 function getCountdown(euthanasiaDate: string) {
   const now = new Date();
   const target = parseLocalDate(euthanasiaDate);
-  const diffMs = target.getTime() - now.getTime();
+  const diffMs = target ? target.getTime() - now.getTime() : NaN;
   const diffHours = diffMs / (1000 * 60 * 60);
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
   const diffHoursRemainder = Math.floor(diffHours % 24);
@@ -41,6 +41,7 @@ export default function EuthanasiaCountdown({ euthanasiaDate }: { euthanasiaDate
       </div>
     );
   }
+  if (!parseLocalDate(euthanasiaDate)) return null; // unparseable date: show nothing rather than NaN
   const countdown = getCountdown(euthanasiaDate);
   const { diffMs, diffDays, diffHoursRemainder, diffMins } = countdown;
   const risk = getRiskLevel(euthanasiaDate);
@@ -76,7 +77,7 @@ export default function EuthanasiaCountdown({ euthanasiaDate }: { euthanasiaDate
         </div>
         <div className="flex-1 text-right">
           <p className={`text-[10px] font-semibold ${isCritical ? 'text-red-400' : 'text-[#d8cfc2]'}`}>
-            {parseLocalDate(euthanasiaDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            {parseLocalDate(euthanasiaDate)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </p>
         </div>
       </div>
