@@ -28,25 +28,30 @@ function ratio(a: string, b: string): number {
 
 const WHITE = '#FFFFFF'
 // [foreground, background, minimum ratio]
+// Text tokens on every surface they can sit on: page cream, section band, card.
+const surfaces = ['cream', 'band', 'card']
+const textOnSurfaces: [string, number][] = [
+  ['ink', 4.5],
+  ['ink-strong', 4.5],
+  ['muted', 4.5],
+  ['hint', 4.5],
+  ['amber-text', 4.5],
+  ['rust', 4.5],
+  ['link', 4.5],
+  ['line', 3],
+  ['input-line', 3],
+  ['focus', 3],
+]
 const pairs: [string, string, number][] = [
-  [token('ink'), token('cream'), 4.5],
-  [token('ink-strong'), token('cream'), 4.5],
-  [token('muted'), token('cream'), 4.5],
-  [token('muted'), token('card'), 4.5],
-  [token('hint'), token('card'), 4.5],
-  [token('amber-text'), token('cream'), 4.5],
-  [token('amber-text'), token('card'), 4.5],
-  [token('rust'), token('cream'), 4.5],
-  [token('link'), token('cream'), 4.5],
+  ...textOnSurfaces.flatMap(([t, min]) =>
+    surfaces.map((s): [string, string, number] => [token(t), token(s), min]),
+  ),
   ['#1B1208', token('amber'), 4.5],
   [token('on-amber'), token('amber'), 4.5],
   [WHITE, token('green'), 4.5],
   [WHITE, token('rust'), 4.5],
   [token('cream'), token('ink'), 4.5],
   [token('deep-text'), token('ink'), 4.5],
-  [token('line'), token('cream'), 3],
-  [token('input-line'), token('card'), 3],
-  [token('focus'), token('cream'), 3],
 ]
 
 describe('palette contrast (WCAG 2.2)', () => {
@@ -55,7 +60,9 @@ describe('palette contrast (WCAG 2.2)', () => {
   })
 
   it('uses the approved values', () => {
-    expect(token('cream')).toBe('#F7F1E3')
+    expect(token('cream')).toBe('#EFE6D0')
+    expect(token('band')).toBe('#E6DBC2')
+    expect(token('card')).toBe('#FBF6EA')
     expect(token('amber')).toBe('#D99A2B')
     expect(token('focus')).toBe('#14532D')
   })
