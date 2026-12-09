@@ -11,7 +11,7 @@ import BreedSelect from '@/components/breed-select';
 import ColorPicker from '@/components/color-picker';
 import StateSelect from '@/components/state-select';
 import { uploadDogPhoto } from '@/lib/upload-photo';
-import { normalizedOptionalFields, validateDogForm, type DogFormValues } from '@/lib/dog-form';
+import { normalizedOptionalFields, validateDogForm, type DogFormErrors, type DogFormValues } from '@/lib/dog-form';
 import { SPECIAL_NEEDS } from '@/lib/special-needs';
 
 interface Dog {
@@ -39,6 +39,12 @@ interface Dog {
   needs_rescue_by?: string | null;
 }
 
+const FIELD_IDS = { name: 'edit-dog-name', breed: 'edit-primary-breed', state: 'edit-state', age_years: 'edit-age-years', weight_lbs: 'edit-weight-lbs' } as const;
+
+function RequiredMark() {
+  return <span className="text-red-700" aria-hidden="true">*</span>;
+}
+
 interface EditDogFormProps {
   dog: Dog;
 }
@@ -47,7 +53,7 @@ export default function EditDogForm({ dog }: EditDogFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<{ age_years?: string; weight_lbs?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<DogFormErrors>({});
   const toast = useToast();
   // "Needs rescue" flag (plan decision 7): the only thing that triggers an instant alert for a synced dog.
   const [rescue, setRescue] = useState({
@@ -83,6 +89,8 @@ export default function EditDogForm({ dog }: EditDogFormProps) {
     const validationErrors = validateDogForm(form);
     if (validationErrors) {
       setFieldErrors(validationErrors);
+      const first = (['name', 'breed', 'state', 'age_years', 'weight_lbs'] as const).find(k => validationErrors[k]);
+      if (first) document.getElementById(FIELD_IDS[first])?.focus();
       return;
     }
     setFieldErrors({});
@@ -117,7 +125,8 @@ export default function EditDogForm({ dog }: EditDogFormProps) {
     });
 
     if (!response.ok) {
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
+      if (data.fieldErrors) setFieldErrors(data.fieldErrors);
       toast.error(reportError(data.error ?? `update ${response.status}`, "Couldn't update dog — try again."));
     } else {
       // Newly flagged: send the instant alert now (the alerts route dedupes per rescue and enforces the rules).
@@ -135,16 +144,20 @@ export default function EditDogForm({ dog }: EditDogFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-[#fffaf2] rounded-lg border border-[#13241d]/15 p-8 space-y-8 shadow-none">
+    <form onSubmit={handleSubmit} noValidate className="bg-[#fffaf2] rounded-lg border border-[#13241d]/15 p-8 space-y-8 shadow-none">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label htmlFor="edit-dog-name" className={labelCls}>Dog Name</label>
-          <input id="edit-dog-name" type="text" placeholder="Buddy" value={form.name}
-            onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className={inputCls} />
+          <label htmlFor="edit-dog-name" className={labelCls}>Dog Name <RequiredMark /></label>
+          <input id="edit-dog-name" type="text" placeholder="Buddy" value={form.name} required
+            aria-invalid={fieldErrors.name ? true : undefined} aria-describedby={fieldErrors.name ? 'edit-dog-name-error' : undefined}
+            onChange={e => { setForm(f => ({ ...f, name: e.target.value })); setFieldErrors(f => ({ ...f, name: undefined })) }} className={inputCls} />
+          {fieldErrors.name && <p id="edit-dog-name-error" role="alert" className="mt-1.5 text-xs font-bold text-red-600">{fieldErrors.name}</p>}
         </div>
         <div>
-          <label htmlFor="edit-primary-breed" className={labelCls}>Primary Breed</label>
-          <BreedSelect id="edit-primary-breed" value={form.breed} onChange={val => setForm(f => ({ ...f, breed: val }))} placeholder="Search or type breed..." />
+          <label htmlFor="edit-primary-breed" className={labelCls}>Primary Breed <RequiredMark /></label>
+          <BreedSelect id="edit-primary-breed" value={form.breed} onChange={val => { setForm(f => ({ ...f, breed: val })); setFieldErrors(f => ({ ...f, breed: undefined })) }} placeholder="Search or type breed..."
+            required invalid={!!fieldErrors.breed} describedBy={fieldErrors.breed ? 'edit-primary-breed-error' : undefined} />
+          {fieldErrors.breed && <p id="edit-primary-breed-error" role="alert" className="mt-1.5 text-xs font-bold text-red-600">{fieldErrors.breed}</p>}
         </div>
       </div>
 
@@ -176,8 +189,10 @@ export default function EditDogForm({ dog }: EditDogFormProps) {
           </select>
         </div>
         <div>
-          <label htmlFor="edit-state" className={labelCls}>State</label>
-          <StateSelect id="edit-state" value={form.state} onChange={val => setForm(f => ({ ...f, state: val }))} />
+          <label htmlFor="edit-state" className={labelCls}>State <RequiredMark /></label>
+          <StateSelect id="edit-state" value={form.state} onChange={val => { setForm(f => ({ ...f, state: val })); setFieldErrors(f => ({ ...f, state: undefined })) }}
+            required invalid={!!fieldErrors.state} describedBy={fieldErrors.state ? 'edit-state-error' : undefined} />
+          {fieldErrors.state && <p id="edit-state-error" role="alert" className="mt-1.5 text-xs font-bold text-red-600">{fieldErrors.state}</p>}
         </div>
       </div>
 

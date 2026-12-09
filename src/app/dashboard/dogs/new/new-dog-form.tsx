@@ -9,15 +9,21 @@ import StateSelect from '@/components/state-select'
 import { useToast } from '@/components/toaster'
 import { reportError } from '@/lib/friendly-error'
 import { uploadDogPhoto } from '@/lib/upload-photo'
-import { normalizedOptionalFields, validateDogForm, type DogFormValues } from '@/lib/dog-form'
+import { normalizedOptionalFields, validateDogForm, type DogFormErrors, type DogFormValues } from '@/lib/dog-form'
 import { SPECIAL_NEEDS } from '@/lib/special-needs'
 
-export default function NewDogForm({ shelterId }: { shelterId: string }) {
+const FIELD_IDS = { name: 'new-dog-name', breed: 'new-primary-breed', state: 'new-state', age_years: 'new-age-years', weight_lbs: 'new-weight-lbs' } as const
+
+function RequiredMark() {
+  return <span className="text-red-700" aria-hidden="true">*</span>
+}
+
+export default function NewDogForm() {
   const router = useRouter()
   const toast = useToast()
   const [loading, setLoading] = useState(false)
   const [photo, setPhoto] = useState<File | null>(null)
-  const [fieldErrors, setFieldErrors] = useState<{ age_years?: string; weight_lbs?: string }>({})
+  const [fieldErrors, setFieldErrors] = useState<DogFormErrors>({})
   const [showSpecialNeeds, setShowSpecialNeeds] = useState(false)
   const [form, setForm] = useState<DogFormValues>({
     name: '', breed: '', mix: false, age_years: '', weight_lbs: '',
@@ -32,7 +38,12 @@ export default function NewDogForm({ shelterId }: { shelterId: string }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const validationErrors = validateDogForm(form)
-    if (validationErrors) { setFieldErrors(validationErrors); return }
+    if (validationErrors) {
+      setFieldErrors(validationErrors)
+      const first = (['name', 'breed', 'state', 'age_years', 'weight_lbs'] as const).find(k => validationErrors[k])
+      if (first) document.getElementById(FIELD_IDS[first])?.focus()
+      return
+    }
     setFieldErrors({})
     setLoading(true)
 
@@ -47,35 +58,32 @@ export default function NewDogForm({ shelterId }: { shelterId: string }) {
       photo_url = url
     }
 
-    const { data, error } = await supabase.from('dogs').insert({
-      name: form.name, breed: form.breed, mix: form.mix,
-      age_years: form.age_years ? parseFloat(form.age_years) : null,
-      weight_lbs: form.weight_lbs ? parseFloat(form.weight_lbs) : null,
-      sex: form.sex, description: form.description,
-      parvo: form.parvo, tripod: form.tripod, blind: form.blind,
-      other_issues: form.other_issues, other_issues_notes: form.other_issues_notes,
-      ...normalizedOptionalFields(form),
-      shelter_id: shelterId, status: 'available', photo_url,
-    }).select().single()
+    // The server re-checks the required fields and that the shelter is approved before inserting.
+    const res = await fetch('/api/dogs/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...form, ...normalizedOptionalFields(form), photo_url }),
+    })
+    const created = await res.json().catch(() => ({}))
 
-    if (error) {
-      toast.error(reportError(error, "Couldn't add dog — try again."))
+    if (!res.ok) {
+      if (created.fieldErrors) setFieldErrors(created.fieldErrors)
+      else if (created.code === 'awaiting_approval') toast.error(created.error)
+      else toast.error(reportError(created.error ?? `create ${res.status}`, "Couldn't add dog — try again."))
     } else {
-      if (data) {
-        // M-F2: check alert response — don't silently fail to notify rescues
-        try {
-          const alertRes = await fetch('/api/alerts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ dog_id: data.id }),
-          })
-          if (!alertRes.ok) {
-            toast.error('Dog posted, but rescue alerts failed to send — please retry from the dog page.')
-          }
-        } catch (alertError) {
-          console.error('Rescue alert request failed:', alertError)
+      // M-F2: check alert response — don't silently fail to notify rescues
+      try {
+        const alertRes = await fetch('/api/alerts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dog_id: created.id }),
+        })
+        if (!alertRes.ok) {
           toast.error('Dog posted, but rescue alerts failed to send — please retry from the dog page.')
         }
+      } catch (alertError) {
+        console.error('Rescue alert request failed:', alertError)
+        toast.error('Dog posted, but rescue alerts failed to send — please retry from the dog page.')
       }
       router.push('/dashboard/dogs')
     }
@@ -85,22 +93,28 @@ export default function NewDogForm({ shelterId }: { shelterId: string }) {
   return (
     <div className="min-h-screen bg-[#f5f0e8]">
       <main className="max-w-3xl mx-auto py-10 px-8">
-        <form onSubmit={handleSubmit} className="bg-[#fff9ef] outline outline-1 outline-[#13241d]/10 p-8 space-y-8">
+        <form onSubmit={handleSubmit} noValidate className="bg-[#fff9ef] outline outline-1 outline-[#13241d]/10 p-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label htmlFor="new-dog-name" className={labelCls}>Dog Name</label>
+              <label htmlFor="new-dog-name" className={labelCls}>Dog Name <RequiredMark /></label>
               <input
                 id="new-dog-name"
                 type="text"
                 placeholder="Buddy"
                 value={form.name}
-                onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                required
+                aria-invalid={fieldErrors.name ? true : undefined}
+                aria-describedby={fieldErrors.name ? 'new-dog-name-error' : undefined}
+                onChange={e => { setForm(f => ({ ...f, name: e.target.value })); setFieldErrors(f => ({ ...f, name: undefined })) }}
                 className={inputCls}
               />
+              {fieldErrors.name && <p id="new-dog-name-error" role="alert" className="mt-1.5 text-xs font-bold text-red-600">{fieldErrors.name}</p>}
             </div>
             <div>
-              <label htmlFor="new-primary-breed" className={labelCls}>Primary Breed</label>
-              <BreedSelect id="new-primary-breed" value={form.breed} onChange={val => setForm(f => ({ ...f, breed: val }))} placeholder="Search or type breed..." />
+              <label htmlFor="new-primary-breed" className={labelCls}>Primary Breed <RequiredMark /></label>
+              <BreedSelect id="new-primary-breed" value={form.breed} onChange={val => { setForm(f => ({ ...f, breed: val })); setFieldErrors(f => ({ ...f, breed: undefined })) }} placeholder="Search or type breed..."
+                required invalid={!!fieldErrors.breed} describedBy={fieldErrors.breed ? 'new-primary-breed-error' : undefined} />
+              {fieldErrors.breed && <p id="new-primary-breed-error" role="alert" className="mt-1.5 text-xs font-bold text-red-600">{fieldErrors.breed}</p>}
             </div>
           </div>
 
@@ -149,8 +163,10 @@ export default function NewDogForm({ shelterId }: { shelterId: string }) {
               </select>
             </div>
             <div>
-              <label htmlFor="new-state" className={labelCls}>State</label>
-              <StateSelect id="new-state" value={form.state} onChange={val => setForm(f => ({ ...f, state: val }))} />
+              <label htmlFor="new-state" className={labelCls}>State <RequiredMark /></label>
+              <StateSelect id="new-state" value={form.state} onChange={val => { setForm(f => ({ ...f, state: val })); setFieldErrors(f => ({ ...f, state: undefined })) }}
+                required invalid={!!fieldErrors.state} describedBy={fieldErrors.state ? 'new-state-error' : undefined} />
+              {fieldErrors.state && <p id="new-state-error" role="alert" className="mt-1.5 text-xs font-bold text-red-600">{fieldErrors.state}</p>}
             </div>
           </div>
 
