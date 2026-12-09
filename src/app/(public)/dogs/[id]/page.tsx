@@ -5,6 +5,8 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 import { daysUntilEuthanasia, daysLeftLabel, isDogUrgent, lastCheckedLabel } from '@/lib/urgency'
 import { PUBLIC_VISIBLE_STATUSES } from '@/lib/dog-status'
 import { formatAge } from '@/lib/format-age'
+import Section from '@/components/ui/section'
+import Card from '@/components/ui/card'
 
 export default async function PublicDogProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -47,10 +49,14 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
     ['Color', Array.isArray(dog.color) ? dog.color.join(', ') : (dog.color || '—')],
   ]
 
+  // Bands alternate page / band down the page, whether or not the urgency band shows.
+  let n = 0
+  const nextTone = () => (n++ % 2 === 0 ? 'page' : 'band') as 'page' | 'band'
+
   return (
     <div className="bg-cream text-ink">
       {/* ── TOP: the photo first and largest, the name and the action beside / under it. Nothing sits on the photo. ── */}
-      <header className="mx-auto max-w-7xl px-5 pb-10 pt-6 sm:px-10 lg:px-16">
+      <Section tone={nextTone()} first compact>
         <Link
           href="/dogs"
           className="inline-flex min-h-11 items-center text-xs font-black uppercase tracking-[0.18em] text-link hover:underline"
@@ -110,19 +116,25 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
             </p>
           </div>
         </div>
-      </header>
+      </Section>
 
       {/* ── URGENCY TIMELINE ── */}
       {urgent && timePct !== null && (
-        <section className="border-y-2 border-rust bg-card-alt py-8">
-          <div className="mx-auto max-w-7xl px-5 sm:px-10 lg:px-16">
+        <Section
+          tone={nextTone()}
+          accent="rust"
+          compact
+          label={
+            <>
+              <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
+              Time remaining
+            </>
+          }
+        >
+          <Card tone="rust">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-rust">
-                  <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
-                  Time remaining
-                </p>
-                <p className="mt-2 text-[clamp(2rem,5vw,3.5rem)] font-black uppercase leading-none tracking-tight text-ink-strong">
+                <p className="mt-0 text-[clamp(2rem,5vw,3.5rem)] font-black uppercase leading-none tracking-tight text-ink-strong">
                   {daysLeftLabel(daysLeft)}
                 </p>
               </div>
@@ -142,73 +154,74 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
               <span>Now</span>
               <span>{windowDays}-day window</span>
             </div>
-          </div>
-        </section>
+          </Card>
+        </Section>
       )}
 
-      {/* ── STORY + FACTS ── */}
-      <main className="mx-auto max-w-7xl px-5 py-12 sm:px-10 lg:px-16">
-        <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <h2 className="text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">The story</h2>
-            {cleanDescription ? (
-              <blockquote className="serif-pull mt-6 border-l-4 border-amber-text pl-6 text-[clamp(1.2rem,2.4vw,1.75rem)] leading-[1.5] text-ink">
-                &ldquo;{cleanDescription}&rdquo;
-              </blockquote>
-            ) : (
-              <p className="mt-6 text-lg leading-8 text-muted">
-                {dog.listed_from_public_info
-                  ? 'This listing has no description yet. The shelter’s own page may have more.'
-                  : `The shelter hasn't written ${dog.name ? `${dog.name}'s` : 'this dog\'s'} story yet — but the clock is still ticking. Reach out to learn more.`}
-              </p>
-            )}
+      {/* ── THE STORY ── */}
+      <Section tone={nextTone()} label="The story">
+        <Card className="sm:p-10">
+          {cleanDescription ? (
+            <blockquote className="serif-pull max-w-[65ch] border-l-4 border-amber-text pl-6 text-[clamp(1.2rem,2.4vw,1.75rem)] leading-[1.5] text-ink">
+              &ldquo;{cleanDescription}&rdquo;
+            </blockquote>
+          ) : (
+            <p className="max-w-[65ch] text-lg leading-8 text-muted">
+              {dog.listed_from_public_info
+                ? 'This listing has no description yet. The shelter’s own page may have more.'
+                : `The shelter hasn't written ${dog.name ? `${dog.name}'s` : 'this dog\'s'} story yet — but the clock is still ticking. Reach out to learn more.`}
+            </p>
+          )}
+        </Card>
+      </Section>
 
-            <div className="mt-12 border-2 border-line bg-card p-7">
-              <h2 className="text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">Listed by</h2>
-              <p className="mt-3 text-2xl font-black text-ink-strong">{dog.owner_name || 'Shelter partner'}</p>
-              {locationLine && <p className="mt-1 text-sm uppercase tracking-[0.18em] text-muted">{locationLine}</p>}
-              {dog.listed_from_public_info && (
-                <div className="mt-5 border-t-2 border-line pt-5 text-sm leading-6 text-muted">
-                  <p>
-                    Listed from public information on {dog.owner_name ? `${dog.owner_name}’s` : 'the shelter’s'} website
-                    {lastChecked ? `, last checked ${lastChecked}` : ''}. DOGSRUN does not hold or reserve dogs, and details may have changed.
-                  </p>
-                  {sourceUrl && (
-                    <p className="mt-2">
-                      <a href={sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-bold text-link underline">
-                        See this dog on the shelter&apos;s site →
-                      </a>
-                    </p>
-                  )}
-                  <p className="mt-2">
-                    Is this your shelter?{' '}
-                    <Link href={`/dashboard/claim/${dog.unclaimed_shelter_id}`} className="font-bold text-link underline">Claim this listing</Link>
-                    {' '}(sign in as a shelter, or <Link href="/register?type=shelter" className="text-link underline">register first</Link>)
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <h2 className="text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">The facts</h2>
-            <dl className="mt-6 divide-y-2 divide-line border-y-2 border-line">
-              {facts.map(([label, value]) => (
-                <div key={label} className="flex items-baseline justify-between gap-6 py-4">
-                  <dt className="text-xs font-black uppercase tracking-[0.24em] text-muted">{label}</dt>
-                  <dd className="text-right text-xl font-black capitalize text-ink-strong">{value}</dd>
-                </div>
-              ))}
-              <div className="flex items-baseline justify-between gap-6 py-4">
-                <dt className="text-xs font-black uppercase tracking-[0.24em] text-muted">Status</dt>
-                <dd className={`text-right text-xl font-black uppercase ${urgent ? 'text-rust' : 'text-amber-text'}`}>
-                  {urgent ? 'Urgent' : dog.status}
-                </dd>
+      {/* ── THE FACTS ── */}
+      <Section tone={nextTone()} label="The facts">
+        <Card className="max-w-3xl">
+          <dl className="divide-y-2 divide-line">
+            {facts.map(([label, value]) => (
+              <div key={label} className="flex items-baseline justify-between gap-6 py-4 first:pt-0">
+                <dt className="text-xs font-black uppercase tracking-[0.24em] text-muted">{label}</dt>
+                <dd className="text-right text-xl font-black capitalize text-ink-strong">{value}</dd>
               </div>
-            </dl>
-          </div>
-        </div>
-      </main>
+            ))}
+            <div className="flex items-baseline justify-between gap-6 py-4 pb-0">
+              <dt className="text-xs font-black uppercase tracking-[0.24em] text-muted">Status</dt>
+              <dd className={`text-right text-xl font-black uppercase ${urgent ? 'text-rust' : 'text-amber-text'}`}>
+                {urgent ? 'Urgent' : dog.status}
+              </dd>
+            </div>
+          </dl>
+        </Card>
+      </Section>
+
+      {/* ── THE SHELTER ── */}
+      <Section tone={nextTone()} label="Listed by">
+        <Card className="max-w-3xl">
+          <p className="text-2xl font-black text-ink-strong">{dog.owner_name || 'Shelter partner'}</p>
+          {locationLine && <p className="mt-1 text-sm uppercase tracking-[0.18em] text-muted">{locationLine}</p>}
+          {dog.listed_from_public_info && (
+            <div className="mt-5 max-w-[65ch] border-t-2 border-line pt-5 text-sm leading-6 text-muted">
+              <p>
+                Listed from public information on {dog.owner_name ? `${dog.owner_name}’s` : 'the shelter’s'} website
+                {lastChecked ? `, last checked ${lastChecked}` : ''}. DOGSRUN does not hold or reserve dogs, and details may have changed.
+              </p>
+              {sourceUrl && (
+                <p className="mt-2">
+                  <a href={sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-bold text-link underline">
+                    See this dog on the shelter&apos;s site →
+                  </a>
+                </p>
+              )}
+              <p className="mt-2">
+                Is this your shelter?{' '}
+                <Link href={`/dashboard/claim/${dog.unclaimed_shelter_id}`} className="font-bold text-link underline">Claim this listing</Link>
+                {' '}(sign in as a shelter, or <Link href="/register?type=shelter" className="text-link underline">register first</Link>)
+              </p>
+            </div>
+          )}
+        </Card>
+      </Section>
     </div>
   )
 }

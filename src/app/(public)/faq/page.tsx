@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ADMIN_EMAIL } from '@/lib/constants'
+import Section from "@/components/ui/section";
+import Card from "@/components/ui/card";
 
 interface FAQItemProps {
   index: number;
@@ -9,8 +11,8 @@ interface FAQItemProps {
 
 function FAQItem({ index, question, answer }: FAQItemProps) {
   return (
-    <details className="group border-b-2 border-line">
-      <summary className="flex w-full cursor-pointer list-none items-center gap-5 min-h-14 py-5 sm:gap-6 [&::-webkit-details-marker]:hidden">
+    <details className="group border-2 border-line bg-card">
+      <summary className="flex w-full cursor-pointer list-none items-center gap-5 min-h-14 px-5 py-5 sm:gap-6 sm:px-7 [&::-webkit-details-marker]:hidden">
         <span className="shrink-0 text-sm font-black tracking-[0.2em] text-rust">
           {String(index + 1).padStart(2, "0")}
         </span>
@@ -20,8 +22,8 @@ function FAQItem({ index, question, answer }: FAQItemProps) {
         <span className="shrink-0 text-2xl font-black text-amber-text group-open:hidden">+</span>
         <span className="hidden shrink-0 text-2xl font-black text-amber-text group-open:block">−</span>
       </summary>
-      <div className="pb-7 pl-9 sm:pl-11">
-        <p className="max-w-3xl text-base leading-8 text-ink">{answer}</p>
+      <div className="border-t-2 border-line px-5 py-5 pl-14 sm:px-7 sm:pl-16">
+        <p className="max-w-[65ch] text-base leading-8 text-ink">{answer}</p>
       </div>
     </details>
   );
@@ -74,44 +76,40 @@ export default function FAQPage() {
   return (
     <div className="bg-cream text-ink">
       {/* ── HERO ── */}
-      <header className="px-5 pb-16 pt-24 sm:px-10 sm:pt-32 lg:px-16">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
-            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
-            Support
-          </div>
-          <h1 className="font-black uppercase leading-[0.82] tracking-tight">
-            <span className="block text-[clamp(2.75rem,8vw,7rem)] text-ink-strong">Questions?</span>
-            <span className="block text-[clamp(2.75rem,8vw,7rem)] text-amber-text">Good.</span>
-          </h1>
-          <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-ink">
-            Straight answers about joining, matching, and what happens when a
-            rescue clicks Interested. No fluff — the clock is ticking.
-          </p>
+      <Section tone="page" first>
+        <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
+          <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
+          Support
         </div>
-      </header>
+        <h1 className="font-black uppercase leading-[0.82] tracking-tight">
+          <span className="block text-[clamp(2.75rem,8vw,7rem)] text-ink-strong">Questions?</span>
+          <span className="block text-[clamp(2.75rem,8vw,7rem)] text-amber-text">Good.</span>
+        </h1>
+        <p className="mt-7 max-w-[65ch] text-lg font-medium leading-8 text-ink">
+          Straight answers about joining, matching, and what happens when a
+          rescue clicks Interested. No fluff — the clock is ticking.
+        </p>
+      </Section>
 
       {/* ── BODY ── */}
-      <main className="mx-auto max-w-7xl px-5 pb-24 sm:px-10 lg:px-16">
+      <Section tone="band" label="The answers">
         <div className="grid gap-10 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <div className="border-t-2 border-amber-text">
-              {faqs.map((faq, i) => (
-                <FAQItem key={faq.question} index={i} question={faq.question} answer={faq.answer} />
-              ))}
-            </div>
+          <div className="space-y-4 lg:col-span-2">
+            {faqs.map((faq, i) => (
+              <FAQItem key={faq.question} index={i} question={faq.question} answer={faq.answer} />
+            ))}
           </div>
 
           {/* Sticky help rail */}
           <aside className="lg:col-span-1">
-            <div className="border-2 border-line bg-card p-8 lg:sticky lg:top-24">
+            <Card className="p-8 lg:sticky lg:top-24">
               <p className="flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-rust">
                 <span className="animate-pulse-dot h-2 w-2 rounded-full bg-rust" />
                 Still stuck?
               </p>
-              <h2 className="mt-4 text-3xl font-black uppercase leading-[0.92] tracking-tight text-ink-strong">
+              <h3 className="mt-4 text-3xl font-black uppercase leading-[0.92] tracking-tight text-ink-strong">
                 Talk to a<br />human.
-              </h2>
+              </h3>
               <p className="mt-4 text-sm leading-7 text-muted">
                 We&apos;re a small nonprofit team. Every message lands in a real
                 inbox, and we reply as fast as we can.
@@ -128,10 +126,10 @@ export default function FAQPage() {
               >
                 {ADMIN_EMAIL}
               </a>
-            </div>
+            </Card>
           </aside>
         </div>
-      </main>
+      </Section>
     </div>
   );
 }

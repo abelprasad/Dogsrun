@@ -3,6 +3,8 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { ORG } from "@/lib/site-content";
 import { PUBLIC_VISIBLE_STATUSES } from "@/lib/dog-status";
+import Section from "@/components/ui/section";
+import Card from "@/components/ui/card";
 
 const heroPhoto =
   "https://images.pexels.com/photos/1805164/pexels-photo-1805164.jpeg?auto=compress&cs=tinysrgb&w=1400";
@@ -66,8 +68,8 @@ export default async function AboutPage() {
   return (
     <div className="bg-cream text-ink">
       {/* ── HERO: text beside the photo ── */}
-      <section className="px-5 py-12 sm:px-10 sm:py-16 lg:px-16">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2">
+      <Section tone="page" first>
+        <div className="grid items-center gap-10 lg:grid-cols-2">
           <div>
             <div className={`mb-6 flex flex-wrap items-center gap-3 ${eyebrow}`}>
               <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
@@ -88,7 +90,7 @@ export default async function AboutPage() {
               <span className="block text-[clamp(2.5rem,6.5vw,5.5rem)] text-ink-strong">We cut the wait.</span>
             </h1>
 
-            <p className="mt-7 max-w-xl text-lg font-medium leading-8 text-ink">
+            <p className="mt-7 max-w-[65ch] text-lg font-medium leading-8 text-ink">
               DOGSRUN is the shelter-to-rescue handoff rebuilt for speed: real-time
               matching, one-click rescue response, and alerts that land before the
               clock runs out.
@@ -119,7 +121,7 @@ export default async function AboutPage() {
             />
           </div>
         </div>
-      </section>
+      </Section>
 
       {/* ── URGENCY MARQUEE ── */}
       <div className="relative overflow-hidden border-y-2 border-ink bg-rust py-3" aria-hidden>
@@ -136,112 +138,115 @@ export default async function AboutPage() {
       </div>
 
       {/* ── MISSION ── */}
-      <section className="px-5 py-20 sm:px-10 sm:py-24 lg:px-16">
-        <div className="mx-auto max-w-7xl">
-          <p className={eyebrow}>Why we exist</p>
-          <p className="mt-6 max-w-5xl font-serif text-[clamp(1.8rem,4.5vw,3.5rem)] font-bold leading-[1.15] text-ink-strong">
+      <Section tone="band" label="Why we exist">
+        <Card className="sm:p-10">
+          <p className="max-w-5xl font-serif text-[clamp(1.6rem,4vw,3.25rem)] font-bold leading-[1.15] text-ink-strong">
             The dogs aren&apos;t the problem. <span className="text-amber-text">The handoff is.</span>{" "}
             Shelters are full, rescues are willing — and the gap between them is
             measured in days a dog doesn&apos;t have.
           </p>
-          <div className="mt-10 grid gap-8 lg:grid-cols-2">
-            <p className="text-base leading-8 text-ink">
+        </Card>
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <Card>
+            <p className="max-w-[65ch] text-base leading-8 text-ink">
               At DOGSRUN, we bring dog shelters and rescue organizations together
               in one network. Shelters share detailed information about dogs in
               need; rescues receive timely notifications tailored to their
               adoption criteria. No more cases falling through the cracks of a
               shared inbox.
             </p>
-            <p className="text-base leading-8 text-ink">
+          </Card>
+          <Card>
+            <p className="max-w-[65ch] text-base leading-8 text-ink">
               We are committed to improving the lives of shelter dogs by building
               the collaborative network that reduces overcrowding and gets more
               dogs into loving homes — faster than the clock allows for now.
             </p>
-          </div>
-
-          <div className="mt-12 flex flex-wrap gap-x-12 gap-y-6 border-t-2 border-line pt-10">
-            {[
-              [String(onTheClock), "dogs on the clock right now"],
-              ["50+", "states in the network"],
-              ["1-click", "rescue response"],
-            ].map(([big, small]) => (
-              <div key={small}>
-                <p className="text-5xl font-black tracking-tight text-amber-text">{big}</p>
-                <p className="mt-1 text-xs font-bold uppercase tracking-[0.22em] text-muted">{small}</p>
-              </div>
-            ))}
-          </div>
+          </Card>
         </div>
-      </section>
+        <div className="mt-6 grid gap-6 sm:grid-cols-3">
+          {[
+            [String(onTheClock), "dogs on the clock right now"],
+            ["50+", "states in the network"],
+            ["1-click", "rescue response"],
+          ].map(([big, small]) => (
+            <Card key={small} className="p-5 sm:p-6">
+              <p className="text-4xl font-black tracking-tight text-amber-text sm:text-5xl">{big}</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-[0.22em] text-muted">{small}</p>
+            </Card>
+          ))}
+        </div>
+      </Section>
 
       {/* ── HOW IT WORKS ── */}
-      <section className="border-t-2 border-line px-5 py-20 sm:px-10 sm:py-24 lg:px-16">
-        <div className="mx-auto max-w-7xl">
-          <p className={eyebrow}>The playbook</p>
-          <h2 className="mt-4 text-[clamp(2.25rem,5vw,4rem)] font-black uppercase leading-[0.92] tracking-tight text-ink-strong">
-            Three moves.<br />Zero <span className="text-amber-text">dead time.</span>
-          </h2>
-
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {steps.map((step) => (
-              <div key={step.n} className="relative overflow-hidden border-2 border-line bg-card p-8">
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute -right-2 -top-4 select-none text-[7rem] font-black leading-none text-card-alt"
-                >
-                  {step.n}
-                </span>
-                <p className="relative text-sm font-black uppercase tracking-[0.3em] text-amber-text">Step {step.n}</p>
-                <h3 className="relative mt-4 text-4xl font-black uppercase tracking-tight text-ink-strong">{step.title}</h3>
-                <p className="relative mt-5 text-base leading-8 text-ink">{step.copy}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Section
+        tone="page"
+        label="The playbook"
+        heading={
+          <>
+            Three moves. Zero <span className="text-amber-text">dead time.</span>
+          </>
+        }
+      >
+        <ol className="grid gap-6 md:grid-cols-3">
+          {steps.map((step) => (
+            <Card as="li" key={step.n} className="relative overflow-hidden p-8">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -right-2 -top-4 select-none text-[7rem] font-black leading-none text-card-alt"
+              >
+                {step.n}
+              </span>
+              <p className="relative text-sm font-black uppercase tracking-[0.3em] text-amber-text">Step {step.n}</p>
+              <h3 className="relative mt-4 text-4xl font-black uppercase tracking-tight text-ink-strong">{step.title}</h3>
+              <p className="relative mt-5 max-w-[65ch] text-base leading-8 text-ink">{step.copy}</p>
+            </Card>
+          ))}
+        </ol>
+      </Section>
 
       {/* ── PHOTO STRIP ── */}
-      <section className="border-t-2 border-line px-5 py-14 sm:px-10 lg:px-16">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 md:grid-cols-3">
+      <Section tone="band" compact>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {stripPhotos.map((p, i) => (
             <div key={i} className="relative h-56 overflow-hidden border-2 border-line bg-card-alt sm:h-64">
               <Image src={p.src} alt={p.alt} fill className="object-cover" unoptimized sizes="(min-width: 768px) 33vw, 100vw" />
             </div>
           ))}
         </div>
-      </section>
+      </Section>
 
       {/* ── NONPROFIT INFO ── */}
-      <section className="border-t-2 border-line px-5 py-20 sm:px-10 lg:px-16">
-        <div className="mx-auto max-w-7xl">
-          <div className="border-2 border-line bg-card p-8 sm:p-12">
-            <p className={eyebrow}>The fine print</p>
-            <h2 className="mt-4 text-[clamp(2rem,4.5vw,3.5rem)] font-black uppercase leading-[0.92] tracking-tight text-ink-strong">
-              Nonprofit. <span className="text-amber-text">For real.</span>
-            </h2>
-            <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              {orgFacts.map(([label, lines]) => (
-                <div key={label}>
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.24em] text-muted">{label}</p>
+      <Section
+        tone="page"
+        label="The fine print"
+        heading={
+          <>
+            Nonprofit. <span className="text-amber-text">For real.</span>
+          </>
+        }
+      >
+        <Card className="sm:p-10">
+          <dl className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {orgFacts.map(([label, lines]) => (
+              <div key={label}>
+                <dt className="mb-2 text-[11px] font-bold uppercase tracking-[0.24em] text-muted">{label}</dt>
+                <dd>
                   {lines.map((line, i) => (
                     <p key={i} className={`text-sm ${i === 0 ? "font-black text-ink-strong" : "text-muted"}`}>
                       {line}
                     </p>
                   ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      </Section>
 
       {/* ── CLOSING CTA ── */}
-      <section className="border-t-2 border-line px-5 py-20 text-center sm:px-10 sm:py-24 lg:px-16">
-        <p className="text-[11px] font-black uppercase tracking-[0.3em] text-rust">Pick your lane</p>
-        <h2 className="mx-auto mt-6 max-w-5xl text-[clamp(2.5rem,7vw,6rem)] font-black uppercase leading-[0.9] tracking-tight text-ink-strong">
-          Ready to <span className="text-amber-text">move?</span>
-        </h2>
-        <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+      <Section tone="band" accent="rust" label="Pick your lane" heading={<>Ready to <span className="text-amber-text">move?</span></>}>
+        <div className="flex flex-col gap-3 sm:flex-row">
           <Link href="/register?type=shelter" className={btnAmber}>
             Register shelter
           </Link>
@@ -252,7 +257,7 @@ export default async function AboutPage() {
             Register rescue
           </Link>
         </div>
-      </section>
+      </Section>
     </div>
   );
 }
