@@ -10,9 +10,13 @@ import { createShelterluvAdapter, type ShelterluvConfig } from './adapters/shelt
 
 export type SourceLimits = { maxPages?: number; maxDetailFetches?: number }
 
+/** Public facts used when the shelter's stub is first created (shown on its public listing). */
+export type SourceMeta = { city: string; state: string; websiteUrl: string }
+
 export type SourceEntry = {
   key: string
   platform: 'shelterluv' | 'petango'
+  meta: SourceMeta
   create: (limits?: SourceLimits) => ShelterAdapter
 }
 
@@ -36,21 +40,25 @@ export const SOURCES: readonly SourceEntry[] = [
   {
     key: PAWS_PHILLY_CONFIG.source,
     platform: 'shelterluv',
+    meta: { city: 'Philadelphia', state: 'PA', websiteUrl: 'https://phillypaws.org' },
     create: (limits) => createShelterluvAdapter(PAWS_PHILLY_CONFIG, limits),
   },
   {
     key: MDSPCA_CONFIG.source,
     platform: 'shelterluv',
+    meta: { city: 'Baltimore', state: 'MD', websiteUrl: 'https://mdspca.org' },
     create: (limits) => createShelterluvAdapter(MDSPCA_CONFIG, limits),
   },
   {
     key: ACCT_SOURCE,
     platform: 'shelterluv',
+    meta: { city: 'Philadelphia', state: 'PA', websiteUrl: 'https://acctphilly.org' },
     create: (limits) => createShelterluvAdapter(ACCT_CONFIG, limits),
   },
   {
     key: PSPCA_SOURCE,
     platform: 'petango',
+    meta: { city: 'Philadelphia', state: 'PA', websiteUrl: 'https://pspca.org' },
     create: (limits) => new PspcaPetangoAdapter(limits),
   },
 ]
