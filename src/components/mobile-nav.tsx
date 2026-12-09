@@ -14,7 +14,7 @@ export default function MobileNav() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
-        className="flex items-center justify-center w-10 h-10 rounded-lg text-[#9ca3af] hover:text-[#f59e0b] hover:bg-white/5 transition-colors"
+        className="flex items-center justify-center w-11 h-11 text-deep-text hover:text-amber transition-colors"
       >
         {open ? (
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -31,13 +31,13 @@ export default function MobileNav() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-48 rounded-xl border border-white/10 bg-[#1a1a1a] py-2 shadow-xl z-50">
+        <div className="absolute right-0 top-full mt-2 w-52 border-2 border-amber-text bg-ink py-2 z-50">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
-              className="block px-4 py-2.5 text-sm font-medium text-[#9ca3af] hover:text-[#f59e0b] hover:bg-white/5 transition-colors"
+              className="block px-4 py-3 text-sm font-bold uppercase tracking-wider text-deep-text hover:text-amber transition-colors"
             >
               {link.label}
             </Link>

@@ -12,9 +12,9 @@ interface PaginationProps {
 }
 
 const pageButton =
-  "border border-[#13241d]/20 bg-[#fff9ef] px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-[#13241d] transition hover:bg-[#13241d] hover:text-[#c08a3e]";
+  "border-2 border-line bg-card px-4 py-3 text-xs font-black uppercase tracking-[0.16em] text-ink transition hover:bg-ink hover:text-cream";
 const activePage =
-  "px-4 py-2 text-xs font-black uppercase tracking-[0.16em] transition bg-[#c08a3e] text-[#13241d]";
+  "border-2 border-amber-text px-4 py-3 text-xs font-black uppercase tracking-[0.16em] transition bg-amber text-on-amber";
 
 // Window page numbers to current ± 2 with ellipsis, so large page counts
 // don't overflow on mobile or flood the tab order (M-F8).
@@ -36,18 +36,18 @@ export default function Pagination({
   totalPages,
   getHref,
   summary,
-  className = "mt-12 flex items-center justify-between border-t border-[#13241d]/10 pt-8",
+  className = "mt-12 flex flex-wrap items-center justify-between gap-4 border-t-2 border-line pt-8",
 }: PaginationProps) {
   if (totalPages <= 1) return null;
 
   return (
     <div className={className}>
       {summary ? (
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7a877f]">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">
           {summary}
         </p>
       ) : null}
-      <nav aria-label="Pagination" className="flex gap-2">
+      <nav aria-label="Pagination" className="flex flex-wrap gap-2">
         {page > 1 && (
           <Link href={getHref(page - 1)} className={pageButton} aria-label="Previous page">
             ← Prev
@@ -55,7 +55,7 @@ export default function Pagination({
         )}
         {windowedPages(page, totalPages).map((p, i) =>
           p === "…" ? (
-            <span key={`ellipsis-${i}`} aria-hidden="true" className="px-2 py-2 text-xs font-black text-[#7a877f]">
+            <span key={`ellipsis-${i}`} aria-hidden="true" className="px-2 py-2 text-xs font-black text-muted">
               …
             </span>
           ) : (
