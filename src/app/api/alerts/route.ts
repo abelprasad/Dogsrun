@@ -6,6 +6,7 @@ import { dogMatchesCriteria, type MatchCriteria } from '@/lib/matching'
 import { alertsRatelimit, getClientIp } from '@/lib/ratelimit'
 import { ALERT_STATUS } from '@/lib/alert-status'
 import { sendEmail } from '@/lib/resend'
+import { formatAge } from '@/lib/format-age'
 
 
 interface RescueOrg {
@@ -223,7 +224,7 @@ export async function POST(req: NextRequest) {
                   ${specialNeedsRow}
                   <tr>
                     <td style="padding: 12px 16px; border-bottom: 1px solid #f973161a; color: #6b7280; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Age</td>
-                    <td style="padding: 12px 16px; border-bottom: 1px solid #f973161a; color: #111827; font-size: 16px;">${dog.age_years ? `${dog.age_years} years` : '—'}</td>
+                    <td style="padding: 12px 16px; border-bottom: 1px solid #f973161a; color: #111827; font-size: 16px;">${escapeHtml(formatAge(dog.age_years))}</td>
                   </tr>
                   <tr>
                     <td style="padding: 12px 16px; border-bottom: 1px solid #f973161a; color: #6b7280; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Weight</td>

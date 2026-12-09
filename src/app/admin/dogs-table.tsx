@@ -9,6 +9,7 @@ import { reportError } from '@/lib/friendly-error'
 
 import { DOG_STATUSES, DOG_STATUS_LABELS, getRiskLevel } from '@/lib/dog-status'
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import { formatAge } from '@/lib/format-age'
 
 interface Dog {
   id: string
@@ -157,7 +158,7 @@ export default function AdminDogsTable() {
                 <tr key={dog.id} className={`border-b border-white/5 ${isDeleting ? 'bg-[#a8583f]/10' : i % 2 === 0 ? '' : 'bg-white/[0.02]'}`}>
                   <td className="px-4 py-3">
                     <p className="font-bold text-[#f8f1e8]">{dog.name}</p>
-                    <p className="text-xs text-[#f8f1e8]/45">{dog.breed}{dog.mix ? ' mix' : ''}{dog.age_years ? ` · ${dog.age_years}y` : ''}</p>
+                    <p className="text-xs text-[#f8f1e8]/45">{dog.breed}{dog.mix ? ' mix' : ''} · {formatAge(dog.age_years, 'short')}</p>
                   </td>
                   <td className="px-4 py-3 text-[#f8f1e8]/55">{dog.organizations?.name ?? '—'}</td>
                   <td className="px-4 py-3">

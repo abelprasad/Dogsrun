@@ -7,6 +7,7 @@ import BrowseFilters, { type UrgencyFilter } from '@/components/browse-filters'
 import { PUBLIC_VISIBLE_STATUSES } from '@/lib/dog-status'
 import { parsePageParam } from '@/lib/pagination'
 import { countDogOwners, isUuid, safeWebsiteUrl, sortShelters } from './browse-utils'
+import { formatAge } from '@/lib/format-age'
 
 const PAGE_SIZE = 12
 const DOG_OWNER_COUNT_PAGE_SIZE = 1000
@@ -369,7 +370,7 @@ export default async function BrowsePage({
                               {dog.breed}{dog.mix ? ' mix' : ''}
                             </p>
                             <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm text-[#f8f1e8]/70">
-                              <span><span className="font-black text-white">{dog.age_years ? `${dog.age_years}y` : '—'}</span> old</span>
+                              <span><span className="font-black text-white">{formatAge(dog.age_years, 'short')}</span> old</span>
                               <span><span className="font-black capitalize text-white">{dog.sex || '—'}</span></span>
                               <span><span className="font-black text-white">{dog.weight_lbs ? `${dog.weight_lbs} lb` : '—'}</span></span>
                             </div>
@@ -423,7 +424,7 @@ export default async function BrowsePage({
                       </div>
                       <div className="flex flex-1 items-center justify-between gap-4 p-5">
                         <p className="text-xs uppercase tracking-[0.16em] text-[#f8f1e8]/50">
-                          {dog.age_years ? `${dog.age_years}y` : '—'} · <span className="capitalize">{dog.sex || '—'}</span> · {dog.weight_lbs ? `${dog.weight_lbs} lb` : '—'}
+                          {formatAge(dog.age_years, 'short')} · <span className="capitalize">{dog.sex || '—'}</span> · {dog.weight_lbs ? `${dog.weight_lbs} lb` : '—'}
                         </p>
                         <span className="shrink-0 text-xs font-black uppercase tracking-[0.18em] text-[#c08a3e] group-hover:underline">
                           Review →

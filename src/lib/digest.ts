@@ -5,6 +5,7 @@ import { dogMatchesCriteria, type MatchCriteria, type MatchDog } from '@/lib/mat
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { ALERT_STATUS, type AlertStatus } from '@/lib/alert-status'
 import { sendEmail } from '@/lib/resend'
+import { formatAge } from '@/lib/format-age'
 
 export interface DigestDog extends MatchDog {
   id: string
@@ -94,7 +95,7 @@ async function sendDigestEmail(to: string, matches: DigestDog[], introHtml: stri
     const shelter = dog.organizations
     const details = [
       dog.breed ? `${escapeHtml(dog.breed)}${dog.mix ? ' mix' : ''}` : null,
-      dog.age_years ? `${dog.age_years} yr` : null,
+      escapeHtml(formatAge(dog.age_years)),
       dog.weight_lbs ? `${dog.weight_lbs} lbs` : null,
       dog.sex ?? null,
       dog.state ?? null,

@@ -6,6 +6,7 @@ import ApprovalWall from '@/components/approval-wall'
 import AlertActions from './alert-actions'
 import { daysUntilEuthanasia, daysLeftLabel, isDogUrgent } from '@/lib/urgency'
 import { ALERT_STATUS } from '@/lib/alert-status'
+import { formatAge } from '@/lib/format-age'
 
 interface Alert {
   id: string
@@ -120,7 +121,7 @@ export default async function RescuePortalPage() {
                   {hero.dogs.name}
                 </h2>
                 <p className="mt-3 text-sm font-bold uppercase tracking-[0.22em] text-[#c08a3e]">
-                  {hero.dogs.breed}{hero.dogs.age_years ? ` · ${hero.dogs.age_years}y` : ''}{hero.dogs.sex ? ` · ${hero.dogs.sex}` : ''}
+                  {hero.dogs.breed} · {formatAge(hero.dogs.age_years)}{hero.dogs.sex ? ` · ${hero.dogs.sex}` : ''}
                 </p>
                 {shelterLine(hero.dogs) && (
                   <p className="mt-1 text-xs uppercase tracking-[0.2em] text-white/60">{shelterLine(hero.dogs)}</p>
@@ -184,7 +185,7 @@ export default async function RescuePortalPage() {
                           </Link>
                         </h3>
                         <p className="mt-2 text-sm font-bold uppercase tracking-[0.2em] text-[#c08a3e]">
-                          {dog?.breed || 'Unknown breed'}{dog?.age_years ? ` · ${dog.age_years}y` : ''}{dog?.sex ? ` · ${dog.sex}` : ''}
+                          {dog?.breed || 'Unknown breed'} · {formatAge(dog?.age_years)}
                         </p>
                         {shelterLine(dog) && (
                           <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#f8f1e8]/50">{shelterLine(dog)}</p>

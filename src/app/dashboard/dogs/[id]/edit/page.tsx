@@ -6,6 +6,7 @@ import EuthanasiaCountdown from '@/components/euthanasia-countdown'
 import StatusBadge from '@/components/status-badge'
 import { fetchDog, fetchDogAlertsWithRescue } from '@/lib/data/dog-profile'
 import { ALERT_STATUS, alertStatusLabel } from '@/lib/alert-status'
+import { formatAge } from '@/lib/format-age'
 
 export default async function EditDogPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -25,7 +26,7 @@ export default async function EditDogPage({ params }: { params: Promise<{ id: st
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl md:text-4xl font-[900] tracking-tight mb-1">{dog.name}</h1>
-            <p className="text-[#d8cfc2] text-sm">{dog.breed}{dog.mix ? ' mix' : ''}{dog.age_years ? ` · ${dog.age_years}y` : ''}{dog.sex ? ` · ${dog.sex}` : ''}</p>
+            <p className="text-[#d8cfc2] text-sm">{dog.breed}{dog.mix ? ' mix' : ''} · {formatAge(dog.age_years)}{dog.sex ? ` · ${dog.sex}` : ''}</p>
           </div>
           <StatusBadge status={dog.status || 'available'} euthanasiaDate={dog.euthanasia_date} />
         </div>

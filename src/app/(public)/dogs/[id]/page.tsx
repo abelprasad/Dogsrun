@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { daysUntilEuthanasia, daysLeftLabel, isDogUrgent, lastCheckedLabel } from '@/lib/urgency'
 import { PUBLIC_VISIBLE_STATUSES } from '@/lib/dog-status'
+import { formatAge } from '@/lib/format-age'
 
 export default async function PublicDogProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -40,7 +41,7 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
     : null
 
   const facts: [string, string][] = [
-    ['Age', dog.age_years ? `${dog.age_years} year${dog.age_years === 1 ? '' : 's'}` : '—'],
+    ['Age', formatAge(dog.age_years)],
     ['Sex', dog.sex || '—'],
     ['Weight', dog.weight_lbs ? `${dog.weight_lbs} lbs` : '—'],
     ['Color', Array.isArray(dog.color) ? dog.color.join(', ') : (dog.color || '—')],
