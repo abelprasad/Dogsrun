@@ -7,7 +7,7 @@ added, paused, or opted out. No credentials in this file, ever.
 Scope is now nationwide, not Philadelphia only (Abel, 2026-12-08). Shelters
 enter in waves of about 10. Wave 1 includes the three Shelterluv shelters
 and BARCS and AWA on Petango. PSPCA is in the registry but not in an
-approved wave.
+approved wave. Six additional Petango sources are registered in wave 2.
 
 ## Wave 1
 
@@ -18,6 +18,17 @@ approved wave.
 | `mdspca-shelterluv` | Maryland SPCA | Baltimore, MD | Shelterluv | 40863 | `MDSP-A-` | 36 | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
 | `barcs-petango` | BARCS | Baltimore, MD | Petango | — | — | Pending dry run | `ws.petango.com` has no robots file | Unread; risk accepted by Abel, 2026-12-09. |
 | `awanj-petango` | Animal Welfare Association | Voorhees, NJ | Petango | — | — | Pending dry run | `ws.petango.com` has no robots file | Unread; risk accepted by Abel, 2026-12-09. |
+
+## Wave 2
+
+| Source key | Shelter | City, state | Adopt page | robots.txt | Terms status |
+|---|---|---|---|---|---|
+| `luzerne-petango` | SPCA of Luzerne County | Wilkes-Barre, PA | https://www.spcaluzernecounty.org/adoption/available-pets/dogs.html | Listing path allowed; widget has no robots file | Terms unread, risk accepted by Abel 2026-12-09, same guard rails. |
+| `aacspca-petango` | SPCA of Anne Arundel County | Annapolis, MD | https://aacspca.org/adoptable-animal-search/ | Listing path allowed; widget has no robots file | Terms unread, risk accepted by Abel 2026-12-09, same guard rails. |
+| `fairfaxcounty-petango` | Fairfax County Animal Shelter | Fairfax, VA | https://www.fairfaxcounty.gov/animalservices/adopt-dog | Listing path allowed; widget has no robots file | Terms unread, risk accepted by Abel 2026-12-09, same guard rails. |
+| `bentoncounty-petango` | Benton County Canine Shelter | Kennewick, WA | https://www.bentoncountywa.gov/services/public_services/canine_shelter/adoptions.php | No site or widget robots file | Terms unread, risk accepted by Abel 2026-12-09, same guard rails. |
+| `pawmetto-petango` | Pawmetto Lifeline | Columbia, SC | https://pawmettolifeline.org/adoption/adopt-a-dog/ | Listing path allowed; widget has no robots file | Terms unread, risk accepted by Abel 2026-12-09, same guard rails. |
+| `rochester-petango` | Rochester Animal Services | Rochester, NY | https://www.cityofrochester.gov/departments/department-recreation-and-human-services-drhs/adopt-dog | Listing path allowed; widget has no robots file | Terms unread, risk accepted by Abel 2026-12-09, same guard rails. |
 
 Notes:
 
@@ -92,11 +103,11 @@ consent path.
 - A shelter's own website, after reading that site's terms and robots file.
   Not the platform's backing endpoint.
 
-**Petango (BARCS and AWA).** Petango/PetPlace terms are UNREAD.
+**Petango.** Petango/PetPlace terms are UNREAD.
 petango.com redirects to petplace.com; the terms page is client-rendered,
 and the widget host returned 403 to plain fetches. Abel accepted this risk
-for BARCS and AWA on 2026-12-09. This approval is limited to these two
-sources and is not approval for any other Petango source or for production
+for BARCS, AWA, and the six Wave 2 shelters on 2026-12-09. This approval
+does not authorize any additional Petango source or production
 sync/publishing.
 
 The same guard rails as Shelterluv decision B apply:

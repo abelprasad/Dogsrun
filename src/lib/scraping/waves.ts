@@ -13,6 +13,14 @@ export const APPROVED_WAVES: Record<string, readonly string[]> = {
     'barcs-petango',
     'awanj-petango',
   ],
+  'wave-2': [
+    'luzerne-petango',
+    'aacspca-petango',
+    'fairfaxcounty-petango',
+    'bentoncounty-petango',
+    'pawmetto-petango',
+    'rochester-petango',
+  ],
 }
 
 export function isApprovedSource(key: string): boolean {

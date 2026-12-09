@@ -11,12 +11,32 @@ describe('registry', () => {
       ['pspca-petango', 'petango'],
       ['barcs-petango', 'petango'],
       ['awanj-petango', 'petango'],
+      ['luzerne-petango', 'petango'],
+      ['aacspca-petango', 'petango'],
+      ['fairfaxcounty-petango', 'petango'],
+      ['bentoncounty-petango', 'petango'],
+      ['pawmetto-petango', 'petango'],
+      ['rochester-petango', 'petango'],
     ])
   })
 
   it('approves BARCS and AWA in wave 1', () => {
     expect(isApprovedSource('barcs-petango')).toBe(true)
     expect(isApprovedSource('awanj-petango')).toBe(true)
+  })
+
+  it('approves only the six new Petango shelters in wave 2', () => {
+    const wave2 = [
+      'luzerne-petango',
+      'aacspca-petango',
+      'fairfaxcounty-petango',
+      'bentoncounty-petango',
+      'pawmetto-petango',
+      'rochester-petango',
+    ]
+    for (const key of wave2) expect(isApprovedSource(key)).toBe(true)
+    expect(isApprovedSource('fairhumane-petango')).toBe(false)
+    expect(isApprovedSource('chicagopetrescue-petango')).toBe(false)
   })
 
   it('has unique keys and a wrong-shelter id guard on every Shelterluv shelter added after ACCT', () => {

@@ -157,12 +157,22 @@ describe('createPetangoAdapter', () => {
 })
 
 describe('PETANGO_SOURCES', () => {
-  it('has the two shelters with meta and an env name per key', () => {
-    expect(PETANGO_SOURCES.map((s) => s.key)).toEqual(['barcs-petango', 'awanj-petango'])
+  it('has each shelter with meta and an env name per key', () => {
+    expect(PETANGO_SOURCES.map((s) => s.key)).toEqual([
+      'barcs-petango',
+      'awanj-petango',
+      'luzerne-petango',
+      'aacspca-petango',
+      'fairfaxcounty-petango',
+      'bentoncounty-petango',
+      'pawmetto-petango',
+      'rochester-petango',
+    ])
     for (const s of PETANGO_SOURCES) {
       expect(s.platform).toBe('petango')
       expect(s.meta.state).toMatch(/^[A-Z]{2}$/)
       expect(s.create().source).toBe(s.key)
+      expect(petangoAuthkeyEnv(s.key)).toBe(`PETANGO_AUTHKEY_${s.key.toUpperCase().replace(/-/g, '_')}`)
     }
     expect(petangoAuthkeyEnv('awanj-petango')).toBe('PETANGO_AUTHKEY_AWANJ_PETANGO')
   })
