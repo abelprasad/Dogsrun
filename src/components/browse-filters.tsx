@@ -1,7 +1,6 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
-import { US_STATES } from '@/lib/us-states';
+import { US_STATE_NAMES } from '@/lib/us-states';
 
 export type UrgencyFilter = 'all' | 'urgent' | 'available';
 
@@ -10,122 +9,94 @@ interface BrowseFiltersProps {
   currentState: string;
   currentUrgency: UrgencyFilter;
   currentQuery: string;
+  /** State codes to offer (the ones that actually have listings). */
+  states: string[];
+  /** Owner filters that arrive through links ("View dogs"); kept when the form is submitted. */
+  shelterId?: string | null;
+  unclaimedShelterId?: string | null;
 }
 
-const URGENCY_CHIPS: { key: UrgencyFilter; label: string }[] = [
-  { key: 'all', label: 'All dogs' },
-  { key: 'urgent', label: 'Urgent' },
-  { key: 'available', label: 'Available' },
-];
+const PLACEHOLDER: Record<string, string> = {
+  dogs: 'Search by name or breed',
+  shelters: 'Search by shelter name or city',
+  rescues: 'Search by rescue name or city',
+};
 
-function updateParams(searchParams: URLSearchParams, updates: Record<string, string | null>) {
-  const params = new URLSearchParams(searchParams.toString());
-  for (const [k, v] of Object.entries(updates)) {
-    if (v === null || v === '' || v === 'all') params.delete(k);
-    else params.set(k, v);
-  }
-  params.delete('page');
-  return params.toString();
-}
+const control =
+  'h-12 w-full border-2 border-input-line bg-card px-3 text-base text-ink placeholder:text-hint';
+const label = 'mb-1 block text-xs font-black uppercase tracking-[0.1em] text-muted';
 
-export default function BrowseFilters({ tab, currentState, currentUrgency, currentQuery }: BrowseFiltersProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  function go(updates: Record<string, string | null>) {
-    router.push(`/dogs?${updateParams(searchParams, updates)}`, { scroll: false });
-  }
+// A plain GET form: it works without JavaScript. The client part only submits when a dropdown changes.
+export default function BrowseFilters({
+  tab, currentState, currentUrgency, currentQuery, states, shelterId, unclaimedShelterId,
+}: BrowseFiltersProps) {
+  const codes = Array.from(new Set([...states, ...(currentState ? [currentState] : [])]))
+    .sort((a, b) => (US_STATE_NAMES[a] ?? a).localeCompare(US_STATE_NAMES[b] ?? b));
 
   return (
-    <div className="mb-10 space-y-5">
-      {/* Prominent search bar */}
-      <form
-        action="/dogs"
-        method="get"
-        className="flex flex-col gap-3 sm:flex-row"
-        onSubmit={(e) => {
-          // keep client-side nav smooth
-          e.preventDefault();
-          const data = new FormData(e.currentTarget);
-          const q = String(data.get('q') || '').trim();
-          go({ q: q || null, tab });
-        }}
-      >
-        <input type="hidden" name="tab" value={tab} />
-        <div className="relative flex-1">
-          <span aria-hidden className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-xl text-[#c08a3e]">
-            ⌕
-          </span>
-          <input
-            type="search"
-            name="q"
-            defaultValue={currentQuery}
-            placeholder="Search by name or breed…"
-            className="w-full border-2 border-white/15 bg-[#122016] py-4 pl-14 pr-5 text-lg font-semibold text-[#f8f1e8] placeholder:text-[#f8f1e8]/30 focus:border-[#c08a3e] focus:outline-none"
-          />
-        </div>
-        <button
-          type="submit"
-          className="bg-[#c08a3e] px-8 py-4 text-sm font-black uppercase tracking-[0.18em] text-[#140a08] transition hover:bg-[#d4a050]"
-        >
-          Search
-        </button>
-      </form>
+    <form
+      action="/dogs"
+      method="get"
+      role="search"
+      className={`mb-10 grid grid-cols-1 items-end gap-3 ${
+        tab === 'dogs' ? 'md:grid-cols-[1fr_14rem_12rem_auto]' : 'md:grid-cols-[1fr_14rem_auto]'
+      }`}
+    >
+      <input type="hidden" name="tab" value={tab} />
+      {shelterId && <input type="hidden" name="shelter_id" value={shelterId} />}
+      {unclaimedShelterId && <input type="hidden" name="unclaimed_shelter_id" value={unclaimedShelterId} />}
 
-      {/* Urgency chips (dogs tab only) */}
-      {tab === 'dogs' && (
-      <div className="scrollbar-hide flex gap-2 overflow-x-auto pb-1">
-        {URGENCY_CHIPS.map((chip) => {
-          const active = currentUrgency === chip.key;
-          return (
-            <button
-              key={chip.key}
-              onClick={() => go({ urgency: chip.key })}
-              className={`flex shrink-0 items-center gap-2 border-2 px-5 py-2.5 text-xs font-black uppercase tracking-[0.18em] transition ${
-                active
-                  ? chip.key === 'urgent'
-                    ? 'border-[#a8583f] bg-[#a8583f] text-white'
-                    : 'border-[#c08a3e] bg-[#c08a3e] text-[#140a08]'
-                  : 'border-white/15 text-[#f8f1e8]/60 hover:border-[#c08a3e]/60 hover:text-[#f8f1e8]'
-              }`}
-            >
-              {chip.key === 'urgent' && <span className="animate-pulse-dot h-2 w-2 rounded-full bg-current" />}
-              {chip.label}
-            </button>
-          );
-        })}
+      <div>
+        <label htmlFor="browse-q" className={label}>Search</label>
+        <input
+          id="browse-q"
+          type="search"
+          name="q"
+          defaultValue={currentQuery}
+          placeholder={PLACEHOLDER[tab] ?? PLACEHOLDER.dogs}
+          className={control}
+        />
       </div>
+
+      <div>
+        <label htmlFor="browse-state" className={label}>State</label>
+        <select
+          id="browse-state"
+          name="state"
+          defaultValue={currentState}
+          onChange={(e) => e.currentTarget.form?.requestSubmit()}
+          className={control}
+        >
+          <option value="">All states</option>
+          {codes.map((code) => (
+            <option key={code} value={code}>{US_STATE_NAMES[code] ?? code}</option>
+          ))}
+        </select>
+      </div>
+
+      {tab === 'dogs' && (
+        <div>
+          <label htmlFor="browse-status" className={label}>Status</label>
+          <select
+            id="browse-status"
+            name="urgency"
+            defaultValue={currentUrgency === 'all' ? '' : currentUrgency}
+            onChange={(e) => e.currentTarget.form?.requestSubmit()}
+            className={control}
+          >
+            <option value="">All</option>
+            <option value="urgent">Urgent</option>
+            <option value="available">Available</option>
+          </select>
+        </div>
       )}
 
-      {/* State chips: horizontal scroll */}
-      <div>
-        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.24em] text-[#f8f1e8]/40">Filter by state</p>
-        <div className="scrollbar-hide flex gap-2 overflow-x-auto pb-1">
-          <button
-            onClick={() => go({ state: null })}
-            className={`shrink-0 border px-4 py-2 text-[11px] font-black uppercase tracking-[0.14em] transition ${
-              currentState === ''
-                ? 'border-[#c08a3e] bg-[#c08a3e] text-[#140a08]'
-                : 'border-white/15 text-[#f8f1e8]/60 hover:border-[#c08a3e]/60 hover:text-[#f8f1e8]'
-            }`}
-          >
-            All states
-          </button>
-          {US_STATES.map((s) => (
-            <button
-              key={s}
-              onClick={() => go({ state: s })}
-              className={`shrink-0 border px-4 py-2 text-[11px] font-black uppercase tracking-[0.14em] transition ${
-                currentState === s
-                  ? 'border-[#c08a3e] bg-[#c08a3e] text-[#140a08]'
-                  : 'border-white/15 text-[#f8f1e8]/60 hover:border-[#c08a3e]/60 hover:text-[#f8f1e8]'
-              }`}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
+      <button
+        type="submit"
+        className="h-12 border-2 border-ink bg-green px-8 text-sm font-black uppercase tracking-[0.12em] text-white transition hover:brightness-110"
+      >
+        Search
+      </button>
+    </form>
   );
 }

@@ -8,6 +8,7 @@ import { PUBLIC_VISIBLE_STATUSES } from '@/lib/dog-status'
 import { parsePageParam } from '@/lib/pagination'
 import { countDogOwners, isUuid, safeWebsiteUrl, sortShelters } from './browse-utils'
 import { formatAge } from '@/lib/format-age'
+import { US_STATE_NAMES } from '@/lib/us-states'
 
 const PAGE_SIZE = 12
 const DOG_OWNER_COUNT_PAGE_SIZE = 1000
@@ -197,7 +198,7 @@ export default async function BrowsePage({
       .eq('is_active', true)
       .order('name')
     if (stateFilter) shelterQuery = shelterQuery.eq('state', stateFilter)
-    if (query) shelterQuery = shelterQuery.ilike('name', `%${query}%`)
+    if (query) shelterQuery = shelterQuery.or(`name.ilike.%${query}%,city.ilike.%${query}%`)
     const stubQuery = supabaseAdmin
       .from('unclaimed_shelters')
       .select('id, name, city, state, website_url')
@@ -206,7 +207,7 @@ export default async function BrowsePage({
       .order('name')
     let filteredStubQuery = stubQuery
     if (stateFilter) filteredStubQuery = filteredStubQuery.eq('state', stateFilter)
-    if (query) filteredStubQuery = filteredStubQuery.ilike('name', `%${query}%`)
+    if (query) filteredStubQuery = filteredStubQuery.or(`name.ilike.%${query}%,city.ilike.%${query}%`)
 
     const [orgResult, stubResult] = await Promise.all([shelterQuery, filteredStubQuery])
     if (orgResult.error) throw new Error(`Shelters query failed: ${orgResult.error.message}`)
@@ -262,7 +263,7 @@ export default async function BrowsePage({
       .eq('is_active', true)
       .order('name')
     if (stateFilter) rescueQuery = rescueQuery.eq('state', stateFilter)
-    if (query) rescueQuery = rescueQuery.ilike('name', `%${query}%`)
+    if (query) rescueQuery = rescueQuery.or(`name.ilike.%${query}%,city.ilike.%${query}%`)
     const { data, error } = await rescueQuery
     if (error) console.error('Rescues query failed:', error.message)
     const orgs = (data || []) as OrganizationSummary[]
@@ -279,36 +280,62 @@ export default async function BrowsePage({
     )
     rescues = orgs.map((o, i) => ({ ...o, criteria: criteria[i].data as RescueCriteriaSummary | null }))
   }
+  // ── State dropdown: only the states that have listings ───────────────────
+  // Dogs belong to shelters (organizations or approved unclaimed stubs), so their states cover the dogs' states.
+  const stateRows = tab === 'rescues'
+    ? [await supabaseAdmin.from('organizations').select('state')
+        .eq('type', 'rescue').eq('approval_status', 'approved').eq('is_test', false).eq('is_active', true)]
+    : await Promise.all([
+        supabaseAdmin.from('organizations').select('state')
+          .eq('type', 'shelter').eq('approval_status', 'approved').eq('is_test', false).eq('is_active', true),
+        supabaseAdmin.from('unclaimed_shelters').select('state')
+          .eq('source_status', 'approved').is('opted_out_at', null),
+      ])
+  const stateOptions = Array.from(new Set(
+    stateRows.flatMap((r) => ((r.data || []) as { state: string | null }[]).map((o) => (o.state || '').toUpperCase()))
+  )).filter((code) => code in US_STATE_NAMES)
 
   const hero = HERO[tab]
-  const urgentCount = dogs.filter((d) => d._urgent).length
+  const filtersActive = Boolean(stateFilter || query || urgency !== 'all' || shelterId || unclaimedShelterId)
+  const emptyCard = 'border-2 border-line bg-card px-6 py-16 text-center'
+  const emptyTitle = 'text-sm font-black uppercase tracking-[0.24em] text-amber-text'
+  const emptyText = 'mx-auto mt-4 max-w-md text-base leading-7 text-muted'
+  const clearLink = (
+    <Link
+      href={`/dogs?tab=${tab}`}
+      className="mt-8 inline-flex border-2 border-amber-text bg-amber px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-on-amber hover:brightness-95"
+    >
+      {tab === 'dogs' ? 'Browse all dogs' : `Show all ${tab}`}
+    </Link>
+  )
 
   return (
-    <div className="min-h-screen bg-[#0b140e] text-[#f8f1e8]">
+    <div className="min-h-screen bg-cream text-ink">
       {/* Hero */}
-      <header className="border-b border-white/10 px-5 pb-10 pt-16 sm:px-10 lg:px-16">
+      <header className="border-b-2 border-line px-5 pb-10 pt-14 sm:px-10 lg:px-16">
         <div className="mx-auto max-w-7xl">
-          <p className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">
-            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#a8583f]" />
+          <p className="mb-5 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
+            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             DOGSRUN Network
           </p>
-          <h1 className="max-w-5xl text-[clamp(2.75rem,7vw,6rem)] font-black uppercase leading-[0.88] tracking-tight">
+          <h1 className="max-w-5xl text-[clamp(2.25rem,6vw,4.5rem)] font-black uppercase leading-[0.92] tracking-tight text-ink-strong">
             {hero.heading.split('clock')[0]}
-            {hero.heading.includes('clock') && <span className="text-[#a8583f]">clock</span>}
+            {hero.heading.includes('clock') && <span className="text-rust">clock</span>}
             {hero.heading.includes('clock') && hero.heading.split('clock')[1]}
           </h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-[#f8f1e8]/60">{hero.sub}</p>
+          <p className="mt-5 max-w-2xl text-base leading-8 text-muted">{hero.sub}</p>
 
           {/* Tabs */}
-          <div className="mt-10 flex gap-2">
+          <div className="mt-8 flex gap-2">
             {TABS.map(t => (
               <Link
                 key={t.key}
                 href={baseParams({ tab: t.key, page: null })}
-                className={`px-4 py-3 text-xs font-black uppercase tracking-[0.2em] transition-colors sm:px-6 ${
+                aria-current={tab === t.key ? 'page' : undefined}
+                className={`inline-flex min-h-11 items-center border-2 px-4 text-xs font-black uppercase tracking-[0.18em] transition-colors sm:px-6 ${
                   tab === t.key
-                    ? 'bg-[#c08a3e] text-[#140a08]'
-                    : 'border border-white/15 text-[#f8f1e8]/50 hover:border-[#c08a3e]/60 hover:text-[#f8f1e8]'
+                    ? 'border-amber-text bg-amber text-on-amber'
+                    : 'border-line text-muted hover:border-ink hover:text-ink'
                 }`}
               >
                 {t.label}
@@ -319,120 +346,77 @@ export default async function BrowsePage({
       </header>
 
       <main className="mx-auto max-w-7xl px-5 py-10 sm:px-10 lg:px-16">
-        <BrowseFilters tab={tab} currentState={stateFilter} currentUrgency={urgency} currentQuery={query} />
+        <BrowseFilters
+          tab={tab}
+          currentState={stateFilter}
+          currentUrgency={urgency}
+          currentQuery={query}
+          states={stateOptions}
+          shelterId={shelterId}
+          unclaimedShelterId={unclaimedShelterId}
+        />
 
         {tab === 'dogs' && (
           <>
-            {urgentCount > 0 && urgency === 'all' && !query && (
-              <p className="mb-8 flex items-center gap-3 border-l-4 border-[#a8583f] bg-[#a8583f]/10 px-5 py-4 text-sm font-black uppercase tracking-[0.18em] text-[#c98a7a]">
-                <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#a8583f]" />
-                {urgentCount} dog{urgentCount !== 1 ? 's' : ''} on this page {urgentCount !== 1 ? 'are' : 'is'} running out of time
-              </p>
-            )}
             {dogs.length > 0 ? (
               <>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {dogs.map((dog) => dog._urgent ? (
-                    // ── FEATURED URGENT CARD: 2x, horizontal, dramatic ──
-                    <Link
-                      key={dog.id}
-                      href={`/dogs/${dog.id}`}
-                      className="card-craft-deep hover-lift hover-press group relative block overflow-hidden border border-[#a8583f]/50 sm:col-span-2"
-                    >
-                      <div className="grid sm:grid-cols-2">
-                        <div className="cine relative aspect-[4/3] overflow-hidden sm:aspect-auto sm:min-h-[320px]">
+                <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {dogs.map((dog) => (
+                    <li key={dog.id}>
+                      <Link
+                        href={`/dogs/${dog.id}`}
+                        className={`group flex h-full flex-col border-2 bg-card transition hover:-translate-y-0.5 ${
+                          dog._urgent ? 'border-rust' : 'border-line'
+                        }`}
+                      >
+                        <div className="relative aspect-[4/3] overflow-hidden bg-card-alt">
                           {dog.photo_url ? (
                             <Image
                               src={dog.photo_url}
                               alt={dog.name || 'Dog photo'}
                               fill
-                              className="object-cover transition duration-700 group-hover:scale-105"
+                              className="object-cover object-top"
                               unoptimized
-                              sizes="(min-width: 1024px) 40vw, (min-width: 640px) 80vw, 100vw"
+                              sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-[#1a2e1a] text-8xl font-black text-[#c08a3e]">
+                            <div className="flex h-full w-full items-center justify-center text-7xl font-black text-muted">
                               {dog.name?.[0] || 'D'}
                             </div>
                           )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent sm:bg-gradient-to-r" />
-                        </div>
-                        <div className="flex flex-col justify-between p-7 sm:p-9">
-                          <div>
-                            <div className="animate-urgent-glow inline-flex items-center gap-2 bg-[#a8583f] px-3 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-white">
-                              <span className="animate-pulse-dot h-2 w-2 rounded-full bg-white" />
+                          <span className="absolute left-3 top-3 bg-amber px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.1em] text-on-amber">
+                            Available
+                          </span>
+                          {dog._urgent && (
+                            <span className="absolute right-3 top-3 bg-rust px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.1em] text-white">
                               {daysLeftLabel(dog._daysLeft) || 'Urgent'}
-                            </div>
-                            <h2 className="mt-5 text-4xl font-black uppercase tracking-tight text-white sm:text-5xl">
-                              {dog.name || 'Unnamed Dog'}
-                            </h2>
-                            <p className="mt-2 text-sm font-bold uppercase tracking-[0.2em] text-[#c08a3e]">
-                              {dog.breed}{dog.mix ? ' mix' : ''}
-                            </p>
-                            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm text-[#f8f1e8]/70">
-                              <span><span className="font-black text-white">{formatAge(dog.age_years, 'short')}</span> old</span>
-                              <span><span className="font-black capitalize text-white">{dog.sex || '—'}</span></span>
-                              <span><span className="font-black text-white">{dog.weight_lbs ? `${dog.weight_lbs} lb` : '—'}</span></span>
-                            </div>
-                          </div>
-                          <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-5">
-                            <p className="text-xs uppercase tracking-[0.18em] text-[#f8f1e8]/50">
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
+                          <h2 className="text-2xl font-black uppercase leading-tight tracking-tight text-ink-strong">
+                            {dog.name || 'Unnamed Dog'}
+                          </h2>
+                          <p className="mt-1 text-sm text-muted">
+                            {dog.breed || 'Breed unknown'}{dog.mix ? ' mix' : ''} · <span className="capitalize">{dog.sex || '—'}</span>
+                          </p>
+                          <p className="text-sm text-muted">
+                            {formatAge(dog.age_years)}{dog.weight_lbs ? ` · ${dog.weight_lbs} lb` : ''}
+                          </p>
+                          <div className="mt-3 flex items-end justify-between gap-3 text-sm text-muted">
+                            <span>
                               {dog.organizations?.name || 'Shelter partner'}
                               {dog.organizations?.state ? ` · ${dog.organizations.state}` : ''}
-                            </p>
-                            <span className="text-sm font-black uppercase tracking-[0.18em] text-[#c98a7a] transition group-hover:text-white">
-                              Act now →
+                            </span>
+                            <span className="shrink-0 text-xs font-black uppercase tracking-[0.1em] text-amber-text group-hover:underline">
+                              Review →
                             </span>
                           </div>
                         </div>
-                      </div>
-                    </Link>
-                  ) : (
-                    // ── STANDARD CARD ──
-                    <Link
-                      key={dog.id}
-                      href={`/dogs/${dog.id}`}
-                      className="card-craft hover-lift hover-press group flex min-h-full flex-col overflow-hidden hover:border-[#c08a3e]/60"
-                    >
-                      <div className="cine relative aspect-[5/4] overflow-hidden">
-                        {dog.photo_url ? (
-                          <Image
-                            src={dog.photo_url}
-                            alt={dog.name || 'Dog photo'}
-                            fill
-                            className="object-cover transition duration-700 group-hover:scale-105"
-                            unoptimized
-                            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-[#1a2e1a] text-7xl font-black text-[#436154]">
-                            {dog.name?.[0] || 'D'}
-                          </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                        <div className="absolute left-4 top-4">
-                          <span className="bg-[#c08a3e] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#140a08]">
-                            Available
-                          </span>
-                        </div>
-                        <div className="absolute inset-x-0 bottom-0 p-5">
-                          <h2 className="text-3xl font-black uppercase tracking-tight text-white">{dog.name || 'Unnamed Dog'}</h2>
-                          <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-[#c08a3e]">
-                            {dog.breed}{dog.mix ? ' mix' : ''}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex flex-1 items-center justify-between gap-4 p-5">
-                        <p className="text-xs uppercase tracking-[0.16em] text-[#f8f1e8]/50">
-                          {formatAge(dog.age_years, 'short')} · <span className="capitalize">{dog.sex || '—'}</span> · {dog.weight_lbs ? `${dog.weight_lbs} lb` : '—'}
-                        </p>
-                        <span className="shrink-0 text-xs font-black uppercase tracking-[0.18em] text-[#c08a3e] group-hover:underline">
-                          Review →
-                        </span>
-                      </div>
-                    </Link>
+                      </Link>
+                    </li>
                   ))}
-                </div>
+                </ul>
 
                 <Pagination
                   page={page}
@@ -442,11 +426,12 @@ export default async function BrowsePage({
                 />
               </>
             ) : (
-              <div className="card-craft rule-double px-6 py-20 text-center">
-                <p className="text-sm font-black uppercase tracking-[0.24em] text-[#c08a3e]">No dogs found</p>
-                <p className="mx-auto mt-4 max-w-md text-base leading-7 text-[#f8f1e8]/60">
+              <div className={emptyCard}>
+                <p className={emptyTitle}>No dogs found</p>
+                <p className={emptyText}>
                   {query ? `Nothing matches "${query}". Try a different name or breed.` : 'No dogs match these filters right now.'}
                 </p>
+                {filtersActive && clearLink}
               </div>
             )}
           </>
@@ -455,67 +440,67 @@ export default async function BrowsePage({
         {/* ── Shelters tab ── */}
         {tab === 'shelters' && (
           shelters.length > 0 ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {shelters.map((shelter) => {
                 const dogsHref = shelter.kind === 'organization'
                   ? `/dogs?tab=dogs&shelter_id=${shelter.id}`
                   : `/dogs?tab=dogs&unclaimed_shelter_id=${shelter.id}`
                 const websiteUrl = shelter.kind === 'stub' ? safeWebsiteUrl(shelter.website_url) : null
                 return (
-                  <article
-                    key={`${shelter.kind}-${shelter.id}`}
-                    className="card-craft hover-lift group p-7 hover:border-[#c08a3e]/60"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-[#c08a3e] text-2xl font-black text-[#140a08]">
-                        {shelter.name?.[0] || 'S'}
+                  <li key={`${shelter.kind}-${shelter.id}`}>
+                    <article className="h-full border-2 border-line bg-card p-6">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-amber text-2xl font-black text-on-amber">
+                          {shelter.name?.[0] || 'S'}
+                        </div>
+                        <span className={`border-2 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${
+                          shelter.kind === 'organization'
+                            ? 'border-amber-text text-amber-text'
+                            : 'border-line text-muted'
+                        }`}>
+                          {shelter.kind === 'organization' ? 'Verified' : 'Listed from public adoption page'}
+                        </span>
                       </div>
-                      <span className={`border px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] ${
-                        shelter.kind === 'organization'
-                          ? 'border-[#c08a3e]/40 text-[#c08a3e]'
-                          : 'border-white/20 text-[#f8f1e8]/55'
-                      }`}>
-                        {shelter.kind === 'organization' ? 'Verified' : 'Listed from public adoption page'}
-                      </span>
-                    </div>
-                    <h2 className="mt-5 text-2xl font-black tracking-tight text-white">{shelter.name}</h2>
-                    {(shelter.city || shelter.state) && (
-                      <p className="mt-1 text-sm text-[#f8f1e8]/50">
-                        {shelter.city}{shelter.city && shelter.state ? ', ' : ''}{shelter.state}
-                      </p>
-                    )}
-                    {websiteUrl && (
-                      <a
-                        href={websiteUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-3 inline-block text-xs font-bold text-[#f8f1e8]/60 underline decoration-white/20 underline-offset-4 hover:text-[#c08a3e]"
-                      >
-                        Visit shelter website ↗
-                      </a>
-                    )}
-                    <div className="mt-6 flex items-end justify-between border-t border-white/10 pt-5">
-                      <div>
-                        <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#f8f1e8]/40">Dogs listed</p>
-                        <p className="mt-1 text-4xl font-black text-[#c08a3e]">{shelter.dog_count}</p>
+                      <h2 className="mt-5 text-2xl font-black tracking-tight text-ink-strong">{shelter.name}</h2>
+                      {(shelter.city || shelter.state) && (
+                        <p className="mt-1 text-sm text-muted">
+                          {shelter.city}{shelter.city && shelter.state ? ', ' : ''}{shelter.state}
+                        </p>
+                      )}
+                      {websiteUrl && (
+                        <a
+                          href={websiteUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-3 inline-block text-sm font-bold text-link underline underline-offset-4 hover:text-ink-strong"
+                        >
+                          Visit shelter website ↗
+                        </a>
+                      )}
+                      <div className="mt-6 flex items-end justify-between border-t-2 border-line pt-5">
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-[0.22em] text-muted">Dogs listed</p>
+                          <p className="mt-1 text-4xl font-black text-ink-strong">{shelter.dog_count}</p>
+                        </div>
+                        <Link
+                          href={dogsHref}
+                          className="py-2 text-xs font-black uppercase tracking-[0.14em] text-amber-text hover:underline"
+                        >
+                          View dogs →
+                        </Link>
                       </div>
-                      <Link
-                        href={dogsHref}
-                        className="text-xs font-black uppercase tracking-[0.18em] text-[#c08a3e] hover:underline"
-                      >
-                        View dogs →
-                      </Link>
-                    </div>
-                  </article>
+                    </article>
+                  </li>
                 )
               })}
-            </div>
+            </ul>
           ) : (
-            <div className="card-craft rule-double px-6 py-20 text-center">
-              <p className="text-sm font-black uppercase tracking-[0.24em] text-[#c08a3e]">No shelter partners</p>
-              <p className="mx-auto mt-4 max-w-md text-base leading-7 text-[#f8f1e8]/60">
-                {stateFilter ? `No approved shelters in ${stateFilter}.` : "Shelters appear here once approved by the DOGSRUN team."}
+            <div className={emptyCard}>
+              <p className={emptyTitle}>No shelter partners</p>
+              <p className={emptyText}>
+                {filtersActive ? 'No shelters match these filters.' : "Shelters appear here once approved by the DOGSRUN team."}
               </p>
+              {filtersActive && clearLink}
             </div>
           )
         )}
@@ -523,52 +508,53 @@ export default async function BrowsePage({
         {/* ── Rescues tab ── */}
         {tab === 'rescues' && (
           rescues.length > 0 ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {rescues.map((rescue) => {
                 const breeds: string[] = rescue.criteria?.breeds || []
                 const states: string[] = rescue.criteria?.states_served || []
                 return (
-                  <div key={rescue.id} className="card-craft p-7">
+                  <li key={rescue.id} className="h-full border-2 border-line bg-card p-6">
                     <div className="flex items-start justify-between gap-4">
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-[#a8583f] text-2xl font-black text-white">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-rust text-2xl font-black text-white">
                         {rescue.name?.[0] || 'R'}
                       </div>
-                      <span className="border border-[#a8583f]/50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#c98a7a]">
+                      <span className="border-2 border-rust px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-rust">
                         Active rescue
                       </span>
                     </div>
-                    <h2 className="mt-5 text-2xl font-black tracking-tight text-white">{rescue.name}</h2>
+                    <h2 className="mt-5 text-2xl font-black tracking-tight text-ink-strong">{rescue.name}</h2>
                     {(rescue.city || rescue.state) && (
-                      <p className="mt-1 text-sm text-[#f8f1e8]/50">
+                      <p className="mt-1 text-sm text-muted">
                         {rescue.city}{rescue.city && rescue.state ? ', ' : ''}{rescue.state}
                       </p>
                     )}
                     {states.length > 0 && (
                       <div className="mt-5">
-                        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.22em] text-[#f8f1e8]/40">Serves</p>
+                        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.22em] text-muted">Serves</p>
                         <div className="flex flex-wrap gap-1.5">
                           {states.slice(0, 8).map(s => (
-                            <span key={s} className="bg-[#c08a3e] px-2 py-0.5 text-[10px] font-black text-[#140a08]">{s}</span>
+                            <span key={s} className="bg-amber px-2 py-0.5 text-[11px] font-black text-on-amber">{s}</span>
                           ))}
                         </div>
                       </div>
                     )}
                     {breeds.length > 0 && (
                       <div className="mt-4">
-                        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.22em] text-[#f8f1e8]/40">Breed focus</p>
-                        <p className="text-sm text-[#f8f1e8]/70">{breeds.slice(0, 4).join(', ')}{breeds.length > 4 ? ` +${breeds.length - 4}` : ''}</p>
+                        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.22em] text-muted">Breed focus</p>
+                        <p className="text-sm text-ink">{breeds.slice(0, 4).join(', ')}{breeds.length > 4 ? ` +${breeds.length - 4}` : ''}</p>
                       </div>
                     )}
-                  </div>
+                  </li>
                 )
               })}
-            </div>
+            </ul>
           ) : (
-            <div className="card-craft rule-double px-6 py-20 text-center">
-              <p className="text-sm font-black uppercase tracking-[0.24em] text-[#c08a3e]">No rescue partners</p>
-              <p className="mx-auto mt-4 max-w-md text-base leading-7 text-[#f8f1e8]/60">
-                {stateFilter ? `No approved rescues in ${stateFilter}.` : "Rescues appear here once approved by the DOGSRUN team."}
+            <div className={emptyCard}>
+              <p className={emptyTitle}>No rescue partners</p>
+              <p className={emptyText}>
+                {filtersActive ? 'No rescues match these filters.' : "Rescues appear here once approved by the DOGSRUN team."}
               </p>
+              {filtersActive && clearLink}
             </div>
           )
         )}
