@@ -12,9 +12,9 @@ export default async function Navbar() {
 
   return (
     <nav className="on-dark sticky top-0 z-50 border-b-2 border-amber-text bg-ink">
-      <div className="max-w-7xl mx-auto px-8 h-16 flex items-center justify-between">
-        <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2 group">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+        <div className="flex items-center gap-4 sm:gap-8">
+          <Link href="/" className="flex shrink-0 items-center gap-2 group">
             <Image
               src="/logo.png"
               alt="DOGSRUN logo"
@@ -24,7 +24,7 @@ export default async function Navbar() {
             />
             <div>
               <span className="font-semibold tracking-wider text-cream text-sm block">DOGSRUN</span>
-              <span className="text-[10px] font-bold text-amber uppercase tracking-widest">Loyalty Repaid</span>
+              <span className="hidden whitespace-nowrap text-[10px] font-bold text-amber uppercase tracking-widest sm:block">Loyalty Repaid</span>
             </div>
           </Link>
           <div className="hidden md:flex items-center gap-6">
@@ -33,12 +33,12 @@ export default async function Navbar() {
             ))}
           </div>
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
           <MobileNav />
           {user ? (
             <Link
               href={signedInHref}
-              className="bg-amber text-on-amber border-2 border-amber-text px-4 py-2 font-black uppercase tracking-wider text-sm hover:brightness-95 transition"
+              className="bg-amber text-on-amber border-2 border-amber-text px-3 sm:px-4 py-2 font-black uppercase tracking-wider text-sm hover:brightness-95 transition"
             >
               {signedInLabel}
             </Link>
@@ -47,7 +47,7 @@ export default async function Navbar() {
               <Link href="/auth/login" className="py-2 text-sm font-medium text-deep-text hover:text-amber transition-colors">
                 Login
               </Link>
-              <Link href="/register" className="bg-amber text-on-amber border-2 border-amber-text px-4 py-2 font-black uppercase tracking-wider text-sm hover:brightness-95 transition">
+              <Link href="/register" className="bg-amber text-on-amber border-2 border-amber-text px-3 sm:px-4 py-2 font-black uppercase tracking-wider text-sm hover:brightness-95 transition">
                 Register
               </Link>
             </>

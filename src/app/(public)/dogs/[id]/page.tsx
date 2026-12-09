@@ -60,7 +60,7 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
 
         <div className="mt-2 grid gap-6 lg:grid-cols-5 lg:gap-10">
           {/* Photo: whole dog visible (object-contain) on the card-alt background, no overlay, no filter. */}
-          <div className="relative aspect-[4/5] overflow-hidden border-2 border-line bg-card-alt sm:aspect-[4/3] lg:col-span-3 lg:aspect-auto lg:h-[620px]">
+          <div className="relative aspect-square overflow-hidden border-2 border-line bg-card-alt sm:aspect-[4/3] lg:col-span-3 lg:aspect-auto lg:h-[620px]">
             {dog.photo_url ? (
               <Image src={dog.photo_url} alt={dog.name} fill className="object-contain" unoptimized priority />
             ) : (
@@ -114,8 +114,8 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
 
       {/* ── URGENCY TIMELINE ── */}
       {urgent && timePct !== null && (
-        <section className="border-y-2 border-rust bg-card-alt px-5 py-8 sm:px-10 lg:px-16">
-          <div className="mx-auto max-w-7xl">
+        <section className="border-y-2 border-rust bg-card-alt py-8">
+          <div className="mx-auto max-w-7xl px-5 sm:px-10 lg:px-16">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-rust">

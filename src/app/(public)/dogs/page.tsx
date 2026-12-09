@@ -312,8 +312,8 @@ export default async function BrowsePage({
   return (
     <div className="min-h-screen bg-cream text-ink">
       {/* Hero */}
-      <header className="border-b-2 border-line px-5 pb-10 pt-14 sm:px-10 lg:px-16">
-        <div className="mx-auto max-w-7xl">
+      <header className="border-b-2 border-line">
+        <div className="mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-10 lg:px-16">
           <p className="mb-5 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
             <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             DOGSRUN Network

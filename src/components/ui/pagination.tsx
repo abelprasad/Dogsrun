@@ -36,7 +36,7 @@ export default function Pagination({
   totalPages,
   getHref,
   summary,
-  className = "mt-12 flex items-center justify-between border-t-2 border-line pt-8",
+  className = "mt-12 flex flex-wrap items-center justify-between gap-4 border-t-2 border-line pt-8",
 }: PaginationProps) {
   if (totalPages <= 1) return null;
 
@@ -47,7 +47,7 @@ export default function Pagination({
           {summary}
         </p>
       ) : null}
-      <nav aria-label="Pagination" className="flex gap-2">
+      <nav aria-label="Pagination" className="flex flex-wrap gap-2">
         {page > 1 && (
           <Link href={getHref(page - 1)} className={pageButton} aria-label="Previous page">
             ← Prev
