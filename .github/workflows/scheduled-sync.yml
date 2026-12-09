@@ -1,0 +1,86 @@
+# Nightly refresh of every approved-wave shelter source (docs/scheduled-sync.md).
+#
+# INERT until the repository owner sets the repository variable SYNC_ENABLED=yes.
+# A real (non dry-run) write to the hosted database additionally needs HOSTED_SYNC_APPROVED=yes; without it
+# DOGSRUN_ALLOW_HOSTED_SYNC stays empty and scripts/sync-wave.ts refuses (exit 3). Enabling either is a
+# production change under the project fence: Abel's explicit yes.
+# Manual runs default to a dry run (scrape only, no database).
+name: Scheduled sync
+
+on:
+  schedule:
+    - cron: '17 7 * * *' # 07:17 UTC, about 2 to 3 am US Eastern
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'One source key (empty = every approved source)'
+        required: false
+        type: string
+      dry_run:
+        description: 'Dry run: scrape only, no database access'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: vars.SYNC_ENABLED == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      # Only a manual run can be a dry run; the schedule always does the real thing.
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      SOURCE: ${{ inputs.source }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Dry run (scrape only, no database)
+        if: env.DRY_RUN == 'true'
+        run: npx tsx scripts/sync-wave.ts --dry-run ${SOURCE:+"$SOURCE"}
+        env:
+          PETANGO_AUTHKEY_BARCS_PETANGO: ${{ secrets.PETANGO_AUTHKEY_BARCS_PETANGO }}
+          PETANGO_AUTHKEY_AWANJ_PETANGO: ${{ secrets.PETANGO_AUTHKEY_AWANJ_PETANGO }}
+          PETANGO_AUTHKEY_LUZERNE_PETANGO: ${{ secrets.PETANGO_AUTHKEY_LUZERNE_PETANGO }}
+          PETANGO_AUTHKEY_AACSPCA_PETANGO: ${{ secrets.PETANGO_AUTHKEY_AACSPCA_PETANGO }}
+          PETANGO_AUTHKEY_FAIRFAXCOUNTY_PETANGO: ${{ secrets.PETANGO_AUTHKEY_FAIRFAXCOUNTY_PETANGO }}
+          PETANGO_AUTHKEY_BENTONCOUNTY_PETANGO: ${{ secrets.PETANGO_AUTHKEY_BENTONCOUNTY_PETANGO }}
+          PETANGO_AUTHKEY_PAWMETTO_PETANGO: ${{ secrets.PETANGO_AUTHKEY_PAWMETTO_PETANGO }}
+          PETANGO_AUTHKEY_ROCHESTER_PETANGO: ${{ secrets.PETANGO_AUTHKEY_ROCHESTER_PETANGO }}
+
+      - name: Sync
+        id: sync
+        if: env.DRY_RUN != 'true'
+        run: npx tsx scripts/sync-wave.ts ${SOURCE:+"$SOURCE"}
+        env:
+          PETANGO_AUTHKEY_BARCS_PETANGO: ${{ secrets.PETANGO_AUTHKEY_BARCS_PETANGO }}
+          PETANGO_AUTHKEY_AWANJ_PETANGO: ${{ secrets.PETANGO_AUTHKEY_AWANJ_PETANGO }}
+          PETANGO_AUTHKEY_LUZERNE_PETANGO: ${{ secrets.PETANGO_AUTHKEY_LUZERNE_PETANGO }}
+          PETANGO_AUTHKEY_AACSPCA_PETANGO: ${{ secrets.PETANGO_AUTHKEY_AACSPCA_PETANGO }}
+          PETANGO_AUTHKEY_FAIRFAXCOUNTY_PETANGO: ${{ secrets.PETANGO_AUTHKEY_FAIRFAXCOUNTY_PETANGO }}
+          PETANGO_AUTHKEY_BENTONCOUNTY_PETANGO: ${{ secrets.PETANGO_AUTHKEY_BENTONCOUNTY_PETANGO }}
+          PETANGO_AUTHKEY_PAWMETTO_PETANGO: ${{ secrets.PETANGO_AUTHKEY_PAWMETTO_PETANGO }}
+          PETANGO_AUTHKEY_ROCHESTER_PETANGO: ${{ secrets.PETANGO_AUTHKEY_ROCHESTER_PETANGO }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DOGSRUN_ALLOW_HOSTED_SYNC: ${{ vars.HOSTED_SYNC_APPROVED == 'yes' && 'yes-abel-approved' || '' }}
+
+      - name: Verify the run (read only)
+        if: ${{ !cancelled() && env.DRY_RUN != 'true' }}
+        run: npx tsx scripts/verify-sync-run.ts ${SOURCE:+"$SOURCE"}
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DOGSRUN_ALLOW_HOSTED_SYNC: ${{ vars.HOSTED_SYNC_APPROVED == 'yes' && 'yes-abel-approved' || '' }}
