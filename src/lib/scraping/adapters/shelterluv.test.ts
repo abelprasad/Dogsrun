@@ -4,6 +4,7 @@ import { ACCT_CONFIG, createAcctAdapter } from './acct'
 import {
   availableAnimalsApi,
   createShelterluvAdapter,
+  isDogRow,
   mapShelterluvAnimal,
   parseShelterluvDetailHtml,
   parseShelterluvListHtml,
@@ -34,6 +35,15 @@ describe('availableAnimalsApi', () => {
 })
 
 describe('mapShelterluvAnimal (config-driven)', () => {
+  it('requires an explicit Dog species in list rows and counts', () => {
+    expect(mapShelterluvAnimal(OTHER, { ...row, species: undefined })).toBeNull()
+    expect(isDogRow({ ...row, species: undefined })).toBe(false)
+    expect(mapShelterluvAnimal(OTHER, row)).not.toBeNull()
+    expect(isDogRow(row)).toBe(true)
+    expect(mapShelterluvAnimal(OTHER, { ...row, species: 'Cat' })).toBeNull()
+    expect(isDogRow({ ...row, species: 'Cat' })).toBe(false)
+  })
+
   it('accepts another shelter\'s ids under the default pattern and stamps its source', () => {
     const dog = mapShelterluvAnimal({ ...OTHER, source: 'pspca-petango' }, row)
     expect(dog).toMatchObject({

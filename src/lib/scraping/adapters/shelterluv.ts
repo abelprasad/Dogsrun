@@ -143,7 +143,7 @@ export function mapShelterluvAnimal(
   scrapedAt?: string,
 ): ScrapedDog | null {
   if (!isRecord(raw)) return null
-  if (typeof raw.species === 'string' && raw.species !== 'Dog') return null
+  if (raw.species !== 'Dog') return null
   const sourceId = typeof raw.uniqueId === 'string' ? raw.uniqueId.trim() : ''
   if (!idPatternOf(config).test(sourceId)) return null
   const sourceUrl =
@@ -352,8 +352,8 @@ export type ShelterluvAdapterOptions = {
 }
 
 /** True for list-endpoint rows `mapShelterluvAnimal` treats as dogs. */
-function isDogRow(raw: unknown): boolean {
-  return isRecord(raw) && (typeof raw.species !== 'string' || raw.species === 'Dog')
+export function isDogRow(raw: unknown): boolean {
+  return isRecord(raw) && raw.species === 'Dog'
 }
 
 export class ShelterluvAdapter implements ShelterAdapter {

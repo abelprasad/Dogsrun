@@ -33,15 +33,15 @@ Seven Shelterluv sources are registered in wave 3.
 
 ## Wave 3
 
-| Source key | Shelter | City, state | Adopt page | robots.txt | Terms status |
-|---|---|---|---|---|---|
-| `humaneanimalpartners-shelterluv` | Humane Animal Partners | Wilmington, DE | https://www.humaneanimalpartners.org/adopt/dogs/ | Adopt path allowed; 3-second crawl delay | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
-| `berksarl-shelterluv` | Animal Rescue League of Berks County | Birdsboro, PA | https://berksarl.org/dogs/ | Adopt path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
-| `hstb-shelterluv` | Humane Society of Tampa Bay | Tampa/Clearwater, FL | https://hstb.org/dog-adoption/ | Adopt path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
-| `humanesocietyncfl-shelterluv` | Humane Society of North Central Florida | Gainesville, FL | https://www.humanesocietyncfl.org/adopt/dogs-puppies/ | Public path allowed; no disallow rules | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
-| `houstonhumane-shelterluv` | Houston Humane Society | Houston, TX | https://www.houstonhumane.org/adopt-a-pet/dog-adoptables | Adopt path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
-| `anticruelty-shelterluv` | Anti-Cruelty | Chicago, IL | https://anticruelty.org/adoptable-backup | Adopt path allowed; search=yes, ai-train=no, use=reference | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
-| `angelcitypits-shelterluv` | Angel City Pit Bulls | Los Angeles, CA | https://www.angelcitypits.org/available-dogs | Adopt path allowed; 10-second crawl delay | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| Source key | Shelter | City, state | GID | Animal-ID prefix | Dogs seen, latest dry run | Adopt page | robots.txt | Terms status |
+|---|---|---|---:|---|---:|---|---|---|
+| `humaneanimalpartners-shelterluv` | Humane Animal Partners | Wilmington, DE | 3534 | `DEL-A-` | 43 | https://www.humaneanimalpartners.org/adopt/dogs/ | Adopt path allowed; 3-second crawl delay | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `berksarl-shelterluv` | Animal Rescue League of Berks County | Birdsboro, PA | 1347 | `ARLB-A-` | 21 | https://berksarl.org/dogs/ | Adopt path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `hstb-shelterluv` | Humane Society of Tampa Bay | Tampa/Clearwater, FL | 5937 | `HSTB-A-` | 120 | https://hstb.org/dog-adoption/ | Adopt path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `humanesocietyncfl-shelterluv` | Humane Society of North Central Florida | Gainesville, FL | 817 | `CHUA-A-` | 42 | https://www.humanesocietyncfl.org/adopt/dogs-puppies/ | Public path allowed; no disallow rules | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `houstonhumane-shelterluv` | Houston Humane Society | Houston, TX | 100000960 | `HHTX-A-` | 138 | https://www.houstonhumane.org/adopt-a-pet/dog-adoptables | Adopt path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `anticruelty-shelterluv` | Anti-Cruelty | Chicago, IL | 100000846 | `ACIL-A-` | 20 | https://anticruelty.org/adoptable-backup | Adopt path allowed; search=yes, ai-train=no, use=reference | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `angelcitypits-shelterluv` | Angel City Pit Bulls | Los Angeles, CA | 1091 | `ACPB-A-` | 27 | https://www.angelcitypits.org/available-dogs | Adopt path allowed; 10-second crawl delay | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
 
 Notes:
 
