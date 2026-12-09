@@ -1,0 +1,1283 @@
+[
+{
+"avg_age": "3.2",
+"avg_lbs": null,
+"breed": "Mixed Breed",
+"mix": true,
+"n": 532
+},
+{
+"avg_age": "3.8",
+"avg_lbs": null,
+"breed": "Terrier, American Pit Bull",
+"mix": false,
+"n": 61
+},
+{
+"avg_age": "3.3",
+"avg_lbs": null,
+"breed": "Terrier",
+"mix": false,
+"n": 60
+},
+{
+"avg_age": "4.0",
+"avg_lbs": null,
+"breed": "Terrier, Pit Bull",
+"mix": false,
+"n": 54
+},
+{
+"avg_age": "3.5",
+"avg_lbs": null,
+"breed": "Terrier, Pit Bull",
+"mix": true,
+"n": 50
+},
+{
+"avg_age": "2.7",
+"avg_lbs": "49",
+"breed": "American Pit Bull Terrier",
+"mix": false,
+"n": 38
+},
+{
+"avg_age": "3.6",
+"avg_lbs": null,
+"breed": "Terrier, American Pit Bull",
+"mix": true,
+"n": 35
+},
+{
+"avg_age": "2.5",
+"avg_lbs": null,
+"breed": "Unknown",
+"mix": false,
+"n": 32
+},
+{
+"avg_age": "3.8",
+"avg_lbs": null,
+"breed": "Boxer",
+"mix": false,
+"n": 27
+},
+{
+"avg_age": "4.1",
+"avg_lbs": null,
+"breed": "Terrier, American Staffordshire",
+"mix": true,
+"n": 25
+},
+{
+"avg_age": "3.8",
+"avg_lbs": null,
+"breed": "Shepherd",
+"mix": false,
+"n": 24
+},
+{
+"avg_age": "3.7",
+"avg_lbs": null,
+"breed": "Husky",
+"mix": false,
+"n": 21
+},
+{
+"avg_age": "3.0",
+"avg_lbs": "49",
+"breed": "Pit Bull Terrier",
+"mix": false,
+"n": 21
+},
+{
+"avg_age": "5.3",
+"avg_lbs": null,
+"breed": "Shepherd",
+"mix": true,
+"n": 20
+},
+{
+"avg_age": "3.6",
+"avg_lbs": null,
+"breed": "Shepherd, German",
+"mix": false,
+"n": 20
+},
+{
+"avg_age": "3.9",
+"avg_lbs": null,
+"breed": "Retriever, Labrador",
+"mix": true,
+"n": 18
+},
+{
+"avg_age": "3.3",
+"avg_lbs": null,
+"breed": "Retriever, Labrador",
+"mix": false,
+"n": 17
+},
+{
+"avg_age": "2.8",
+"avg_lbs": null,
+"breed": "Hound",
+"mix": false,
+"n": 15
+},
+{
+"avg_age": "4.7",
+"avg_lbs": null,
+"breed": "Siberian Husky",
+"mix": true,
+"n": 14
+},
+{
+"avg_age": "6.0",
+"avg_lbs": null,
+"breed": "Terrier",
+"mix": true,
+"n": 13
+},
+{
+"avg_age": "3.4",
+"avg_lbs": null,
+"breed": "Hound",
+"mix": true,
+"n": 10
+},
+{
+"avg_age": "5.9",
+"avg_lbs": null,
+"breed": "Retriever, Black Labrador",
+"mix": false,
+"n": 8
+},
+{
+"avg_age": "0.8",
+"avg_lbs": null,
+"breed": "Pointer",
+"mix": false,
+"n": 7
+},
+{
+"avg_age": "7.4",
+"avg_lbs": null,
+"breed": "Boxer",
+"mix": true,
+"n": 7
+},
+{
+"avg_age": "3.4",
+"avg_lbs": "116",
+"breed": "Rottweiler",
+"mix": true,
+"n": 7
+},
+{
+"avg_age": "2.3",
+"avg_lbs": null,
+"breed": "Cattle Dog",
+"mix": false,
+"n": 7
+},
+{
+"avg_age": "3.1",
+"avg_lbs": null,
+"breed": "Black Mouth Cur",
+"mix": false,
+"n": 6
+},
+{
+"avg_age": "5.2",
+"avg_lbs": "12",
+"breed": "Chihuahua",
+"mix": false,
+"n": 6
+},
+{
+"avg_age": "3.0",
+"avg_lbs": "58",
+"breed": "American Staffordshire Terrier",
+"mix": false,
+"n": 6
+},
+{
+"avg_age": "2.2",
+"avg_lbs": "50",
+"breed": "Pit Bull Terrier mix",
+"mix": true,
+"n": 6
+},
+{
+"avg_age": "5.6",
+"avg_lbs": null,
+"breed": "German Shepherd",
+"mix": true,
+"n": 6
+},
+{
+"avg_age": "2.7",
+"avg_lbs": null,
+"breed": "Bulldog",
+"mix": false,
+"n": 6
+},
+{
+"avg_age": "2.4",
+"avg_lbs": null,
+"breed": "Terrier, American Staffordshire",
+"mix": false,
+"n": 6
+},
+{
+"avg_age": "3.0",
+"avg_lbs": "64",
+"breed": "German Shepherd Dog",
+"mix": false,
+"n": 5
+},
+{
+"avg_age": "2.7",
+"avg_lbs": null,
+"breed": "Cattle Dog, Australian (Blue Heeler)",
+"mix": false,
+"n": 5
+},
+{
+"avg_age": "1.5",
+"avg_lbs": null,
+"breed": "Shepherd, Australian",
+"mix": false,
+"n": 5
+},
+{
+"avg_age": "4.1",
+"avg_lbs": "105",
+"breed": "Rottweiler",
+"mix": false,
+"n": 5
+},
+{
+"avg_age": "3.1",
+"avg_lbs": "87",
+"breed": "Cane Corso",
+"mix": false,
+"n": 5
+},
+{
+"avg_age": "2.0",
+"avg_lbs": null,
+"breed": "Beagle",
+"mix": false,
+"n": 5
+},
+{
+"avg_age": "9.1",
+"avg_lbs": null,
+"breed": "Shih Tzu",
+"mix": true,
+"n": 4
+},
+{
+"avg_age": "5.5",
+"avg_lbs": "11",
+"breed": "Chihuahua - Smooth Coated",
+"mix": false,
+"n": 4
+},
+{
+"avg_age": "2.5",
+"avg_lbs": "41",
+"breed": "Siberian Husky",
+"mix": false,
+"n": 4
+},
+{
+"avg_age": "4.0",
+"avg_lbs": "76",
+"breed": "Mastiff",
+"mix": false,
+"n": 4
+},
+{
+"avg_age": "4.5",
+"avg_lbs": null,
+"breed": "Bulldog, American",
+"mix": false,
+"n": 4
+},
+{
+"avg_age": "4.8",
+"avg_lbs": null,
+"breed": "Terrier, Jack Russell",
+"mix": true,
+"n": 4
+},
+{
+"avg_age": "6.5",
+"avg_lbs": null,
+"breed": "Retriever, Black Labrador",
+"mix": true,
+"n": 3
+},
+{
+"avg_age": "4.8",
+"avg_lbs": null,
+"breed": "Mastiff",
+"mix": true,
+"n": 3
+},
+{
+"avg_age": "1.5",
+"avg_lbs": null,
+"breed": "Shepherd, Dutch",
+"mix": false,
+"n": 3
+},
+{
+"avg_age": "9.8",
+"avg_lbs": null,
+"breed": "Chihuahua, Short Coat",
+"mix": true,
+"n": 3
+},
+{
+"avg_age": "3.0",
+"avg_lbs": null,
+"breed": "Pug",
+"mix": false,
+"n": 3
+},
+{
+"avg_age": "4.3",
+"avg_lbs": "59",
+"breed": "Pit Bull Terrier and Presa Canario",
+"mix": true,
+"n": 3
+},
+{
+"avg_age": "2.0",
+"avg_lbs": "49",
+"breed": "American Pit Bull Terrier mix",
+"mix": true,
+"n": 3
+},
+{
+"avg_age": "2.0",
+"avg_lbs": null,
+"breed": "Coonhound",
+"mix": false,
+"n": 3
+},
+{
+"avg_age": "0.8",
+"avg_lbs": null,
+"breed": "Terrier, Jack Russell",
+"mix": false,
+"n": 3
+},
+{
+"avg_age": "4.4",
+"avg_lbs": null,
+"breed": "Bulldog",
+"mix": true,
+"n": 3
+},
+{
+"avg_age": "4.9",
+"avg_lbs": null,
+"breed": "Bully, American",
+"mix": false,
+"n": 3
+},
+{
+"avg_age": "3.5",
+"avg_lbs": null,
+"breed": "Hound, Plott",
+"mix": false,
+"n": 3
+},
+{
+"avg_age": "3.5",
+"avg_lbs": null,
+"breed": "Catahoula Leopard dog",
+"mix": true,
+"n": 3
+},
+{
+"avg_age": "2.5",
+"avg_lbs": "49",
+"breed": "German Shorthaired Pointer",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "2.6",
+"avg_lbs": null,
+"breed": "Bulldog, French",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "2.0",
+"avg_lbs": "47",
+"breed": "Staffordshire Bull Terrier",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "4.2",
+"avg_lbs": null,
+"breed": "Cattle Dog, Australian (Blue Heeler)",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "4.9",
+"avg_lbs": null,
+"breed": "Border Collie",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "2.0",
+"avg_lbs": null,
+"breed": "Bulldog, American",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "9.1",
+"avg_lbs": null,
+"breed": "Terrier, Yorkshire",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "4.0",
+"avg_lbs": null,
+"breed": "Terrier, Bull",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "6.0",
+"avg_lbs": null,
+"breed": "Pomeranian",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "1.2",
+"avg_lbs": null,
+"breed": "Pyrenees, Great",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "5.3",
+"avg_lbs": null,
+"breed": "Chow Chow",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "5.7",
+"avg_lbs": null,
+"breed": "Retriever",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "8.2",
+"avg_lbs": null,
+"breed": "Malinois, Belgian",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "2.0",
+"avg_lbs": null,
+"breed": "Cattle Dog, Australian (Red Heeler)",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "5.6",
+"avg_lbs": "58",
+"breed": "German Shepherd",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "4.5",
+"avg_lbs": "52",
+"breed": "Belgian Malinois",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "1.0",
+"avg_lbs": "28",
+"breed": "Dachshund",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "2.3",
+"avg_lbs": null,
+"breed": "Retriever, Chocolate Labrador",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "4.0",
+"avg_lbs": "66",
+"breed": "American Pit Bull Terrier and American Bulldog",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "2.4",
+"avg_lbs": null,
+"breed": "Malinois, Belgian",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "8.1",
+"avg_lbs": null,
+"breed": "Australian Cattle Dog",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "4.5",
+"avg_lbs": null,
+"breed": "Alaskan Husky",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "3.5",
+"avg_lbs": "60",
+"breed": "Staffordshire Bull Terrier mix",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "3.0",
+"avg_lbs": null,
+"breed": "Collie, Border",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "3.4",
+"avg_lbs": null,
+"breed": "Cattle Dog",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "3.1",
+"avg_lbs": null,
+"breed": "Chihuahua, Short Coat",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "0.5",
+"avg_lbs": "29",
+"breed": "Labrador Retriever",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "4.7",
+"avg_lbs": null,
+"breed": "Retriever, Golden",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "2.5",
+"avg_lbs": null,
+"breed": "Retriever, Yellow Labrador",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "8.2",
+"avg_lbs": null,
+"breed": "Poodle, Miniature",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "4.7",
+"avg_lbs": null,
+"breed": "Akita",
+"mix": true,
+"n": 2
+},
+{
+"avg_age": "3.7",
+"avg_lbs": null,
+"breed": "Mastiff, Cane Corso",
+"mix": false,
+"n": 2
+},
+{
+"avg_age": "4.1",
+"avg_lbs": null,
+"breed": "Terrier, Parson Russell",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "0.3",
+"avg_lbs": "15",
+"breed": "American Pit Bull Terrier and Boxer",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "5.9",
+"avg_lbs": null,
+"breed": "Catahoula Leopard Dog",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "2.0",
+"avg_lbs": "39",
+"breed": "Poodle - Standard",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "12.6",
+"avg_lbs": null,
+"breed": "Chihuahua, Long Coat",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "3.1",
+"avg_lbs": null,
+"breed": "Terrier, Staffordshire Bull",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "1.4",
+"avg_lbs": null,
+"breed": "Pointer",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "6.2",
+"avg_lbs": null,
+"breed": "Weimaraner",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "3.0",
+"avg_lbs": null,
+"breed": "Akita",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "6.0",
+"avg_lbs": "52",
+"breed": "Malinois",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "5.0",
+"avg_lbs": "12",
+"breed": "Chihuahua - Long Haired",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "2.9",
+"avg_lbs": null,
+"breed": "Australian Kelpie",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "4.0",
+"avg_lbs": null,
+"breed": "Shih Tzu",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "1.1",
+"avg_lbs": null,
+"breed": "Hound, Irish Wolfhound",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "5.0",
+"avg_lbs": "49",
+"breed": "Chow Chow mix",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "5.3",
+"avg_lbs": null,
+"breed": "Pointer, German Shorthaired",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "0.6",
+"avg_lbs": null,
+"breed": "Terrier, Border",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "3.2",
+"avg_lbs": null,
+"breed": "Husky, Alaskan",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "4.8",
+"avg_lbs": null,
+"breed": "Dutch Shepherd",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "4.0",
+"avg_lbs": "37",
+"breed": "Feist",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "4.0",
+"avg_lbs": "70",
+"breed": "Boxer and American Pit Bull Terrier",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "2.0",
+"avg_lbs": null,
+"breed": "Bulldog, French",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "4.4",
+"avg_lbs": null,
+"breed": "Collie",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "1.1",
+"avg_lbs": null,
+"breed": "Husky",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "1.1",
+"avg_lbs": null,
+"breed": "Cane Corso",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "4.2",
+"avg_lbs": null,
+"breed": "Pointer, English",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "1.0",
+"avg_lbs": "47",
+"breed": "Pit Bull Terrier and Akita",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "2.3",
+"avg_lbs": null,
+"breed": "Catahoula Leopard Dog",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "8.7",
+"avg_lbs": null,
+"breed": "Dogue de Bordeaux",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "5.0",
+"avg_lbs": "52",
+"breed": "Terrier Mix and Pit Bull Terrier",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "3.0",
+"avg_lbs": null,
+"breed": "Ridgeback, Rhodesian",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "4.3",
+"avg_lbs": null,
+"breed": "Shepherd, Dutch",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "5.2",
+"avg_lbs": null,
+"breed": "Bloodhound",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "2.0",
+"avg_lbs": "80",
+"breed": "German Shepherd Dog and American Pit Bull Terrier",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "2.3",
+"avg_lbs": null,
+"breed": "Collie, Border",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "7.1",
+"avg_lbs": null,
+"breed": "Collie, Smooth",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "6.0",
+"avg_lbs": "50",
+"breed": "American Bulldog",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "5.1",
+"avg_lbs": null,
+"breed": "Schnauzer, Standard",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "5.2",
+"avg_lbs": null,
+"breed": "Pointer, German Shorthaired",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "0.4",
+"avg_lbs": null,
+"breed": "Bulldog, Victorian",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "2.6",
+"avg_lbs": null,
+"breed": "American Blue Heeler",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "2.0",
+"avg_lbs": "65",
+"breed": "Presa Canario",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "2.3",
+"avg_lbs": null,
+"breed": "Chinese Shar-Pei",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "5.1",
+"avg_lbs": null,
+"breed": "Terrier, Cairn",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "0.3",
+"avg_lbs": null,
+"breed": "Whippet",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "4.4",
+"avg_lbs": null,
+"breed": "Eskimo, American",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "5.0",
+"avg_lbs": "98",
+"breed": "Boerboel mix",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "4.4",
+"avg_lbs": null,
+"breed": "Vizsla",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "5.9",
+"avg_lbs": null,
+"breed": "Olde English Bulldogge",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "2.0",
+"avg_lbs": null,
+"breed": "Retriever, Yellow Labrador",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "3.0",
+"avg_lbs": "83",
+"breed": "German Shepherd Dog and Alaskan Husky",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "5.2",
+"avg_lbs": null,
+"breed": "Belgian Malinois",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "10.0",
+"avg_lbs": "25",
+"breed": "French Bulldog mix",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "4.0",
+"avg_lbs": "46",
+"breed": "American Foxhound and American Bulldog",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "5.0",
+"avg_lbs": "49",
+"breed": "Chow Chow",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "2.9",
+"avg_lbs": null,
+"breed": "Saint Bernard",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "4.6",
+"avg_lbs": null,
+"breed": "Maltese",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "8.1",
+"avg_lbs": null,
+"breed": "Beagle",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "0.7",
+"avg_lbs": null,
+"breed": "Chinese Shar-Pei",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "6.0",
+"avg_lbs": "69",
+"breed": "Staffordshire Bull Terrier and Bull Terrier",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "2.0",
+"avg_lbs": "39",
+"breed": "French Bulldog and American Pit Bull Terrier",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "3.1",
+"avg_lbs": null,
+"breed": "Pinscher, Doberman",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "5.0",
+"avg_lbs": "67",
+"breed": "American Bulldog",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "5.8",
+"avg_lbs": null,
+"breed": "Spaniel, American Cocker",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "3.0",
+"avg_lbs": "28",
+"breed": "Jack (Parson) Russell Terrier mix",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "4.0",
+"avg_lbs": "37",
+"breed": "Feist",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "2.7",
+"avg_lbs": null,
+"breed": "Dogo Argentino",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "6.0",
+"avg_lbs": "17",
+"breed": "Chihuahua - Smooth Coated mix",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "6.2",
+"avg_lbs": null,
+"breed": "Dalmatian",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "4.2",
+"avg_lbs": null,
+"breed": "Terrier, Yorkshire, Yorkie",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "0.6",
+"avg_lbs": "25",
+"breed": "Great Pyrenees mix",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "7.6",
+"avg_lbs": null,
+"breed": "Poodle",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "1.0",
+"avg_lbs": "58",
+"breed": "Labrador Retriever mix",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "9.2",
+"avg_lbs": null,
+"breed": "Poodle, Miniature",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "2.0",
+"avg_lbs": null,
+"breed": "Terrier, Rat",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "4.0",
+"avg_lbs": null,
+"breed": "Pomeranian",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "3.0",
+"avg_lbs": "69",
+"breed": "Alaskan Husky",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "1.0",
+"avg_lbs": "42",
+"breed": "Dutch Shepherd",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "6.2",
+"avg_lbs": null,
+"breed": "Shepherd, Belgian Malinois",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "7.3",
+"avg_lbs": null,
+"breed": "Terrier, Staffordshire Bull",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "10.1",
+"avg_lbs": null,
+"breed": "Havanese",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "1.0",
+"avg_lbs": "42",
+"breed": "American Pit Bull Terrier and Labrador Retriever",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "14.4",
+"avg_lbs": null,
+"breed": "Xoloitzcuintli",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "6.2",
+"avg_lbs": null,
+"breed": "Coonhound",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "5.6",
+"avg_lbs": null,
+"breed": "Shepherd, Anatolian",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "2.9",
+"avg_lbs": null,
+"breed": "Shepherd, German",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "4.0",
+"avg_lbs": null,
+"breed": "Husky, Siberian",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "1.3",
+"avg_lbs": "58",
+"breed": "Labrador Retriever",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "5.2",
+"avg_lbs": null,
+"breed": "Belgian Sheepdog",
+"mix": false,
+"n": 1
+},
+{
+"avg_age": "2.0",
+"avg_lbs": "39",
+"breed": "American Staffordshire Terrier mix",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "3.0",
+"avg_lbs": null,
+"breed": "Dachshund, Standard Smooth Haired",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "1.0",
+"avg_lbs": "40",
+"breed": "German Shepherd Dog mix",
+"mix": true,
+"n": 1
+},
+{
+"avg_age": "4.0",
+"avg_lbs": "41",
+"breed": "Siberian Husky mix",
+"mix": true,
+"n": 1
+}
+]

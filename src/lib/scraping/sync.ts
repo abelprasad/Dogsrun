@@ -12,6 +12,7 @@
  * Writes use the service role passed in `db`; callers must make sure it points at the intended database.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { classifyDog } from '../classify'
 import { dedupeExact } from './dedup'
 import { evaluateRun } from './gate'
 import { copyPhoto, mapPool } from './photos'
@@ -136,6 +137,8 @@ function toRow(dog: ScrapedDog, entry: SourceEntry, stubId: string, runAt: strin
     last_checked_at: runAt,
     unclaimed_shelter_id: stubId,
     hidden_at: null,
+    // internal classification, derived on every insert and update (never from the shelter's text alone)
+    ...classifyDog({ breed: dog.breed, mix: dog.mix, weight_lbs: dog.weightLbs, age_years: dog.ageYears }),
   }
 }
 
