@@ -11,10 +11,10 @@ export default async function Navbar() {
   const signedInLabel = isAdmin && !org ? "Admin" : "Dashboard";
 
   return (
-    <nav className="bg-[#111] border-b border-white/5 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-8 h-16 flex items-center justify-between">
-        <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2 group">
+    <nav className="on-dark sticky top-0 z-50 border-b-2 border-amber-text bg-ink">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+        <div className="flex items-center gap-4 sm:gap-8">
+          <Link href="/" className="flex shrink-0 items-center gap-2 group">
             <Image
               src="/logo.png"
               alt="DOGSRUN logo"
@@ -23,31 +23,31 @@ export default async function Navbar() {
               unoptimized
             />
             <div>
-              <span className="font-semibold tracking-wider text-white text-sm block">DOGSRUN</span>
-              <span className="text-[10px] font-bold text-[#c08a3e] uppercase tracking-widest">Loyalty Repaid</span>
+              <span className="font-semibold tracking-wider text-cream text-sm block">DOGSRUN</span>
+              <span className="hidden whitespace-nowrap text-[10px] font-bold text-amber uppercase tracking-widest sm:block">Loyalty Repaid</span>
             </div>
           </Link>
           <div className="hidden md:flex items-center gap-6">
             {NAV_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="text-sm font-medium text-[#9ca3af] hover:text-[#c08a3e] transition-colors">{link.label}</Link>
+              <Link key={link.href} href={link.href} className="py-2 text-sm font-medium text-deep-text hover:text-amber transition-colors">{link.label}</Link>
             ))}
           </div>
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
           <MobileNav />
           {user ? (
             <Link
               href={signedInHref}
-              className="bg-[#c08a3e] text-[#451a03] px-4 py-2 rounded-lg font-semibold text-sm hover:bg-[#d4a050] transition-colors"
+              className="bg-amber text-on-amber border-2 border-amber-text px-3 sm:px-4 py-2 font-black uppercase tracking-wider text-sm hover:brightness-95 transition"
             >
               {signedInLabel}
             </Link>
           ) : (
             <>
-              <Link href="/auth/login" className="text-sm font-medium text-[#9ca3af] hover:text-[#c08a3e] transition-colors">
+              <Link href="/auth/login" className="py-2 text-sm font-medium text-deep-text hover:text-amber transition-colors">
                 Login
               </Link>
-              <Link href="/register" className="bg-[#c08a3e] text-[#451a03] px-4 py-2 rounded-lg font-semibold text-sm hover:bg-[#d4a050] transition-colors">
+              <Link href="/register" className="bg-amber text-on-amber border-2 border-amber-text px-3 sm:px-4 py-2 font-black uppercase tracking-wider text-sm hover:brightness-95 transition">
                 Register
               </Link>
             </>
