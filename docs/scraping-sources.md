@@ -8,6 +8,7 @@ Scope is now nationwide, not Philadelphia only (Abel, 2026-12-08). Shelters
 enter in waves of about 10. Wave 1 has five sources: three Shelterluv
 shelters and BARCS and AWA on Petango. PSPCA is in the registry but not in
 an approved wave. Six additional Petango sources are registered in wave 2.
+Seven Shelterluv sources are registered in wave 3.
 
 ## Wave 1
 
@@ -29,6 +30,18 @@ an approved wave. Six additional Petango sources are registered in wave 2.
 | `bentoncounty-petango` | Benton County Canine Shelter | Kennewick, WA | https://www.bentoncountywa.gov/services/public_services/canine_shelter/adoptions.php | No site or widget robots file | Terms unread, risk accepted by Abel 2026-12-09, same guard rails. |
 | `pawmetto-petango` | Pawmetto Lifeline | Columbia, SC | https://pawmettolifeline.org/adoption/adopt-a-dog/ | Listing path allowed; widget has no robots file | Terms unread, risk accepted by Abel 2026-12-09, same guard rails. |
 | `rochester-petango` | Rochester Animal Services | Rochester, NY | https://www.cityofrochester.gov/departments/department-recreation-and-human-services-drhs/adopt-dog | Listing path allowed; widget has no robots file | Terms unread, risk accepted by Abel 2026-12-09, same guard rails. |
+
+## Wave 3
+
+| Source key | Shelter | City, state | Adopt page | robots.txt | Terms status |
+|---|---|---|---|---|---|
+| `humaneanimalpartners-shelterluv` | Humane Animal Partners | Wilmington, DE | https://www.humaneanimalpartners.org/adopt/dogs/ | Adopt path allowed; 3-second crawl delay | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `berksarl-shelterluv` | Animal Rescue League of Berks County | Birdsboro, PA | https://berksarl.org/dogs/ | Adopt path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `hstb-shelterluv` | Humane Society of Tampa Bay | Tampa/Clearwater, FL | https://hstb.org/dog-adoption/ | Adopt path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `humanesocietyncfl-shelterluv` | Humane Society of North Central Florida | Gainesville, FL | https://www.humanesocietyncfl.org/adopt/dogs-puppies/ | Public path allowed; no disallow rules | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `houstonhumane-shelterluv` | Houston Humane Society | Houston, TX | https://www.houstonhumane.org/adopt-a-pet/dog-adoptables | Adopt path allowed | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `anticruelty-shelterluv` | Anti-Cruelty | Chicago, IL | https://anticruelty.org/adoptable-backup | Adopt path allowed; search=yes, ai-train=no, use=reference | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
+| `angelcitypits-shelterluv` | Angel City Pit Bulls | Los Angeles, CA | https://www.angelcitypits.org/available-dogs | Adopt path allowed; 10-second crawl delay | terms: Shelterluv v1.1 s.11 forbids scripted harvesting, risk accepted by Abel 2026-12-09, same guard rails |
 
 Notes:
 
@@ -75,7 +88,7 @@ a few low-volume shelters. Scope:
 
 - Only the three Shelterluv shelters in Wave 1: ACCT Philly, PAWS
   Philadelphia, and Maryland SPCA.
-- No other Shelterluv shelters without asking again.
+- No other Shelterluv shelters were covered by this decision at the time.
 - This accepts the terms risk only. It is not the production yes. Migrations,
   any sync against the hosted database, the first public publish, scheduled
   jobs, deploys, and merges to main each still need their own explicit yes.
