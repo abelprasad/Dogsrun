@@ -9,19 +9,19 @@ interface FAQItemProps {
 
 function FAQItem({ index, question, answer }: FAQItemProps) {
   return (
-    <details className="group border-b border-white/10">
-      <summary className="flex w-full cursor-pointer list-none items-center gap-5 py-6 focus:outline-none sm:gap-6 [&::-webkit-details-marker]:hidden">
-        <span className="shrink-0 text-sm font-black tracking-[0.2em] text-[#a8583f]">
+    <details className="group border-b-2 border-line">
+      <summary className="flex w-full cursor-pointer list-none items-center gap-5 min-h-14 py-5 sm:gap-6 [&::-webkit-details-marker]:hidden">
+        <span className="shrink-0 text-sm font-black tracking-[0.2em] text-rust">
           {String(index + 1).padStart(2, "0")}
         </span>
-        <span className="flex-1 text-base font-black uppercase tracking-tight text-[#f8f1e8] transition-colors group-hover:text-[#c08a3e] sm:text-xl">
+        <span className="flex-1 text-base font-black uppercase tracking-tight text-ink-strong transition-colors group-hover:text-amber-text sm:text-xl">
           {question}
         </span>
-        <span className="shrink-0 text-2xl font-black text-[#c08a3e] group-open:hidden">+</span>
-        <span className="hidden shrink-0 text-2xl font-black text-[#c08a3e] group-open:block">−</span>
+        <span className="shrink-0 text-2xl font-black text-amber-text group-open:hidden">+</span>
+        <span className="hidden shrink-0 text-2xl font-black text-amber-text group-open:block">−</span>
       </summary>
       <div className="pb-7 pl-9 sm:pl-11">
-        <p className="max-w-3xl text-base leading-8 text-[#f8f1e8]/65">{answer}</p>
+        <p className="max-w-3xl text-base leading-8 text-ink">{answer}</p>
       </div>
     </details>
   );
@@ -72,19 +72,19 @@ const faqs = [
 
 export default function FAQPage() {
   return (
-    <div className="bg-[#0b140e] text-[#f8f1e8]">
+    <div className="bg-cream text-ink">
       {/* ── HERO ── */}
       <header className="px-5 pb-16 pt-24 sm:px-10 sm:pt-32 lg:px-16">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">
-            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#a8583f]" />
+          <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
+            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             Support
           </div>
           <h1 className="font-black uppercase leading-[0.82] tracking-tight">
-            <span className="block text-[clamp(3rem,10vw,9rem)] text-[#f8f1e8]">Questions?</span>
-            <span className="block text-[clamp(3rem,10vw,9rem)] text-[#c08a3e]">Good.</span>
+            <span className="block text-[clamp(2.75rem,8vw,7rem)] text-ink-strong">Questions?</span>
+            <span className="block text-[clamp(2.75rem,8vw,7rem)] text-amber-text">Good.</span>
           </h1>
-          <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-[#f8f1e8]/70">
+          <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-ink">
             Straight answers about joining, matching, and what happens when a
             rescue clicks Interested. No fluff — the clock is ticking.
           </p>
@@ -95,7 +95,7 @@ export default function FAQPage() {
       <main className="mx-auto max-w-7xl px-5 pb-24 sm:px-10 lg:px-16">
         <div className="grid gap-10 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <div className="border-t-2 border-[#c08a3e]">
+            <div className="border-t-2 border-amber-text">
               {faqs.map((faq, i) => (
                 <FAQItem key={faq.question} index={i} question={faq.question} answer={faq.answer} />
               ))}
@@ -104,27 +104,27 @@ export default function FAQPage() {
 
           {/* Sticky help rail */}
           <aside className="lg:col-span-1">
-            <div className="card-craft p-8 lg:sticky lg:top-24">
-              <p className="flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-[#a8583f]">
-                <span className="animate-pulse-dot h-2 w-2 rounded-full bg-[#a8583f]" />
+            <div className="border-2 border-line bg-card p-8 lg:sticky lg:top-24">
+              <p className="flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-rust">
+                <span className="animate-pulse-dot h-2 w-2 rounded-full bg-rust" />
                 Still stuck?
               </p>
-              <h2 className="mt-4 text-3xl font-black uppercase leading-[0.92] tracking-tight">
+              <h2 className="mt-4 text-3xl font-black uppercase leading-[0.92] tracking-tight text-ink-strong">
                 Talk to a<br />human.
               </h2>
-              <p className="mt-4 text-sm leading-7 text-[#f8f1e8]/60">
+              <p className="mt-4 text-sm leading-7 text-muted">
                 We&apos;re a small nonprofit team. Every message lands in a real
                 inbox, and we reply as fast as we can.
               </p>
               <Link
                 href="/contact"
-                className="mt-7 inline-flex w-full items-center justify-center bg-[#c08a3e] px-6 py-4 text-sm font-black uppercase tracking-[0.18em] text-[#140a08] transition hover:bg-[#d4a050]"
+                className="mt-7 inline-flex w-full items-center justify-center border-2 border-amber-text bg-amber px-6 py-4 text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95"
               >
                 Contact us
               </Link>
               <a
                 href={`mailto:${ADMIN_EMAIL}`}
-                className="mt-4 block text-center text-sm font-bold text-[#c08a3e] hover:underline"
+                className="mt-4 block text-center py-2 text-sm font-bold text-link underline hover:text-ink-strong"
               >
                 {ADMIN_EMAIL}
               </a>

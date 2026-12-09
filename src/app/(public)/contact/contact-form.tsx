@@ -14,8 +14,8 @@ const subjectOptions = [
 ] as const;
 
 const inputClass =
-  "w-full border border-white/10 bg-[#0b140e] px-4 py-3 text-sm text-[#f8f1e8] placeholder-[#f8f1e8]/30 outline-none transition-all focus:border-[#c08a3e] focus:ring-1 focus:ring-[#c08a3e] [&>option]:bg-[#122016]";
-const labelClass = "mb-2 block text-xs font-bold uppercase tracking-[0.18em] text-[#f8f1e8]/50";
+  "min-h-12 w-full border-2 border-input-line bg-card px-4 py-3 text-base text-ink placeholder:text-hint";
+const labelClass = "mb-2 block text-xs font-black uppercase tracking-[0.14em] text-muted";
 
 export default function ContactForm() {
   const [loading, setLoading] = useState(false);
@@ -60,19 +60,19 @@ export default function ContactForm() {
 
   if (success) {
     return (
-      <div className="border border-white/10 bg-[#122016] p-10 text-center sm:p-14">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#c08a3e] text-[#140a08]">
+      <div className="border-2 border-line bg-card p-10 text-center sm:p-14">
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-amber text-on-amber">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h2 className="mb-3 text-3xl font-black uppercase tracking-tight text-[#c08a3e]">Message sent.</h2>
-        <p className="mx-auto mb-8 max-w-md text-sm leading-7 text-[#f8f1e8]/60">
-          Thanks for reaching out. We&apos;ll get back to you at <strong className="text-[#f8f1e8]">{email}</strong> as soon as possible.
+        <h2 className="mb-3 text-3xl font-black uppercase tracking-tight text-ink-strong">Message sent.</h2>
+        <p className="mx-auto mb-8 max-w-md text-sm leading-7 text-muted">
+          Thanks for reaching out. We&apos;ll get back to you at <strong className="text-ink-strong">{email}</strong> as soon as possible.
         </p>
         <Link
           href="/"
-          className="inline-flex items-center justify-center border-2 border-[#f8f1e8]/30 px-8 py-4 text-sm font-black uppercase tracking-[0.18em] text-[#f8f1e8] transition hover:border-[#c08a3e] hover:text-[#c08a3e]"
+          className="inline-flex items-center justify-center border-2 border-ink px-8 py-4 text-sm font-black uppercase tracking-[0.16em] text-ink transition hover:bg-ink hover:text-cream"
         >
           Back to home
         </Link>
@@ -81,9 +81,9 @@ export default function ContactForm() {
   }
 
   return (
-    <div className="border border-white/10 bg-[#122016] p-6 sm:p-10">
+    <div className="border-2 border-line bg-card p-6 sm:p-10">
       {error && (
-        <div role="alert" className="mb-6 border border-[#a8583f]/40 bg-[#a8583f]/10 p-4 text-sm font-bold text-[#c98a7a]">
+        <div role="alert" className="mb-6 border-2 border-rust bg-card-alt p-4 text-sm font-bold text-rust">
           {error}
         </div>
       )}

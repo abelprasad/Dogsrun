@@ -48,79 +48,97 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
   ]
 
   return (
-    <div className="bg-[#0b140e] pb-24 text-[#f8f1e8] md:pb-0">
-      {/* ── FULL-BLEED PHOTO HERO (65vh), massive overlaid name ── */}
-      <header className="relative flex min-h-[65svh] flex-col justify-end overflow-hidden">
-        {dog.photo_url ? (
-          <div className="cine cine-vignette absolute inset-0">
-            <Image src={dog.photo_url} alt={dog.name} fill className="object-cover object-center" unoptimized priority />
-          </div>
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#1a2e1a] text-[12rem] font-black text-[#c08a3e]">
-            {dog.name?.[0] || 'D'}
-          </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b140e] via-[#0b140e]/25 to-[#0b140e]/40" />
-
+    <div className="bg-cream text-ink">
+      {/* ── TOP: the photo first and largest, the name and the action beside / under it. Nothing sits on the photo. ── */}
+      <header className="mx-auto max-w-7xl px-5 pb-10 pt-6 sm:px-10 lg:px-16">
         <Link
           href="/dogs"
-          className="absolute left-5 top-6 z-10 border border-white/20 bg-black/40 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-white backdrop-blur transition hover:border-[#c08a3e] hover:text-[#c08a3e] sm:left-10"
+          className="inline-flex min-h-11 items-center text-xs font-black uppercase tracking-[0.18em] text-link hover:underline"
         >
           ← All dogs
         </Link>
 
-        {urgent && (
-          <div className="absolute right-5 top-6 z-10 sm:right-10">
-            <div className="animate-urgent-glow flex items-center gap-2 bg-[#a8583f] px-4 py-2.5 text-sm font-black uppercase tracking-[0.18em] text-white">
-              <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-white" />
-              {daysLeftLabel(daysLeft) || 'Urgent'}
-            </div>
+        <div className="mt-2 grid gap-6 lg:grid-cols-5 lg:gap-10">
+          {/* Photo: whole dog visible (object-contain) on the card-alt background, no overlay, no filter. */}
+          <div className="relative aspect-square overflow-hidden border-2 border-line bg-card-alt sm:aspect-[4/3] lg:col-span-3 lg:aspect-auto lg:h-[620px]">
+            {dog.photo_url ? (
+              <Image src={dog.photo_url} alt={dog.name} fill className="object-contain" unoptimized priority />
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-muted">
+                <span className="text-[8rem] font-black leading-none">{dog.name?.[0] || 'D'}</span>
+                <span className="text-xs font-black uppercase tracking-[0.2em]">No photo yet</span>
+              </div>
+            )}
           </div>
-        )}
 
-        <div className="relative px-5 pb-10 sm:px-10 lg:px-16">
-          <p className="mb-4 text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">
-            {dog.breed}{dog.mix ? ' mix' : ''}
-            {dog.dogsrun_id && <span className="ml-3 text-[#f8f1e8]/40">· {dog.dogsrun_id}</span>}
-          </p>
-          <h1 className="text-[clamp(3.5rem,12vw,10rem)] font-black uppercase leading-[0.82] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]">
-            {dog.name}
-          </h1>
-          {ownerLine && (
-            <p className="mt-4 text-sm font-bold uppercase tracking-[0.24em] text-[#f8f1e8]/70">
-              {ownerLine}
+          <div className="flex flex-col lg:col-span-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="bg-amber px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-on-amber">
+                {dog.status === 'available' || urgent ? 'Available' : String(dog.status).replace(/_/g, ' ')}
+              </span>
+              {urgent && (
+                <span className="bg-rust px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-white">
+                  {daysLeftLabel(daysLeft) || 'Urgent'}
+                </span>
+              )}
+            </div>
+
+            <h1 className="mt-4 break-words text-[clamp(2.5rem,5.5vw,4.5rem)] font-black uppercase leading-[0.92] tracking-tight text-ink-strong">
+              {dog.name}
+            </h1>
+            <p className="mt-3 text-sm font-black uppercase tracking-[0.2em] text-amber-text">
+              {dog.breed}{dog.mix ? ' mix' : ''}
+              {dog.dogsrun_id && <span className="ml-2 text-muted">· {dog.dogsrun_id}</span>}
             </p>
-          )}
+
+            <p className="mt-4 text-lg font-bold text-ink">
+              {formatAge(dog.age_years)} · <span className="capitalize">{dog.sex || '—'}</span>
+              {dog.weight_lbs ? ` · ${dog.weight_lbs} lbs` : ''}
+            </p>
+            {ownerLine && <p className="mt-1 text-sm text-muted">{ownerLine}</p>}
+
+            <Link
+              href="/register?type=rescue"
+              className="mt-6 flex min-h-14 w-full items-center justify-center border-2 border-amber-text bg-amber px-4 py-4 text-center text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95"
+            >
+              I&apos;m interested in {dog.name || 'this dog'}
+            </Link>
+            <p className="mt-3 text-sm leading-6 text-muted">
+              {dog.listed_from_public_info
+                ? 'Approved rescues can ask the shelter about this dog. A request does not hold or reserve it.'
+                : 'Rescues respond in one click. Shelters see your interest instantly.'}
+            </p>
+          </div>
         </div>
       </header>
 
       {/* ── URGENCY TIMELINE ── */}
       {urgent && timePct !== null && (
-        <section className="rule-double border-b border-white/10 bg-[#a8583f]/10 px-5 py-10 sm:px-10 lg:px-16">
-          <div className="mx-auto max-w-7xl">
+        <section className="border-y-2 border-rust bg-card-alt py-8">
+          <div className="mx-auto max-w-7xl px-5 sm:px-10 lg:px-16">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-[#c98a7a]">
-                  <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#a8583f]" />
+                <p className="flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-rust">
+                  <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
                   Time remaining
                 </p>
-                <p className="mt-3 text-[clamp(2.5rem,6vw,4.5rem)] font-black uppercase leading-none tracking-tight text-white">
+                <p className="mt-2 text-[clamp(2rem,5vw,3.5rem)] font-black uppercase leading-none tracking-tight text-ink-strong">
                   {daysLeftLabel(daysLeft)}
                 </p>
               </div>
               {euthDateLabel && (
-                <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#f8f1e8]/60">
+                <p className="text-sm font-bold uppercase tracking-[0.18em] text-muted">
                   Scheduled {euthDateLabel}
                 </p>
               )}
             </div>
-            <div className="mt-6 h-4 w-full overflow-hidden bg-black/50">
+            <div className="mt-5 h-4 w-full overflow-hidden border-2 border-line bg-card">
               <div
-                className={`h-full transition-all ${daysLeft !== null && daysLeft <= 3 ? 'bg-[#a8583f]' : 'bg-[#c08a3e]'}`}
+                className={`h-full transition-all ${daysLeft !== null && daysLeft <= 3 ? 'bg-rust' : 'bg-amber'}`}
                 style={{ width: `${timePct}%` }}
               />
             </div>
-            <div className="mt-2 flex justify-between text-[10px] font-black uppercase tracking-[0.22em] text-[#f8f1e8]/40">
+            <div className="mt-2 flex justify-between text-[10px] font-black uppercase tracking-[0.22em] text-muted">
               <span>Now</span>
               <span>{windowDays}-day window</span>
             </div>
@@ -128,94 +146,69 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
         </section>
       )}
 
-      {/* ── EDITORIAL TWO-COLUMN ── */}
-      <main className="mx-auto max-w-7xl px-5 py-14 sm:px-10 lg:px-16">
+      {/* ── STORY + FACTS ── */}
+      <main className="mx-auto max-w-7xl px-5 py-12 sm:px-10 lg:px-16">
         <div className="grid gap-12 lg:grid-cols-12">
-          {/* Left: the story */}
           <div className="lg:col-span-7">
-            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">The story</p>
+            <h2 className="text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">The story</h2>
             {cleanDescription ? (
-              <blockquote className="mt-6 border-l-2 border-[#c08a3e]/70 pl-6 serif-pull text-[clamp(1.35rem,2.8vw,2rem)] leading-[1.5] text-[#f8f1e8]/90">
+              <blockquote className="serif-pull mt-6 border-l-4 border-amber-text pl-6 text-[clamp(1.2rem,2.4vw,1.75rem)] leading-[1.5] text-ink">
                 &ldquo;{cleanDescription}&rdquo;
               </blockquote>
             ) : (
-              <p className="mt-6 text-lg leading-8 text-[#f8f1e8]/60">
+              <p className="mt-6 text-lg leading-8 text-muted">
                 {dog.listed_from_public_info
                   ? 'This listing has no description yet. The shelter’s own page may have more.'
                   : `The shelter hasn't written ${dog.name ? `${dog.name}'s` : 'this dog\'s'} story yet — but the clock is still ticking. Reach out to learn more.`}
               </p>
             )}
 
-            <div className="card-craft mt-12 p-7">
-              <p className="text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">Listed by</p>
-              <p className="mt-3 text-2xl font-black text-white">{dog.owner_name || 'Shelter partner'}</p>
-              {locationLine && <p className="mt-1 text-sm uppercase tracking-[0.18em] text-[#f8f1e8]/50">{locationLine}</p>}
+            <div className="mt-12 border-2 border-line bg-card p-7">
+              <h2 className="text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">Listed by</h2>
+              <p className="mt-3 text-2xl font-black text-ink-strong">{dog.owner_name || 'Shelter partner'}</p>
+              {locationLine && <p className="mt-1 text-sm uppercase tracking-[0.18em] text-muted">{locationLine}</p>}
               {dog.listed_from_public_info && (
-                <div className="mt-5 border-t border-white/10 pt-5 text-sm leading-6 text-[#f8f1e8]/60">
+                <div className="mt-5 border-t-2 border-line pt-5 text-sm leading-6 text-muted">
                   <p>
                     Listed from public information on {dog.owner_name ? `${dog.owner_name}’s` : 'the shelter’s'} website
                     {lastChecked ? `, last checked ${lastChecked}` : ''}. DOGSRUN does not hold or reserve dogs, and details may have changed.
                   </p>
                   {sourceUrl && (
                     <p className="mt-2">
-                      <a href={sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-bold text-[#c08a3e] underline">
+                      <a href={sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-bold text-link underline">
                         See this dog on the shelter&apos;s site →
                       </a>
                     </p>
                   )}
                   <p className="mt-2">
                     Is this your shelter?{' '}
-                    <Link href={`/dashboard/claim/${dog.unclaimed_shelter_id}`} className="font-bold text-[#c08a3e] underline">Claim this listing</Link>
-                    {' '}(sign in as a shelter, or <Link href="/register?type=shelter" className="underline">register first</Link>)
+                    <Link href={`/dashboard/claim/${dog.unclaimed_shelter_id}`} className="font-bold text-link underline">Claim this listing</Link>
+                    {' '}(sign in as a shelter, or <Link href="/register?type=shelter" className="text-link underline">register first</Link>)
                   </p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Right: the facts, oversized */}
           <div className="lg:col-span-5">
-            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">The facts</p>
-            <dl className="mt-6 divide-y divide-white/10 border-y border-white/10">
+            <h2 className="text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">The facts</h2>
+            <dl className="mt-6 divide-y-2 divide-line border-y-2 border-line">
               {facts.map(([label, value]) => (
-                <div key={label} className="flex items-baseline justify-between gap-6 py-5">
-                  <dt className="text-xs font-black uppercase tracking-[0.24em] text-[#f8f1e8]/45">{label}</dt>
-                  <dd className="text-right text-2xl font-black capitalize text-white">{value}</dd>
+                <div key={label} className="flex items-baseline justify-between gap-6 py-4">
+                  <dt className="text-xs font-black uppercase tracking-[0.24em] text-muted">{label}</dt>
+                  <dd className="text-right text-xl font-black capitalize text-ink-strong">{value}</dd>
                 </div>
               ))}
-              <div className="flex items-baseline justify-between gap-6 py-5">
-                <dt className="text-xs font-black uppercase tracking-[0.24em] text-[#f8f1e8]/45">Status</dt>
-                <dd className={`text-right text-2xl font-black uppercase ${urgent ? 'text-[#c98a7a]' : 'text-[#c08a3e]'}`}>
+              <div className="flex items-baseline justify-between gap-6 py-4">
+                <dt className="text-xs font-black uppercase tracking-[0.24em] text-muted">Status</dt>
+                <dd className={`text-right text-xl font-black uppercase ${urgent ? 'text-rust' : 'text-amber-text'}`}>
                   {urgent ? 'Urgent' : dog.status}
                 </dd>
               </div>
             </dl>
-
-            <Link
-              href="/register?type=rescue"
-              className="mt-8 hidden w-full bg-[#c08a3e] py-5 text-center text-sm font-black uppercase tracking-[0.2em] text-[#140a08] transition hover:bg-[#d4a050] md:block"
-            >
-              I&apos;m interested in {dog.name || 'this dog'}
-            </Link>
-            <p className="mt-4 hidden text-center text-xs leading-6 text-[#f8f1e8]/45 md:block">
-              {dog.listed_from_public_info
-                ? 'Approved rescues can ask the shelter about this dog. A request does not hold or reserve it.'
-                : 'Rescues respond in one click. Shelters see your interest instantly.'}
-            </p>
           </div>
         </div>
       </main>
-
-      {/* ── STICKY MOBILE CTA ── */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#c08a3e]/30 bg-[#0b140e]/95 p-4 backdrop-blur md:hidden">
-        <Link
-          href="/register?type=rescue"
-          className="flex w-full items-center justify-center gap-3 bg-[#c08a3e] py-4 text-sm font-black uppercase tracking-[0.2em] text-[#140a08]"
-        >
-          {urgent && <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#a8583f]" />}
-          I&apos;m interested{urgent && daysLeft !== null && daysLeft > 0 ? ` — ${daysLeftLabel(daysLeft)}` : ''}
-        </Link>
-      </div>
     </div>
   )
 }

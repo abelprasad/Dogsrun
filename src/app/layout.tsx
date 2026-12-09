@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ToastProvider } from "@/components/toaster";
 import "./globals.css";
@@ -6,6 +6,9 @@ import { SITE_URL } from '@/lib/constants'
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+
+// Emits <meta name="color-scheme" content="only light">: browsers must not auto-darken the cream pages.
+export const viewport: Viewport = { colorScheme: "only light" };
 
 export const metadata: Metadata = {
   title: 'DOGSRUN',

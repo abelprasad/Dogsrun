@@ -1,8 +1,31 @@
 @import "tailwindcss";
 
+/* Never let the browser auto-darken the pages (Chrome "Auto Dark Mode for Web Contents"). */
 :root {
+  color-scheme: only light;
   --background: #ffffff;
   --foreground: #111111;
+}
+
+/* Design tokens (phase 1 cream look). Contrast of the pairs is asserted in src/lib/palette-contrast.test.ts. */
+@theme {
+  --color-cream: #F7F1E3;
+  --color-card: #FFFBF2;
+  --color-card-alt: #EFE7D4;
+  --color-ink: #16301F;
+  --color-ink-strong: #0F2A1A;
+  --color-muted: #4B5C50;
+  --color-hint: #5E6D62;
+  --color-amber: #D99A2B;
+  --color-on-amber: #1B1208;
+  --color-amber-text: #8A5A0C;
+  --color-rust: #A63F28;
+  --color-green: #1F5A33;
+  --color-link: #1F6B3A;
+  --color-line: #7E8B7B;
+  --color-input-line: #6F7D70;
+  --color-focus: #14532D;
+  --color-deep-text: #E8E1D0;
 }
 
 @theme inline {
@@ -18,6 +41,21 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Explicit focus ring for the public side: 3px focus colour, 2px offset. The cream halo keeps it visible
+   on dark surfaces too (register page, footer); .on-dark swaps the ring itself to cream. */
+@layer base {
+  .theme-cream :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-cream);
+  }
+  .theme-cream .on-dark :is(a, button, input, select, textarea, summary):focus-visible {
+    outline-color: var(--color-cream);
+    box-shadow: none;
+  }
+  /* The film grain is for the dark pages; the cream pages stay clean. */
+  body:has(.theme-cream) .grain-veil { display: none; }
+}
 
 /* ── DOGSRUN v2 motion + utility layer ── */
 
