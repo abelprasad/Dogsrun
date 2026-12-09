@@ -9,7 +9,14 @@ describe('parseLocalDate', () => {
 
   it('parses a full ISO timestamp (the timestamptz column) as that instant', () => {
     expect(parseLocalDate('2026-12-20T14:30:00+00:00')!.toISOString()).toBe('2026-12-20T14:30:00.000Z')
-    expect(parseLocalDate('2026-12-20T00:00:00Z')!.getTime()).toBe(Date.UTC(2026, 11, 20))
+    expect(parseLocalDate('2026-12-20T14:30:00.123456+00:00')!.getUTCHours()).toBe(14)
+  })
+
+  it('reads a midnight-UTC timestamp (how a typed calendar date is stored) as that local calendar day', () => {
+    for (const v of ['2026-12-20T00:00:00+00:00', '2026-12-20T00:00:00Z', '2026-12-20 00:00:00+00', '2026-12-20T00:00:00.000Z']) {
+      const d = parseLocalDate(v)!
+      expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours()]).toEqual([2026, 11, 20, 0])
+    }
   })
 
   it('returns null for null, undefined and empty', () => {
