@@ -11,6 +11,7 @@ import { parsePageParam } from '@/lib/pagination'
 import { countDogOwners, isUuid, safeWebsiteUrl, sortShelters } from './browse-utils'
 import { formatAge } from '@/lib/format-age'
 import { US_STATE_NAMES } from '@/lib/us-states'
+import { dogSearchFilter } from '@/lib/search-terms'
 
 const PAGE_SIZE = 12
 const DOG_OWNER_COUNT_PAGE_SIZE = 1000
@@ -167,7 +168,8 @@ export default async function BrowsePage({
     if (stateFilter) dbQuery = dbQuery.eq('owner_state', stateFilter)
     if (shelterId) dbQuery = dbQuery.eq('shelter_id', shelterId)
     if (unclaimedShelterId) dbQuery = dbQuery.eq('unclaimed_shelter_id', unclaimedShelterId)
-    if (query) dbQuery = dbQuery.or(`name.ilike.%${query}%,breed.ilike.%${query}%`)
+    const searchFilter = dogSearchFilter(query)
+    if (searchFilter) dbQuery = dbQuery.or(searchFilter)
 
     const { data, count, error } = await dbQuery
     if (error) console.error('Dogs query failed:', error.message)
@@ -303,6 +305,8 @@ export default async function BrowsePage({
   const resultsLabel = tab === 'dogs' ? `${dogCount} ${dogCount === 1 ? 'dog' : 'dogs'}` : tab === 'shelters' ? `${shelters.length} shelters` : `${rescues.length} rescues`
   const emptyTitle = 'text-sm font-black uppercase tracking-[0.24em] text-amber-text'
   const emptyText = 'mx-auto mt-4 max-w-md text-base leading-7 text-muted'
+  const emptyLink =
+    'inline-flex min-h-11 items-center border-2 border-amber-text bg-amber px-5 py-2 text-xs font-black uppercase tracking-[0.14em] text-on-amber hover:brightness-95'
   const clearLink = (
     <Link
       href={`/dogs?tab=${tab}`}
@@ -428,9 +432,23 @@ export default async function BrowsePage({
               <Card className={emptyCard}>
                 <p className={emptyTitle}>No dogs found</p>
                 <p className={emptyText}>
-                  {query ? `Nothing matches "${query}". Try a different name or breed.` : 'No dogs match these filters right now.'}
+                  No dogs match{' '}
+                  {[
+                    query && `"${query}"`,
+                    stateFilter && `in ${US_STATE_NAMES[stateFilter] ?? stateFilter}`,
+                    urgency !== 'all' && `(${urgency} only)`,
+                  ].filter(Boolean).join(' ') || 'these filters'}
+                  {' '}right now.
                 </p>
-                {filtersActive && clearLink}
+                <div className="mt-8 flex flex-wrap justify-center gap-3">
+                  {stateFilter && (
+                    <Link href={baseParams({ state: null, page: null })} className={emptyLink}>Search without the state filter</Link>
+                  )}
+                  {query && (
+                    <Link href={baseParams({ q: null, page: null })} className={emptyLink}>Clear the search</Link>
+                  )}
+                  <Link href="/dogs?tab=dogs" className={emptyLink}>Show all dogs</Link>
+                </div>
               </Card>
             )}
           </>
