@@ -136,6 +136,13 @@ The same guard rails as Shelterluv decision B apply:
 
 Any shelter that asks us to stop is paused the same day.
 
+Petango `reportedTotal()` makes one separate, key-protected GET per sync to
+`wsAdoption.asmx/AdoptableSearch` and counts unique records with a numeric
+ID and `Species` exactly `Dog`. Mixed-species records are filtered out;
+malformed, empty, changed, or unavailable responses produce no total, while
+403, 429, and CAPTCHA blocks stop the run. The existing count gate compares
+this independent total with mapped dogs before a source can publish.
+
 Nothing in this section is legal advice.
 
 ## Candidates not yet adapter-ready
