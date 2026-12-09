@@ -5,8 +5,9 @@ DOGSRUN account created for it. Keep this file updated when a source is
 added, paused, or opted out. No credentials in this file, ever.
 
 Scope is now nationwide, not Philadelphia only (Abel, 2026-12-08). Shelters
-enter in waves of about 10. Wave 1 is the three Shelterluv shelters in the table below. PSPCA is in the
-registry on Petango but is not in the approved wave yet.
+enter in waves of about 10. Wave 1 includes the three Shelterluv shelters
+and BARCS and AWA on Petango. PSPCA is in the registry but not in an
+approved wave.
 
 ## Wave 1
 
@@ -15,6 +16,8 @@ registry on Petango but is not in the approved wave yet.
 | `acct-shelterluv` | ACCT Philly | Philadelphia, PA | Shelterluv | 13458 | `ACCT-A-` | 121 (see note 1) | shelterluv.com disallows only `/admin/` | Not cleared. Shelterluv terms items 5 and 6 apply. Covered by decision B, see Terms. |
 | `paws-philly-shelterluv` | PAWS Philadelphia | Philadelphia, PA | Shelterluv | 14408 | `PHLP-A-` | 21 | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
 | `mdspca-shelterluv` | Maryland SPCA | Baltimore, MD | Shelterluv | 40863 | `MDSP-A-` | 36 | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
+| `barcs-petango` | BARCS | Baltimore, MD | Petango | — | — | Pending dry run | `ws.petango.com` has no robots file | Unread; risk accepted by Abel, 2026-12-09. |
+| `awanj-petango` | Animal Welfare Association | Voorhees, NJ | Petango | — | — | Pending dry run | `ws.petango.com` has no robots file | Unread; risk accepted by Abel, 2026-12-09. |
 
 Notes:
 
@@ -89,13 +92,19 @@ consent path.
 - A shelter's own website, after reading that site's terms and robots file.
   Not the platform's backing endpoint.
 
-**Petango.** The Petango terms were NOT read. petango.com redirects to
-petplace.com, and no terms page was found: the page is rendered by
-JavaScript and the widget host answered 403. Do not add a Petango source
-to the registry or a wave until its terms are read and recorded here.
-The generic Petango adapter exists (`src/lib/scraping/adapters/petango.ts`);
-its BARCS and AWA entries are in `petango-sources.ts` and are not
-registered.
+**Petango (BARCS and AWA).** Petango/PetPlace terms are UNREAD.
+petango.com redirects to petplace.com; the terms page is client-rendered,
+and the widget host returned 403 to plain fetches. Abel accepted this risk
+for BARCS and AWA on 2026-12-09. This approval is limited to these two
+sources and is not approval for any other Petango source or for production
+sync/publishing.
+
+The same guard rails as Shelterluv decision B apply:
+
+- Low-volume requests only.
+- Stop on 403, 429, or CAPTCHA. Never work around a block.
+- Keep a per-source kill switch.
+- Pause a shelter the same day it asks us to stop.
 
 Any shelter that asks us to stop is paused the same day.
 
@@ -105,11 +114,6 @@ Nothing in this section is legal advice.
 
 These are not in any wave. Each needs a terms and robots check first.
 
-- **BARCS (Baltimore)** and **AWA (NJ)**: use a Petango embed. Petango terms
-  are unread, so both stay out of the registry and the approved wave until
-  the terms are read or the shelters opt in. A BARCS dry run saw 97 dogs
-  (5 carry only the Petango placeholder photo and are dropped). AWA was
-  blocked by Cloudflare and its key was not obtained; do not work around it.
 - **Humane Animal Rescue (Pittsburgh)**: uses Shelterluv behind its own
   WordPress list, with no embed ID. The Shelterluv terms above apply.
 - **Faithful Friends** and **ACCT-style 403 responses to plain requests**:

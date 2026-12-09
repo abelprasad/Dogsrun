@@ -6,7 +6,13 @@
  * source). A source that is not listed stays pending_approval no matter how clean its scrape is.
  */
 export const APPROVED_WAVES: Record<string, readonly string[]> = {
-  'wave-1': ['acct-shelterluv', 'paws-philly-shelterluv', 'mdspca-shelterluv'],
+  'wave-1': [
+    'acct-shelterluv',
+    'paws-philly-shelterluv',
+    'mdspca-shelterluv',
+    'barcs-petango',
+    'awanj-petango',
+  ],
 }
 
 export function isApprovedSource(key: string): boolean {

@@ -1,14 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { getSource, MDSPCA_CONFIG, PAWS_PHILLY_CONFIG, SOURCES } from './registry'
+import { isApprovedSource } from './waves'
 
 describe('registry', () => {
-  it('lists exactly the wave 1 sources, each with its platform', () => {
+  it('lists known sources with their platform', () => {
     expect(SOURCES.map((s) => [s.key, s.platform])).toEqual([
       ['paws-philly-shelterluv', 'shelterluv'],
       ['mdspca-shelterluv', 'shelterluv'],
       ['acct-shelterluv', 'shelterluv'],
       ['pspca-petango', 'petango'],
+      ['barcs-petango', 'petango'],
+      ['awanj-petango', 'petango'],
     ])
+  })
+
+  it('approves BARCS and AWA in wave 1', () => {
+    expect(isApprovedSource('barcs-petango')).toBe(true)
+    expect(isApprovedSource('awanj-petango')).toBe(true)
   })
 
   it('has unique keys and a wrong-shelter id guard on every Shelterluv shelter added after ACCT', () => {

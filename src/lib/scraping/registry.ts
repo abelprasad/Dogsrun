@@ -6,6 +6,7 @@
 import type { ShelterAdapter } from './types'
 import { ACCT_CONFIG, ACCT_SOURCE } from './adapters/acct'
 import { PSPCA_SOURCE, PspcaPetangoAdapter } from './adapters/pspca'
+import { PETANGO_SOURCES } from './adapters/petango-sources'
 import { createShelterluvAdapter, type ShelterluvConfig } from './adapters/shelterluv'
 
 export type SourceLimits = { maxPages?: number; maxDetailFetches?: number }
@@ -61,6 +62,7 @@ export const SOURCES: readonly SourceEntry[] = [
     meta: { city: 'Philadelphia', state: 'PA', websiteUrl: 'https://pspca.org' },
     create: (limits) => new PspcaPetangoAdapter(limits),
   },
+  ...PETANGO_SOURCES,
 ]
 
 export function getSource(key: string): SourceEntry | undefined {
