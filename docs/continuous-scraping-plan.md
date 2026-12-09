@@ -2,11 +2,9 @@
 
 > Status: Phase 0-1 MERGED to main Nov 11, 2026 (commit 424e79e, pushed). Sources registry: docs/scraping-sources.md.
 > Worktree /home/abel/dogsrun-scrape removed after merge.
-> PSPCA adapter built Nov 11, 2026 in worktree /home/abel/dogsrun-pspca (unmerged, dry-run only).
+> PSPCA adapter was built Nov 11, 2026 and is now merged to main (2467654).
 > Petfinder API is DEAD (ended Dec 2, 2025, verified Nov 11, 2026) and removed as a feed.
-> Plan is scraping-only: ACCT Shelterluv (live) + PSPCA Petango (built) + future shelter-site adapters.
-> Scope note (Abel, Nov 11, 2026): legality is out of scope for this plan.
-> Focus is the technical agent-scraping route.
+> **Updated 2026-12-08 (supersedes the original scope below):** scope is nationwide, not Philadelphia only, in waves of about 10 shelters (Abel). Sourcing is hybrid: shelter-consented feeds first (RescueGroups, a shelter-provided read-only key), then platform adapters (Shelterluv, Petango), then site adapters. Legality is NOW in scope: Shelterluv's terms (v1.1, section 11 items 5 and 6) forbid scripted harvesting; Abel accepted that risk knowingly for 3 wave-1 shelters only (decision B). Petango terms are unread. Sync engine, photo copies, wave list and admin Sources page are built on the local branch `agent/supabase-cli-setup`, not on main and not run against the hosted database. Current plan: the vault note PLAN-national-rollout; terms and wave 1 table: docs/scraping-sources.md.
 
 ## 1. Goal
 
@@ -41,9 +39,12 @@ that signs up rescues.
   the service-role key — RLS blocks browser writes; public Server Components
   joining `organizations` must use the service-role client; org lookup always
   `.eq('id', user.id)`; dog updates only pass `EDITABLE_DOG_FIELDS`.
-- No Supabase migrations live in the repo. Schema is managed outside the
-  repo — new migrations are files only, never run against live Supabase in
-  this phase.
+- On main, no Supabase migrations are live in the repo except the unreviewed
+  `20261111_scraping_import_queue.sql` (do not run it live). On the local
+  branch `agent/supabase-cli-setup`, `supabase/migrations/` holds the captured
+  baseline plus 3 new migration files (import_queue/sync_runs, claimable
+  profiles, `public_dogs` view). They are files only, never applied to the
+  hosted database without Abel's explicit yes.
 - Admin portal exists (`src/app/admin/`) with dogs/org tables. The import
   queue is a new admin surface, not a replacement for the existing tables.
 
@@ -60,11 +61,16 @@ parallel feed, but it is DEAD: Petfinder ended its API Dec 2, 2025, the
 developers portal redirects/404s, and no new API key can be created
 (verified Nov 11, 2026; password reset + sign-in still work, but that
 changes nothing — there is no API to call). Petfinder is removed as a
-feed. No adapter will be built for it. The only feed route is agent
-scraping of shelter sites.
+feed. No adapter will be built for it. (Updated 2026-12-08: scraping is no
+longer the only route. A RescueGroups feed, where the shelter opts in, and a
+shelter-provided read-only Shelterluv key are the consent-based routes and
+come first; see scraping-sources.md.)
 
-Geography: Philadelphia only for the pilot. Wider PA/NJ only after the
-pilot hits its metrics.
+Geography: **nationwide, in waves of about 10 shelters, starting with PA and
+neighbors (Abel, 2026-12-08).** The earlier "Philadelphia only for the pilot"
+no longer applies. Wave 1 is ACCT Philly, PAWS Philadelphia and Maryland SPCA
+(all Shelterluv); the approved list is `src/lib/scraping/waves.ts`. PSPCA is in
+the registry but not in a wave yet.
 
 ## 4. Adapter interface
 
@@ -73,12 +79,15 @@ which site a dog came from:
 
 ```ts
 interface ShelterAdapter {
-  source: 'acct-shelterluv' | 'pspca-petango';
+  source: string;                      // any key in src/lib/scraping/registry.ts
   shelterName: string;
   listDogs(): Promise<ScrapedDog[]>;   // paginate until empty, polite delay
-  fetchDog(id: string): Promise<ScrapedDog | null>; // single-ID re-check
+  reportedTotal?(): Promise<number | null>; // count the source itself reports, for the count check
 }
 ```
+
+(Updated 2026-12-08: the source is an open string, and `fetchDog` was never
+built; the engine rechecks a vanished dog with the next list run instead.)
 
 Rules for every adapter:
 
@@ -110,7 +119,7 @@ type ScrapedDog = {
   sex: 'male' | 'female' | 'unknown';
   color: string[];
   description: string;
-  photoUrls: string[];     // store URLs, do NOT re-host photos in this phase
+  photoUrls: string[];     // source URLs; the sync copies the cover photo to our storage (see Photos below)
   status: 'available' | 'adopted' | 'unavailable'; // source status, mapped later
   intakeDate: string | null;
   euthanasiaDate: string | null; // ACCT urgent dogs only, when shown
@@ -123,8 +132,13 @@ Normalization rules (unit-tested, with fixture HTML):
 - Age: "2 years" → 2, "6 months" → 0.5, "8 weeks" → 0.15, unparseable → null.
 - Sex: male/female/unknown only; anything else → unknown.
 - Breed: as listed; "Mixed Breed" / "Mix" → `mix: true`, breed = base breed.
-- Photos: keep source URLs in `photoUrls`; the first becomes `photo_url`
-  on approval. No downloading/re-hosting in Phase 0–1.
+- Photos: keep source URLs in `photoUrls`. **Updated 2026-12-08: photos are
+  now copied.** The sync copies the cover photo only into the `dog-photos`
+  storage bucket under `scraped/<source>/`, compressed (WebP, longest edge
+  1200 px, about 300 KB). The original URL is kept in `dogs.photo_source_url`;
+  if a copy fails the dog falls back to the shelter's own image URL.
+  Removing a shelter must delete its copies. Feeds whose terms allow display
+  only (RescueGroups) stay hotlinked, not copied.
 - Description: strip HTML, trim, cap at 2,000 chars.
 - Missing name → skip the dog and log it; a nameless row is not importable.
 
@@ -186,6 +200,15 @@ create table sync_runs (
   source data changes.
 - RLS: admin-only read/write. All writes through API routes with the
   service-role key, per repo rules.
+- **Updated 2026-12-08: auto-publish only inside an approved wave.** The queue
+  above is no longer the only path to a public listing. A source listed in
+  `src/lib/scraping/waves.ts` is published by the sync itself, with no
+  per-dog human look, when the scraped count matches the count the source
+  reports and the sanity checks pass (every dog has a name, at least 90% have
+  a photo or breed, no duplicate source id, count within 0.5x to 2x of the
+  last run). A source not on the list, or a run that fails a check, stays
+  `pending_approval` for an admin. Synced dogs belong to an `unclaimed_shelters`
+  stub until the shelter claims it, not to an organization row.
 - Resend digest (Phase 1): daily summary to admins of pending queue size.
   Reuse the existing digest route pattern (`/api/admin/orgs/digest`).
 
@@ -196,7 +219,13 @@ create table sync_runs (
 - Recommended: Supabase pg_cron + pg_net → Edge Function that runs the
   sync, or a small scheduled service on indra hitting an internal API
   route. Decision is Abel/Steven's; the sync engine is scheduler-agnostic
-  (one function, `runSync(source)`, callable from either).
+  (one function, callable from either).
+- **Updated 2026-12-08:** the engine function is `syncSource` in
+  `src/lib/scraping/sync.ts` (run by hand with `scripts/sync-source.ts <key>`,
+  which refuses any non-local database). The planned default scheduler is a
+  GitHub Actions workflow that stays DISABLED until Abel enables it; it is
+  not built yet. Any scheduled job that touches the hosted database needs
+  Abel's explicit yes.
 - Each run writes a `sync_runs` row: seen / new / updated / removed /
   status / error. A run that fails or is blocked writes the row and stops —
   it never marks dogs stale on a failed run.
@@ -212,6 +241,13 @@ create table sync_runs (
   at it. Tombstone statuses are the record.
 - A dog that reappears after being marked stale returns to `available`
   on the next successful scrape (upsert by source + source_id).
+- **Updated 2026-12-08:** the built rule is simpler. A dog missing from one
+  successful run stays visible (first miss); missing from the next, it is
+  hidden by setting `dogs.hidden_at` (never deleted), and marked adopted
+  only when the source says so. A failed, blocked, empty or
+  implausible run changes nothing and never hides a dog, and a run that
+  would hide more than max(3, 30%) of the live dogs hides nobody. The `stale_check`
+  and `removed_stale` status values above are not used.
 
 ## 10. Metrics (targets for the pilot)
 
@@ -239,7 +275,8 @@ create table sync_runs (
 
 ## 12. What still needs Abel / Steven
 
-- Shelter list confirmation: ACCT + PSPCA for the pilot, or a different pair.
+- Shelter list confirmation: superseded by wave 1 (ACCT Philly, PAWS
+  Philadelphia, Maryland SPCA); PSPCA is registered but not in a wave.
 - Approval to merge the PSPCA worktree to main and deploy (nothing in this
   phase merges or deploys).
 - Decision: pg_cron vs indra scheduler for the 6-hour sync.

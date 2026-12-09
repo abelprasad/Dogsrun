@@ -90,8 +90,12 @@ consent path.
   Not the platform's backing endpoint.
 
 **Petango.** The Petango terms were NOT read. petango.com redirects to
-petplace.com, and no terms page was found. Do not add a Petango source
-until its terms are read and recorded here.
+petplace.com, and no terms page was found: the page is rendered by
+JavaScript and the widget host answered 403. Do not add a Petango source
+to the registry or a wave until its terms are read and recorded here.
+The generic Petango adapter exists (`src/lib/scraping/adapters/petango.ts`);
+its BARCS and AWA entries are in `petango-sources.ts` and are not
+registered.
 
 Any shelter that asks us to stop is paused the same day.
 
@@ -102,13 +106,21 @@ Nothing in this section is legal advice.
 These are not in any wave. Each needs a terms and robots check first.
 
 - **BARCS (Baltimore)** and **AWA (NJ)**: use a Petango embed. Petango terms
-  are unread.
+  are unread, so both stay out of the registry and the approved wave until
+  the terms are read or the shelters opt in. A BARCS dry run saw 97 dogs
+  (5 carry only the Petango placeholder photo and are dropped). AWA was
+  blocked by Cloudflare and its key was not obtained; do not work around it.
 - **Humane Animal Rescue (Pittsburgh)**: uses Shelterluv behind its own
   WordPress list, with no embed ID. The Shelterluv terms above apply.
 - **Faithful Friends** and **ACCT-style 403 responses to plain requests**:
   a plain request gets a 403. Do not work around it.
 
 ## How shelter accounts work
+
+Scraped dogs do not need an account: since 2026-12-08 they belong to an
+unclaimed shelter stub until the shelter claims it (see the checklist at the
+end). The rest of this section describes the account a shelter creates when
+it registers or claims.
 
 A DOGSRUN shelter account is NOT something Friday creates out of thin air.
 The app's normal flow (`src/app/(public)/register/page.tsx` +
@@ -180,8 +192,9 @@ keys in a local `.env.local` — never commit them.
 - Needed to activate: (a) ACCT's real contact email, (b) run
   `scripts/invite-shelter-org.ts --email <acct-email> --name "ACCT Philly"`,
   (c) ACCT sets its own password via the link, completes /register with its
-  501(c)(3) PDF, (d) admin approves at dogsrun.org/admin. Imported dogs
-  then belong to that org (`dogs.shelter_id = <org id>`).
+  501(c)(3) PDF, (d) admin approves at dogsrun.org/admin. Until it claims
+  its stub, imported dogs belong to the stub (`dogs.unclaimed_shelter_id`);
+  an approved claim moves them to the org (`dogs.shelter_id = <org id>`).
 - Also needed: the first-notice email should ask ACCT to connect a read-only
   Shelterluv key (consent path above).
 
@@ -231,19 +244,22 @@ keys in a local `.env.local` — never commit them.
   (b) run `scripts/invite-shelter-org.ts --email adoptions@pspca.org
   --name "Pennsylvania SPCA"`, (c) PSPCA sets its own password via the
   link, completes /register with its 501(c)(3) PDF, (d) admin approves
-  at dogsrun.org/admin. Imported dogs then belong to that org
-  (`dogs.shelter_id = <org id>`).
+  at dogsrun.org/admin. Until it claims its stub, imported dogs belong to
+  the stub (`dogs.unclaimed_shelter_id`); an approved claim moves them to
+  the org (`dogs.shelter_id = <org id>`).
 
 ### 3. Petfinder API v2 — status unverified, not built
 
 - What it was: an official Petfinder feed (`/v2/animals`, OAuth2 client
   credentials). It was a feed, not a shelter. No DOGSRUN shelter account
   was ever created for Petfinder.
-- Status: unverified. The plan's research found the Petfinder developer
-  page returned HTTP 403 and no 2025 or 2026 confirmation that new keys are
-  issued. Abel is to open the developer page in a browser and report
-  whether new keys are issued. An earlier note here said the API ended on
-  Dec 2, 2025. That is not confirmed in the plan, so do not rely on it.
+- Status: retired. `docs/continuous-scraping-plan.md` records a Nov 11, 2026
+  check that the API ended on Dec 2, 2025 and that no new key can be
+  created, and `src/lib/scraping/types.ts` marks the value retired. The
+  national-rollout research (2026-12-08) could not confirm it independently:
+  the Petfinder developer page returned HTTP 403 to a plain fetch. Abel
+  opening the developer page in a browser would settle it, but nothing here
+  depends on the answer.
 - Adapter: will NOT be built for now. Source name `petfinder-api` remains in
   `src/lib/scraping/types.ts` only as a retired value (marked there);
   no new code may use it as a live source.
@@ -286,7 +302,13 @@ keys in a local `.env.local` — never commit them.
    (or the next wave's table).
 2. Build the adapter in `src/lib/scraping/adapters/<source>.ts` with a
    dry-run CLI and unit tests; verify live in dry-run only.
-3. Invite the shelter with `scripts/invite-shelter-org.ts` (real Supabase
-   env required); the shelter completes /register; admin approves.
-4. Only then point the sync at the new source, with imported dogs owned by
-   that org id.
+3. Add the entry to `src/lib/scraping/registry.ts` and check it with a local
+   dry run (`scripts/scrape-source.ts <key>`).
+4. Adding the key to `src/lib/scraping/waves.ts` is the approval to publish
+   it; merging that change to main needs Abel's explicit yes. The sync
+   (`scripts/sync-source.ts`, local database only unless Abel approves a
+   hosted run) creates an unclaimed shelter stub that owns the imported
+   dogs. No account is created for the shelter. Inviting a shelter with
+   `scripts/invite-shelter-org.ts` is optional and separate: the shelter
+   registers, claims the stub, and an admin approves, which moves the dogs
+   to its organization.

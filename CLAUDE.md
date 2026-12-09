@@ -45,6 +45,19 @@ Two-tier aesthetic, don't mix them:
 
 Playwright e2e + API security specs in `tests/`. Run before any PR that touches auth, routing, or API routes.
 
+## Local database, tests and scraping
+
+Applies once the Supabase CLI work (`supabase/`, `src/lib/scraping/`) is on your branch. Needs Docker and the `supabase` CLI. Local stack only: never run these against the hosted project.
+
+- `supabase start` / `supabase stop` — local stack (stop frees RAM).
+- `supabase db reset` then `supabase test db` — rebuild from `supabase/migrations`, run the pgTAP tests. LOCAL ONLY.
+- `.env.local` must point at the LOCAL stack (keys from `supabase status`). Never commit it, never paste hosted keys.
+- `npm run test:unit` — vitest, no database. `npm run test:db` — database-backed tests, needs the local stack and `.env.local`; set `ADV_CERT_DIR` for the network cases.
+- `npx tsx scripts/scrape-source.ts <source-key>` — dry run, writes nothing. `npx tsx scripts/sync-source.ts <source-key>` — writes to the DB; refuses any non-local database.
+- Source keys live in `src/lib/scraping/registry.ts`; only sources in `src/lib/scraping/waves.ts` may publish by themselves. Terms and robots notes: `docs/scraping-sources.md`.
+- Dev server: `npx next dev --webpack`. Turbopack dev fails on a CSS parse error in `globals.css` (pre-existing).
+- Create the `dog-photos` storage bucket by hand on a fresh local stack (migrations do not create it).
+
 ## Deeper context
 
 This file stays intentionally short. Deeper project history, known bugs/gotchas, and the data source integration plan aren't tracked in-repo yet — ask the project owner if you need that context.
