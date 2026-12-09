@@ -5,19 +5,19 @@ DOGSRUN account created for it. Keep this file updated when a source is
 added, paused, or opted out. No credentials in this file, ever.
 
 Scope is now nationwide, not Philadelphia only (Abel, 2026-12-08). Shelters
-enter in waves of about 10. Wave 1 includes the three Shelterluv shelters
-and BARCS and AWA on Petango. PSPCA is in the registry but not in an
-approved wave. Six additional Petango sources are registered in wave 2.
+enter in waves of about 10. Wave 1 has five sources: three Shelterluv
+shelters and BARCS and AWA on Petango. PSPCA is in the registry but not in
+an approved wave. Six additional Petango sources are registered in wave 2.
 
 ## Wave 1
 
-| Source key | Shelter | City, state | Platform | Platform shelter ID | Animal-ID prefix | Dogs seen, 2026-12-08 dry run | robots.txt | Terms status |
+| Source key | Shelter | City, state | Platform | Platform shelter ID | Animal-ID prefix | Dogs seen (latest verified dry run) | robots.txt | Terms status |
 |---|---|---|---|---|---|---|---|---|
-| `acct-shelterluv` | ACCT Philly | Philadelphia, PA | Shelterluv | 13458 | `ACCT-A-` | 121 (see note 1) | shelterluv.com disallows only `/admin/` | Not cleared. Shelterluv terms items 5 and 6 apply. Covered by decision B, see Terms. |
-| `paws-philly-shelterluv` | PAWS Philadelphia | Philadelphia, PA | Shelterluv | 14408 | `PHLP-A-` | 21 | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
-| `mdspca-shelterluv` | Maryland SPCA | Baltimore, MD | Shelterluv | 40863 | `MDSP-A-` | 36 | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
-| `barcs-petango` | BARCS | Baltimore, MD | Petango | — | — | Pending dry run | `ws.petango.com` has no robots file | Unread; risk accepted by Abel, 2026-12-09. |
-| `awanj-petango` | Animal Welfare Association | Voorhees, NJ | Petango | — | — | Pending dry run | `ws.petango.com` has no robots file | Unread; risk accepted by Abel, 2026-12-09. |
+| `acct-shelterluv` | ACCT Philly | Philadelphia, PA | Shelterluv | 13458 | `ACCT-A-` | 121 (2026-12-08; see note 1) | shelterluv.com disallows only `/admin/` | Not cleared. Shelterluv terms items 5 and 6 apply. Covered by decision B, see Terms. |
+| `paws-philly-shelterluv` | PAWS Philadelphia | Philadelphia, PA | Shelterluv | 14408 | `PHLP-A-` | 21 (2026-12-08) | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
+| `mdspca-shelterluv` | Maryland SPCA | Baltimore, MD | Shelterluv | 40863 | `MDSP-A-` | 36 (2026-12-08) | shelterluv.com disallows only `/admin/` | Not cleared. Same as ACCT. |
+| `barcs-petango` | BARCS | Baltimore, MD | Petango | — | — | 96 (2026-12-09; locally synced) | `ws.petango.com` has no robots file | Unread; risk accepted by Abel, 2026-12-09. |
+| `awanj-petango` | Animal Welfare Association | Voorhees, NJ | Petango | — | — | 23 (2026-12-09; locally synced) | `ws.petango.com` has no robots file | Unread; risk accepted by Abel, 2026-12-09. |
 
 ## Wave 2
 
@@ -43,7 +43,7 @@ Notes:
    check is not recorded.
 4. robots.txt results come from the 2026-12-08 check in the task notes.
    `ws.petango.com` has no robots file.
-5. Wave 1 has three sources. The plan asks for about 10 per wave. The
+5. Wave 1 has five sources. The plan asks for about 10 per wave. The
    approved wave list lives in `src/lib/scraping/waves.ts` and only a
    listed source may be published by the pipeline.
 
@@ -79,6 +79,10 @@ a few low-volume shelters. Scope:
 - This accepts the terms risk only. It is not the production yes. Migrations,
   any sync against the hosted database, the first public publish, scheduled
   jobs, deploys, and merges to main each still need their own explicit yes.
+
+**Abel's decision (2026-12-09).** He accepts the Shelterluv terms risk for
+the seven Round 2 shelters in Wave 3. This accepts the risk only; it is not
+the production yes. The same guard rails above apply.
 
 Guard rails that stay:
 

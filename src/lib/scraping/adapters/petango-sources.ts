@@ -23,13 +23,12 @@ function petangoSource(
 }
 
 export const PETANGO_SOURCES: readonly PetangoSourceEntry[] = [
-  // Verified 2026-12-08: list page returns 97 dogs, authkey read from https://www.barcs.org/adopt-dogs.
+  // Verified 2026-12-09: 96 dogs dry-run and locally synced; key from the shelter's adopt page.
   petangoSource(
     { source: 'barcs-petango', shelterName: 'BARCS (Baltimore Animal Rescue & Care Shelter)' },
     { city: 'Baltimore', state: 'MD', websiteUrl: 'https://www.barcs.org/adopt-dogs' },
   ),
-  // UNVERIFIED: awanj.org answered a Cloudflare challenge (HTTP 403) on 2026-12-08, so its authkey was never read
-  // and this entry has not run. Set PETANGO_AUTHKEY_AWANJ_PETANGO once the shelter shares its key.
+  // Verified 2026-12-09: key read from the shelter's adopt page; 23 dogs dry-run and locally synced.
   petangoSource(
     { source: 'awanj-petango', shelterName: 'Animal Welfare Association (NJ)' },
     { city: 'Voorhees', state: 'NJ', websiteUrl: 'https://www.awanj.org/adopt-a-pet/dogs/' },

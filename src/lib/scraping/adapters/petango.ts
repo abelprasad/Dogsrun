@@ -212,7 +212,7 @@ export function mapPetangoDog(
   detail: PetangoDetail | null,
   scrapedAt?: string,
 ): ScrapedDog | null {
-  if (entry.species && entry.species !== 'Dog') return null
+  if (entry.species !== 'Dog') return null
   const { breed, mix } = splitPetangoBreed(entry.breed)
   const photoUrls = detail?.photoUrls.length
     ? detail.photoUrls
@@ -283,7 +283,7 @@ export function createPetangoAdapter(config: PetangoConfig, options: PetangoOpti
       if (list.status !== 200) {
         throw blocked('unknown', `Petango list returned HTTP ${list.status}; run stopped`)
       }
-      const entries = parsePetangoListHtml(list.html).filter((e) => !e.species || e.species === 'Dog')
+      const entries = parsePetangoListHtml(list.html).filter((e) => e.species === 'Dog')
       if (entries.length === 0) {
         throw blocked('zero-dogs', 'Petango list returned zero dogs (bad authkey or changed page); failed run, not an empty shelter')
       }

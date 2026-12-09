@@ -97,6 +97,10 @@ describe('parsePetangoDetailHtml + mapPetangoDog', () => {
     expect(dog?.ageYears).toBeCloseTo(8.39, 1)
     expect(dog?.photoUrls).toHaveLength(3)
   })
+  it('does not map a list row without a species field as a dog', () => {
+    const entry = { ...parsePetangoListHtml(LIST)[0], species: '' }
+    expect(mapPetangoDog(CONFIG, entry, detail)).toBeNull()
+  })
   it('list-only dog: list photo, null age when blank', () => {
     const entries = parsePetangoListHtml(LIST)
     expect(mapPetangoDog(CONFIG, entries[3], null)?.ageYears).toBeNull()
