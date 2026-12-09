@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
@@ -48,6 +48,19 @@ function RegisterForm() {
   const [taxDoc, setTaxDoc] = useState<File | null>(null)
   const [taxDocError, setTaxDocError] = useState<string | null>(null)
 
+  // A signed-in user with no organization row: they created the account but never finished the application
+  // (for example the document upload failed). They resume here instead of signing up again.
+  const [resumeUser, setResumeUser] = useState<{ id: string; email: string } | null>(null)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return
+      const { data: org } = await supabase.from('organizations').select('id').eq('id', user.id).maybeSingle()
+      if (!org) setResumeUser({ id: user.id, email: user.email ?? '' })
+    })
+  }, [])
+
   const loading = step !== 'idle'
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -74,7 +87,7 @@ function RegisterForm() {
     setError(null)
 
     const formData = new FormData(e.currentTarget)
-    const emailVal = formData.get('email') as string
+    const emailVal = resumeUser ? resumeUser.email : (formData.get('email') as string)
     const password = formData.get('password') as string
     const orgName = formData.get('orgName') as string
     const city = formData.get('city') as string
@@ -85,30 +98,49 @@ function RegisterForm() {
 
     const supabase = createClient()
 
-    // Step 1 — create auth account
-    setStep('creating-account')
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: emailVal,
-      password,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
-    })
+    // Step 1 — create the auth account (skipped when resuming: the user is already signed in)
+    let userId = resumeUser?.id ?? ''
+    if (!resumeUser) {
+      setStep('creating-account')
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: emailVal,
+        password,
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      })
 
-    if (authError || !authData.user) {
-      setError(authError?.message ?? 'Failed to create account')
-      setStep('idle')
-      return
+      if (authError || !authData.user) {
+        setError(
+          /already registered/i.test(authError?.message ?? '')
+            ? 'This email already has an account. Sign in to finish your application, or reset your password if you forgot it.'
+            : authError?.message ?? 'Failed to create account',
+        )
+        setStep('idle')
+        return
+      }
+      if (!authData.session) {
+        // Email confirmation is on: no session yet, so the document cannot be uploaded until the user signs in.
+        setError('Check your email to confirm your address, then sign in here to finish your application.')
+        setStep('idle')
+        return
+      }
+      userId = authData.user.id
+      setResumeUser({ id: userId, email: emailVal }) // any failure below leaves the form in "finish your application" mode
     }
 
     // Step 2 — upload PDF directly from browser to Supabase Storage.
     // Doing this client-side avoids Vercel's 10s function timeout on slow mobile connections.
     setStep('uploading-doc')
-    const filePath = taxDocPath(authData.user.id)
+    const filePath = taxDocPath(userId)
+    // No `upsert`: the tax-docs bucket only has an INSERT policy, and upsert needs SELECT + UPDATE policies too, so
+    // upsert uploads are rejected by RLS ("new row violates row-level security policy"). A file left by an earlier
+    // attempt ("already exists", 409) is fine: it is this user's own document.
     const { error: uploadError } = await supabase.storage
       .from(STORAGE_BUCKETS.TAX_DOCS)
-      .upload(filePath, taxDoc, { contentType: 'application/pdf', upsert: true })
+      .upload(filePath, taxDoc, { contentType: 'application/pdf' })
 
-    if (uploadError) {
-      setError('Failed to upload document. Check your connection and try again.')
+    const alreadyUploaded = uploadError && (String((uploadError as { statusCode?: string }).statusCode) === '409' || /already exists|duplicate/i.test(uploadError.message))
+    if (uploadError && !alreadyUploaded) {
+      setError('We could not upload your document. Your account is saved, so just press the button again to retry.')
       setStep('idle')
       return
     }
@@ -121,7 +153,7 @@ function RegisterForm() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          user_id: authData.user.id,
+          user_id: userId,
           name: orgName,
           email: emailVal,
           city,
@@ -198,6 +230,12 @@ function RegisterForm() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5 p-6 sm:p-8">
+          {resumeUser && (
+            <div role="status" className="border border-[#c08a3e]/40 bg-[#c08a3e]/10 p-4 text-sm font-bold text-[#f8f1e8]">
+              Finish your application. You are signed in as {resumeUser.email}, but we have not received your organization details and
+              501(c)(3) letter yet. Fill them in below and submit.
+            </div>
+          )}
           {error && (
             <div role="alert" className="border border-[#a8583f]/40 bg-[#a8583f]/10 p-4 text-sm font-bold text-[#c98a7a]">{error}</div>
           )}
@@ -241,10 +279,13 @@ function RegisterForm() {
           <div>
             <label htmlFor="reg-email" className={labelClass}>Work email</label>
             <input
+              key={resumeUser?.id ?? 'new'}
               id="reg-email"
               name="email"
               type="email"
               required
+              readOnly={!!resumeUser}
+              defaultValue={resumeUser?.email}
               placeholder="director@org.org"
               autoComplete="email"
               inputMode="email"
@@ -252,7 +293,7 @@ function RegisterForm() {
             />
           </div>
 
-          <div>
+          {!resumeUser && <div>
             <label htmlFor="reg-password" className={labelClass}>Password</label>
             <input
               id="reg-password"
@@ -264,7 +305,7 @@ function RegisterForm() {
               placeholder="6+ characters"
               className={inputClass}
             />
-          </div>
+          </div>}
 
           <div>
             <label htmlFor="reg-tax-doc" className={labelClass}>
