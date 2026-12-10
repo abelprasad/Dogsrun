@@ -52,11 +52,68 @@ const pairs: [string, string, number][] = [
   [WHITE, token('rust'), 4.5],
   [token('cream'), token('ink'), 4.5],
   [token('deep-text'), token('ink'), 4.5],
+  // Direction 3: green is a heading/label colour on every light surface; step strip is cream on green;
+  // the stats strip is amber numerals (large text, 3:1 is enough, 4.5 holds) and deep-text labels on ink
+  ...surfaces.map((s): [string, string, number] => [token('green'), token(s), 4.5]),
+  [token('cream'), token('green'), 4.5],
+  [token('amber'), token('ink'), 4.5],
+  // tag outline (UI, 3:1) against the surfaces it separates; the kraft tape is decoration with no text on it
+  ...surfaces.map((s): [string, string, number] => [token('ink'), token(s), 3]),
+  [token('ink'), token('kraft'), 3],
+]
+
+// Direction 3 textures. Text over texture is measured on the worst pixel: the texture's own colour at its
+// maximum alpha, blended over the surface. The alphas are read from globals.css so a stronger texture fails here.
+function hexOf(rgb: number[]): string {
+  return '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase()
+}
+function blend(over: string, under: string, alpha: number): string {
+  const o = parseInt(over.slice(1), 16)
+  const u = parseInt(under.slice(1), 16)
+  const mix = (shift: number) => ((o >> shift) & 255) * alpha + ((u >> shift) & 255) * (1 - alpha)
+  return hexOf([mix(16), mix(8), mix(0)])
+}
+const grainM = css.match(/\.bg-grain\s*\{[^}]*values%3D%220 0 0 0 ([\d.]+) 0 0 0 0 ([\d.]+) 0 0 0 0 ([\d.]+) 0 0 0 ([\d.]+) 0%22/)
+if (!grainM) throw new Error('grain colour matrix not found in globals.css')
+const grainColour = hexOf(grainM.slice(1, 4).map((v) => Number(v) * 255))
+const grainAlpha = Number(grainM[4])
+const pawsAlpha = Number(css.match(/\.bg-paws\s*\{[^}]*fill-opacity%3D%22(0\.\d+)%22/)?.[1])
+// Worst pixel = the grain colour at full strength over the surface. For this warm-white grain it is the lightest
+// pixel, so dark text can only gain contrast; the check stays so a darker grain would fail here.
+const grained = (s: string) => blend(grainColour, token(s), grainAlpha)
+const pawed = blend(token('cream'), token('ink'), pawsAlpha)
+
+const texturedPairs: [string, string, number][] = [
+  // text tokens (and green, the new heading/label colour) on the worst grain pixel of each surface
+  ...[...textOnSurfaces.map(([t, min]): [string, number] => [t, min]), ['green', 4.5] as [string, number]].flatMap(
+    ([t, min]) => ['cream', 'band'].map((s): [string, string, number] => [token(t), grained(s), min]),
+  ),
+  // the 3px focus ring on every textured surface (UI component, 3:1)
+  [token('focus'), grained('cream'), 3],
+  [token('focus'), grained('band'), 3],
+  // dark strip and footer: light text and the amber numerals on the worst paw pixel
+  [token('deep-text'), pawed, 4.5],
+  [token('cream'), pawed, 4.5],
+  [token('amber'), pawed, 4.5],
 ]
 
 describe('palette contrast (WCAG 2.2)', () => {
   it.each(pairs)('%s on %s is at least %s', (fg, bg, min) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min)
+  })
+
+  it.each(texturedPairs)('%s on worst texture pixel %s is at least %s', (fg, bg, min) => {
+    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min)
+  })
+
+  it('textures stay static and faint', () => {
+    expect(grainAlpha).toBeGreaterThan(0)
+    expect(grainAlpha).toBeLessThanOrEqual(0.8)
+    expect(pawsAlpha).toBeGreaterThan(0)
+    expect(pawsAlpha).toBeLessThanOrEqual(0.08)
+    const textureRules = css.match(/\.bg-(grain|paws)\s*\{[^}]*\}/g) ?? []
+    expect(textureRules).toHaveLength(2)
+    expect(textureRules.join('')).not.toMatch(/animation|url\((?!"data:)/)
   })
 
   it('uses the approved values', () => {

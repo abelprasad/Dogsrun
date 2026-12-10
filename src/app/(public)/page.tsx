@@ -31,9 +31,9 @@ const steps = [
   },
 ];
 
-const eyebrow = "text-[11px] font-black uppercase tracking-[0.3em] text-amber-text";
+const eyebrow = "text-[11px] font-black uppercase tracking-[0.3em] text-green";
 const btnAmber =
-  "inline-flex min-h-12 items-center justify-center border-2 border-amber-text bg-amber px-8 py-3 text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95";
+  "inline-flex min-h-12 items-center justify-center border-2 border-amber-text bg-amber px-8 py-3 text-sm font-black uppercase tracking-[0.16em] text-on-amber shadow-[4px_4px_0_var(--color-ink)] transition hover:brightness-95";
 const btnOutline =
   "inline-flex min-h-12 items-center justify-center gap-3 border-2 border-rust px-8 py-3 text-sm font-black uppercase tracking-[0.16em] text-rust transition hover:bg-rust hover:text-white";
 
@@ -73,9 +73,9 @@ export default async function Home() {
             </div>
 
             <h1 className="font-black uppercase leading-[0.88] tracking-tight">
-              <span className="block text-[clamp(3rem,8vw,7rem)] text-ink-strong">Every</span>
+              <span className="block text-[clamp(3rem,8vw,7rem)] text-green">Every</span>
               <span className="block text-[clamp(3rem,8vw,7rem)] text-amber-text">second</span>
-              <span className="block text-[clamp(3rem,8vw,7rem)] text-ink-strong">counts.</span>
+              <span className="block text-[clamp(3rem,8vw,7rem)] text-green">counts.</span>
             </h1>
 
             <p className="mt-7 max-w-[65ch] text-lg font-medium leading-8 text-ink sm:text-xl">
@@ -96,16 +96,19 @@ export default async function Home() {
             </div>
           </div>
 
-          <div className="relative aspect-[4/3] overflow-hidden border-2 border-line bg-card-alt lg:aspect-[4/5]">
-            <Image
-              src={dogPhotos.hero}
-              alt="Golden retriever rescue dog looking upward"
-              fill
-              className="object-cover object-top"
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              unoptimized
-              priority
-            />
+          <div className="relative md:rotate-[1.5deg]">
+            <span aria-hidden className="absolute -top-4 left-1/2 z-10 hidden h-8 w-28 -translate-x-1/2 -rotate-3 border border-ink/35 bg-kraft md:block" />
+            <div className="tag-shadow relative aspect-[4/3] overflow-hidden border-2 border-ink bg-card-alt lg:aspect-[4/5]">
+              <Image
+                src={dogPhotos.hero}
+                alt="Golden retriever rescue dog looking upward"
+                fill
+                className="object-cover object-top"
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                unoptimized
+                priority
+              />
+            </div>
           </div>
         </div>
       </Section>
@@ -149,7 +152,7 @@ export default async function Home() {
               <li key={dog.id}>
                 <Link
                   href={`/dogs/${dog.id}`}
-                  className="group flex h-full flex-col border-2 border-rust bg-card transition hover:-translate-y-0.5"
+                  className="tag-shadow group flex h-full flex-col border-2 border-t-8 border-rust bg-card transition hover:-translate-y-0.5"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden bg-card-alt">
                     {dog.photo_url ? (
@@ -199,46 +202,54 @@ export default async function Home() {
       >
         <ol className="grid gap-6 md:grid-cols-3">
           {steps.map((step) => (
-            <Card as="li" key={step.n} className="relative overflow-hidden p-8">
-              <span
-                aria-hidden
-                className="pointer-events-none absolute -right-2 -top-4 select-none text-[7rem] font-black leading-none text-card-alt"
-              >
-                {step.n}
-              </span>
-              <p className="relative text-sm font-black uppercase tracking-[0.3em] text-amber-text">Step {step.n}</p>
-              <h3 className="relative mt-4 text-4xl font-black uppercase tracking-tight text-ink-strong">{step.title}</h3>
-              <p className="relative mt-5 max-w-[65ch] text-base leading-8 text-ink">{step.copy}</p>
+            <Card as="li" key={step.n} padded={false} className="relative overflow-hidden">
+              <p className="bg-green px-8 py-3 text-sm font-black uppercase tracking-[0.3em] text-cream">Step {step.n}</p>
+              <div className="relative p-8 pt-6">
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute -right-2 -top-2 select-none text-[7rem] font-black leading-none text-card-alt"
+                >
+                  {step.n}
+                </span>
+                <h3 className="relative text-4xl font-black uppercase tracking-tight text-ink-strong">{step.title}</h3>
+                <p className="relative mt-5 max-w-[65ch] text-base leading-8 text-ink">{step.copy}</p>
+              </div>
             </Card>
           ))}
         </ol>
       </Section>
 
-      {/* ── MISSION ── */}
+      {/* ── MISSION: the one tilted tag on the page (md and up) ── */}
       <Section tone={nextTone()} label={<><span className="tick-diamond" />The mission</>}>
-        <div className="grid gap-8 lg:grid-cols-5 lg:gap-10">
-          <Card className="lg:col-span-3 sm:p-10">
+        <div className="mx-auto max-w-4xl py-2 md:py-6">
+          <div className="tag-shadow relative border-2 border-ink bg-card px-6 pb-8 pt-16 sm:px-12 sm:pb-12 md:-rotate-[1.2deg]">
+            <span aria-hidden className="absolute left-1/2 top-4 h-7 w-7 -translate-x-1/2 rounded-full border-[3px] border-ink bg-band" />
+            <span aria-hidden className="absolute -top-4 right-10 z-10 hidden h-8 w-28 rotate-3 border border-ink/35 bg-kraft md:block" />
             <blockquote>
-              <p className="serif-pull text-[clamp(1.4rem,3vw,2.4rem)] leading-[1.4] text-ink-strong">
+              <p className="serif-pull text-[clamp(1.4rem,3vw,2.4rem)] leading-[1.4] text-green">
                 &ldquo;Thousands of healthy, adoptable dogs are euthanized every year
                 &mdash; not for lack of love, but for lack of a fast enough handoff.&rdquo;
               </p>
               <footer className="mt-6 flex items-center gap-4">
-                <span className="block h-0.5 w-16 bg-line" aria-hidden />
+                <span className="block h-0.5 w-16 bg-green" aria-hidden />
                 <cite className="text-xs font-bold uppercase tracking-[0.24em] text-muted not-italic">
                   Why DOGSRUN exists
                 </cite>
               </footer>
             </blockquote>
-          </Card>
-          <div className="grid gap-4 sm:grid-cols-3 lg:col-span-2 lg:grid-cols-1">
-            {NETWORK_STATS.map(([big, small]) => (
-              <Card key={small} className="p-5 sm:p-6">
-                <p className="text-4xl font-black tracking-tight text-amber-text sm:text-5xl">{big}</p>
-                <p className="mt-1 text-xs font-bold uppercase tracking-[0.22em] text-muted">{small}</p>
-              </Card>
-            ))}
           </div>
+        </div>
+      </Section>
+
+      {/* ── NETWORK STATS: full-bleed dark green strip ── */}
+      <Section tone="dark" compact>
+        <div className="grid gap-8 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-deep-text/30">
+          {NETWORK_STATS.map(([big, small]) => (
+            <div key={small} className="sm:px-8 sm:first:pl-0 sm:last:pr-0">
+              <p className="text-4xl font-black tracking-tight text-amber sm:text-5xl">{big}</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-[0.22em] text-deep-text">{small}</p>
+            </div>
+          ))}
         </div>
       </Section>
 
@@ -286,7 +297,7 @@ export default async function Home() {
       <Section tone={nextTone()}>
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div>
-            <h2 className="text-[clamp(2.25rem,6vw,5.5rem)] font-black uppercase leading-[0.88] tracking-tight text-ink-strong">
+            <h2 className="text-[clamp(2.25rem,6vw,5.5rem)] font-black uppercase leading-[0.88] tracking-tight text-green">
               Every dog deserves <span className="text-amber-text">a second run.</span>
             </h2>
             <Link
@@ -296,7 +307,7 @@ export default async function Home() {
               Meet the dogs →
             </Link>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden border-2 border-line bg-card-alt">
+          <div className="tag-shadow relative aspect-[4/3] overflow-hidden border-2 border-ink bg-card-alt">
             <Image
               src={dogPhotos.rescue}
               alt="Expressive close-up portrait of a rescue dog"
