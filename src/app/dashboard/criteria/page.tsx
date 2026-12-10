@@ -4,6 +4,7 @@ import { requireAuthContext } from '@/lib/auth-context'
 import CriteriaForm from './criteria-form'
 import PageHeader from '@/components/ui/page-header'
 import { ADMIN_EMAIL } from '@/lib/constants'
+import { supabaseAdmin } from '@/lib/supabase-server'
 
 export default async function CriteriaPage() {
   const { supabase, org } = await requireAuthContext()
@@ -16,6 +17,9 @@ export default async function CriteriaPage() {
     .eq('rescue_id', org.id)
     .maybeSingle()
 
+  // Same dog set the digest matches against; only needed for the "All states" warning.
+  const { count } = await supabaseAdmin.from('public_dogs').select('id', { count: 'exact', head: true }).eq('status', 'available')
+
   return (
     <div className="min-h-screen bg-cream">
       {/* Header */}
@@ -26,7 +30,7 @@ export default async function CriteriaPage() {
       />
 
       <main className="max-w-4xl mx-auto py-10 px-8">
-        <CriteriaForm rescueId={org.id} initialCriteria={criteria} />
+        <CriteriaForm initialCriteria={criteria} availableDogCount={count} />
         {!criteria && (
           <p className="mt-8 text-center text-xs text-muted uppercase tracking-[0.24em] font-bold">
             Need help? Contact <Link href={`mailto:${ADMIN_EMAIL}`} className="text-ink hover:text-amber-text transition-colors">{ADMIN_EMAIL}</Link>

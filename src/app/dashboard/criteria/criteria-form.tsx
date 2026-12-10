@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { createClient } from '@/lib/supabase';
 import { useToast } from '@/components/toaster';
 import { reportError } from '@/lib/friendly-error';
 import { useRouter } from 'next/navigation';
@@ -12,6 +11,7 @@ import Button from '@/components/ui/button';
 import { AGE_BANDS, SIZE_BANDS, bandOptions } from '@/lib/matching';
 import { SPECIAL_NEEDS } from '@/lib/special-needs';
 import { inputClass, labelClass } from '@/components/ui/field'
+import { allStatesWarning, validateCriteriaStates } from '@/lib/criteria-validation';
 
 interface RescueCriteria {
   id?: string;
@@ -31,8 +31,9 @@ interface RescueCriteria {
 }
 
 interface CriteriaFormProps {
-  rescueId: string;
   initialCriteria?: RescueCriteria;
+  /** Listed available dogs nationwide, for the "All states" warning. */
+  availableDogCount?: number | null;
 }
 
 
@@ -43,12 +44,15 @@ function toggleItem(arr: string[], val: string): string[] {
   return arr.includes(val) ? arr.filter(v => v !== val) : [...arr, val]
 }
 
-export default function CriteriaForm({ rescueId, initialCriteria }: CriteriaFormProps) {
+export default function CriteriaForm({ initialCriteria, availableDogCount = null }: CriteriaFormProps) {
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(!initialCriteria);
   const [loading, setLoading] = useState(false);
   const toast = useToast();
   const [breedInput, setBreedInput] = useState('');
+  // A saved row with no states is an existing "all states" choice; a new form starts with nothing chosen.
+  const [allStates, setAllStates] = useState(!!initialCriteria && !(initialCriteria.states_served?.length));
+  const [statesError, setStatesError] = useState<string | null>(null);
   const [form, setForm] = useState({
     breeds: initialCriteria?.breeds || [] as string[],
     colors: initialCriteria?.colors || [] as string[],
@@ -77,26 +81,24 @@ export default function CriteriaForm({ rescueId, initialCriteria }: CriteriaForm
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const error = validateCriteriaStates({ states_served: form.states_served, all_states: allStates });
+    if (error) { setStatesError(error); return; }
+    setStatesError(null);
     setLoading(true);
-    const supabase = createClient();
-    const { error } = await supabase.from('rescue_criteria').upsert({
-      rescue_id: rescueId,
-      breeds: form.breeds,
-      colors: form.colors.length > 0 ? form.colors : null,
-      age_ranges: form.age_ranges.length > 0 ? form.age_ranges : null,
-      size_classes: form.size_classes.length > 0 ? form.size_classes : null,
-      sex_preference: form.sex_preference,
-      accepts_mixes: form.accepts_mixes,
-      states_served: form.states_served,
-      is_active: true,
-      accepts_parvo: form.accepts_parvo,
-      accepts_tripod: form.accepts_tripod,
-      accepts_blind: form.accepts_blind,
-      accepts_other: form.accepts_other,
-    }, { onConflict: 'rescue_id' });
-
-    if (error) { toast.error(reportError(error, "Couldn't save criteria — try again.")); }
-    else { setIsEditing(false); router.refresh(); }
+    try {
+      const res = await fetch('/api/criteria/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, all_states: allStates }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data.fieldErrors?.states_served) setStatesError(data.fieldErrors.states_served);
+        else toast.error(reportError(data.error, "Couldn't save criteria — try again."));
+      } else { setIsEditing(false); router.refresh(); }
+    } catch (err) {
+      toast.error(reportError(err, "Couldn't save criteria — try again."));
+    }
     setLoading(false);
   }
 
@@ -125,7 +127,7 @@ export default function CriteriaForm({ rescueId, initialCriteria }: CriteriaForm
           {[
             { label: 'Breeds', value: initialCriteria.breeds?.join(', ') || 'All' },
             { label: 'Colors', value: initialCriteria.colors?.join(', ') || 'All' },
-            { label: 'States', value: initialCriteria.states_served?.join(', ') || 'All' },
+            { label: 'States', value: initialCriteria.states_served?.join(', ') || 'All states' },
             { label: 'Sex', value: initialCriteria.sex_preference || 'Any' },
             { label: 'Age Ranges', value: ageLabel },
             { label: 'Sizes', value: sizeLabel },
@@ -137,7 +139,7 @@ export default function CriteriaForm({ rescueId, initialCriteria }: CriteriaForm
                 initialCriteria.accepts_tripod && 'Tripod',
                 initialCriteria.accepts_blind && 'Blind',
                 initialCriteria.accepts_other && 'Other',
-              ].filter(Boolean).join(', ') || 'None'
+              ].filter(Boolean).join(', ') || 'None accepted (special-needs dogs are skipped)'
             },
           ].map(({ label, value }) => (
             <div key={label} className="p-5">
@@ -240,12 +242,34 @@ export default function CriteriaForm({ rescueId, initialCriteria }: CriteriaForm
 
       {/* Location + Sex */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <StateMultiSelect
-          id="criteria-states-served"
-          selected={form.states_served}
-          onChange={states => setForm({ ...form, states_served: states })}
-          label="States served"
-        />
+        <div>
+          <StateMultiSelect
+            id="criteria-states-served"
+            selected={form.states_served}
+            onChange={states => { setForm({ ...form, states_served: states }); setStatesError(null) }}
+            label="States served"
+            disabled={allStates}
+          />
+          <label className="mt-3 flex cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              checked={allStates}
+              onChange={e => {
+                setAllStates(e.target.checked)
+                if (e.target.checked) setForm(f => ({ ...f, states_served: [] }))
+                setStatesError(null)
+              }}
+              className="h-4 w-4 border-[#13241d]/20 text-[#c08a3e] focus:ring-[#c08a3e]"
+            />
+            <span className="text-sm font-black text-[#13241d]">All states</span>
+          </label>
+          {allStates && (
+            <p role="status" className="mt-2 border border-[#c08a3e] bg-[#c08a3e]/10 p-3 text-xs font-bold text-[#13241d]">
+              {allStatesWarning(availableDogCount)}
+            </p>
+          )}
+          {statesError && <p role="alert" className="mt-2 text-xs font-bold text-red-600">{statesError}</p>}
+        </div>
         <div>
           <label htmlFor="criteria-sex-preference" className={labelClass}>Sex preference</label>
           <select id="criteria-sex-preference" value={form.sex_preference} onChange={e => setForm({ ...form, sex_preference: e.target.value })} className={inputClass}>
@@ -269,7 +293,7 @@ export default function CriteriaForm({ rescueId, initialCriteria }: CriteriaForm
 
       {/* Special needs */}
       <div>
-        <label id="criteria-special-needs-label" className={labelClass}>Special needs we accept</label>
+        <label id="criteria-special-needs-label" className={labelClass}>Special needs we accept <span className="normal-case font-normal tracking-normal text-[#5d6a64]/70">— tick none to skip every special-needs dog</span></label>
         <div role="group" aria-labelledby="criteria-special-needs-label" className="grid grid-cols-2 gap-3">
           {SPECIAL_NEEDS.map(({ acceptsKey: key, label }) => (
             <label key={key} className={`flex cursor-pointer items-center gap-3 border p-4 transition-all ${form[key as keyof typeof form] ? 'border-amber-text bg-card-alt' : 'border-line/40 bg-cream hover:border-amber-text'}`}>
