@@ -26,5 +26,5 @@ export function validateCriteriaStates({ states_served, all_states }: CriteriaSt
 /** Warning shown next to the "All states" box. `count` is the number of listed available dogs, or null if unknown. */
 export function allStatesWarning(count: number | null): string {
   const n = count === null ? 'every dog' : `about ${count.toLocaleString('en-US')} dogs`
-  return `You will be alerted about ${n} listed on DOGSRUN in every state, and new ones as they are added. Choose specific states to narrow this.`
+  return `You could get alerts for ${n} listed on DOGSRUN, in every state, plus new ones as they are added. Choose specific states to narrow this.`
 }
