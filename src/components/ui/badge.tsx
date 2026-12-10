@@ -5,10 +5,10 @@ import type { DogStatus } from "@/lib/dog-status";
 type RiskVariant = "pastDue" | "critical" | "atRisk";
 
 const statusColors: Record<DogStatus | RiskVariant, string> = {
-  available: "bg-card-alt text-green border border-green",
-  placed: "bg-card-alt text-green border border-green",
-  adopted: "bg-card-alt text-green border border-green",
-  urgent: "bg-card-alt text-rust border border-rust",
+  available: "bg-kraft text-ink border border-ink",
+  placed: "bg-kraft text-ink border border-ink",
+  adopted: "bg-kraft text-ink border border-ink",
+  urgent: "bg-rust text-white border border-ink",
   pending: "bg-card-alt text-ink border border-amber-text",
   rescue_requested: "bg-ink text-amber border border-amber",
   deceased: "bg-card-alt text-muted border border-line/40",

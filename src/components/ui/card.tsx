@@ -26,3 +26,21 @@ export default function Card({
     </Tag>
   );
 }
+
+const STAT_TILT = [
+  "md:rotate-[1.4deg] md:ml-6",
+  "md:-rotate-1 md:-ml-2 md:-mt-2",
+  "md:rotate-[1.8deg] md:ml-10 md:-mt-2",
+];
+
+/** Kraft-spined stat tag. Tilted and slightly overlapped from md up (decorative), straight and stacked below. */
+export function StatTag({ big, small, index }: { big: string; small: string; index: number }) {
+  return (
+    <div
+      className={`tag-shadow tag-nohole tag-spine relative border-2 border-ink bg-card py-4 pl-9 pr-6 ${STAT_TILT[index % 3]}`}
+    >
+      <p className="text-4xl font-black tracking-tight text-green sm:text-5xl">{big}</p>
+      <p className="mt-1 text-xs font-bold uppercase tracking-[0.22em] text-ink">{small}</p>
+    </div>
+  );
+}
