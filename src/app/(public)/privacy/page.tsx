@@ -59,8 +59,9 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode[] }> = [
     body: [
       <>Public dog listings are visible to anyone. Registered rescues see alert details for dogs that match their criteria.</>,
       <>
-        A shelter sees which rescues responded to its dogs, including the rescue&rsquo;s name and contact email. Rescue
-        and shelter organization names and contact emails are shared with each other for this purpose only.
+        When a rescue answers &ldquo;Interested&rdquo;, we email the shelter the rescue&rsquo;s name and contact email so
+        the shelter can follow up. Rescues see the shelter&rsquo;s name and location on a listing, not its email address.
+        DOGSRUN administrators can see every organization&rsquo;s contact email.
       </>,
       <>Verification documents are visible only to DOGSRUN administrators.</>,
       <>
@@ -86,7 +87,7 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode[] }> = [
       <>
         Account details, listings and responses are kept while your organization is active and for a reasonable period
         afterward so we can keep records of placements. Dogs that are removed from public view are usually hidden
-        rather than erased. Verification documents are kept while your account exists. Contact emails stay in our
+        rather than erased. Verification documents are kept as long as we need them for our approval records. Contact emails stay in our
         inbox until we clear them. Ask us if you want something removed sooner.
       </>,
     ],
