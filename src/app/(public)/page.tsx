@@ -59,7 +59,7 @@ export default async function Home() {
   return (
     <div className="bg-cream text-ink">
       {/* ── HERO: text beside the photo, never on it ── */}
-      <Section tone={nextTone()} first>
+      <Section tone={nextTone()} first paws>
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div>
             <div className={`mb-6 flex flex-wrap items-center gap-3 ${eyebrow}`}>

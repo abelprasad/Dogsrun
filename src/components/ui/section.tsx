@@ -16,13 +16,15 @@ interface SectionProps {
   first?: boolean;
   /** Tighter vertical padding, for strips such as filters and pagination. */
   compact?: boolean;
+  /** Ink paws on a cream section (the heroes). Bands always have them. */
+  paws?: boolean;
   id?: string;
   className?: string;
   children?: ReactNode;
 }
 
-// Cream and band carry the one static grain; the dark strip carries the paws (never both on the same pixels).
-const TONE = { page: "bg-cream bg-grain", band: "bg-band bg-grain", dark: "on-dark bg-ink bg-paws text-deep-text" } as const;
+// Cream carries the ink grain; the band carries ink paws over the same grain; the dark strip carries cream paws and grain.
+const TONE = { page: "bg-cream bg-grain", band: "bg-band bg-paws-ink", dark: "on-dark bg-ink bg-paws text-deep-text" } as const;
 const RULE = { page: "border-green", band: "border-green", dark: "border-ink" } as const;
 const ACCENT = { green: "text-green", rust: "text-rust" } as const;
 
@@ -39,6 +41,7 @@ export default function Section({
   aside,
   first = false,
   compact = false,
+  paws = false,
   id,
   className = "",
   children,
@@ -49,7 +52,7 @@ export default function Section({
   const hasHeader = Boolean(label || heading);
 
   return (
-    <section id={id} className={`${first ? "" : `border-t-2 ${RULE[tone]}`} px-5 sm:px-10 lg:px-16 ${pad} ${TONE[tone]} ${className}`}>
+    <section id={id} className={`${first ? "" : `border-t-2 ${RULE[tone]}`} px-5 sm:px-10 lg:px-16 ${pad} ${TONE[tone]}${paws && tone === "page" ? " bg-paws-ink" : ""} ${className}`}>
       <div className="mx-auto max-w-7xl">
         {hasHeader && (
           <div className={`flex flex-wrap items-end justify-between gap-x-8 gap-y-4 ${compact ? "mb-5" : "mb-8 sm:mb-12"}`}>

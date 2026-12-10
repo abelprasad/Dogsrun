@@ -319,7 +319,7 @@ export default async function BrowsePage({
   return (
     <div className="min-h-screen bg-cream text-ink">
       {/* Hero */}
-      <Section tone="page" first>
+      <Section tone="page" first paws>
           <p className="mb-5 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-green">
             <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             DOGSRUN Network

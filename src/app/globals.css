@@ -7,7 +7,9 @@
   --foreground: #111111;
 }
 
-/* Design tokens (phase 1 cream look). Contrast of the pairs is asserted in src/lib/palette-contrast.test.ts. */
+/* Design tokens (phase 1 cream look). Contrast of the pairs is asserted in src/lib/palette-contrast.test.ts.
+   The small-text tokens (muted, hint, rust, link, amber-text, line) are measured on the worst pixel of the ink grain + paws,
+   so they sit a few percent darker than the flat-surface minimum. */
 @theme {
   --color-cream: #EFE6D0;
   --color-band: #E6DBC2;
@@ -15,16 +17,16 @@
   --color-card-alt: #F3ECDA;
   --color-ink: #16301F;
   --color-ink-strong: #0F2A1A;
-  --color-muted: #4B5C50;
-  --color-hint: #546358;
+  --color-muted: #47574C;
+  --color-hint: #49564D;
   --color-amber: #D99A2B;
   --color-on-amber: #1B1208;
-  --color-amber-text: #7F530A;
-  --color-rust: #A63F28;
+  --color-amber-text: #724B09;
+  --color-rust: #903723;
   --color-green: #1F5A33;
-  --color-link: #1F6B3A;
-  --color-line: #6F7D70;
-  --color-input-line: #6F7D70;
+  --color-link: #1C5F34;
+  --color-line: #647165;
+  --color-input-line: #647165;
   --color-focus: #14532D;
   --color-deep-text: #E8E1D0;
   --color-kraft: #D9C69C;
@@ -57,6 +59,8 @@ body {
     --topbar-fg: var(--color-deep-text);
   }
   .topbar[data-area="dashboard"] { --topbar-line: var(--color-green); }
+  /* The public bar carries the cream grain (dashboard and admin bars stay flat). */
+  .topbar[data-area="public"] { background-image: var(--tx-grain-cream); }
   /* Admin must be tellable apart at a glance: deeper green and a rust rule. */
   .topbar[data-area="admin"] { --topbar-bg: #13241d; --topbar-line: var(--color-rust); --topbar-accent: #c08a3e; }
   /* The bar sits on a dark surface on every page, so its focus ring is always the cream one. */
@@ -86,11 +90,20 @@ body {
   body:has(.theme-cream) .grain-veil, body:has(.theme-admin) .grain-veil { display: none; }
 }
 
-/* Direction 3 (printed tags). ONE static grain (warm white specks, alpha 0.7 on its strongest pixel, so dark text
-   only ever gains contrast; no animation, no request) on every cream/band section; paws only on the dark surfaces (strip, footer), never on the same
-   pixels as the grain. Worst-pixel contrast is asserted in src/lib/palette-contrast.test.ts. */
-.bg-grain { background-image: url("data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%22220%22 height%3D%22220%22%3E%3Cfilter id%3D%22n%22 color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence type%3D%22fractalNoise%22 baseFrequency%3D%220.8%22 numOctaves%3D%222%22 stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix values%3D%220 0 0 0 1 0 0 0 0 0.988 0 0 0 0 0.949 0 0 0 0.7 0%22%2F%3E%3C%2Ffilter%3E%3Crect width%3D%22100%25%22 height%3D%22100%25%22 filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"); }
-.bg-paws { background-image: url("data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%22360%22 height%3D%22360%22%3E%3Cg fill%3D%22%23EFE6D0%22 fill-opacity%3D%220.06%22%3E%3Cg transform%3D%22translate%2870 80%29 rotate%28-18%29%22%3E%3Cellipse cx%3D%220%22 cy%3D%228%22 rx%3D%2213%22 ry%3D%2210.5%22%2F%3E%3Cellipse cx%3D%22-14%22 cy%3D%22-6%22 rx%3D%224.6%22 ry%3D%226.4%22 transform%3D%22rotate%28-18 -14 -6%29%22%2F%3E%3Cellipse cx%3D%22-5%22 cy%3D%22-14%22 rx%3D%224.6%22 ry%3D%226.8%22%2F%3E%3Cellipse cx%3D%225%22 cy%3D%22-14%22 rx%3D%224.6%22 ry%3D%226.8%22%2F%3E%3Cellipse cx%3D%2214%22 cy%3D%22-6%22 rx%3D%224.6%22 ry%3D%226.4%22 transform%3D%22rotate%2818 14 -6%29%22%2F%3E%3C%2Fg%3E%3Cg transform%3D%22translate%28250 250%29 rotate%2814%29%22%3E%3Cellipse cx%3D%220%22 cy%3D%228%22 rx%3D%2213%22 ry%3D%2210.5%22%2F%3E%3Cellipse cx%3D%22-14%22 cy%3D%22-6%22 rx%3D%224.6%22 ry%3D%226.4%22 transform%3D%22rotate%28-18 -14 -6%29%22%2F%3E%3Cellipse cx%3D%22-5%22 cy%3D%22-14%22 rx%3D%224.6%22 ry%3D%226.8%22%2F%3E%3Cellipse cx%3D%225%22 cy%3D%22-14%22 rx%3D%224.6%22 ry%3D%226.8%22%2F%3E%3Cellipse cx%3D%2214%22 cy%3D%22-6%22 rx%3D%224.6%22 ry%3D%226.4%22 transform%3D%22rotate%2818 14 -6%29%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+/* Direction 3 textures. Four static tiles (inline SVG data URIs: no request, no animation), one 220px grid.
+   Ink grain + ink paws sit on the light surfaces (cream, band); cream grain + cream paws on the dark ones (nav, footer,
+   strips). Paws are always stacked over the grain of the same family, so the worst pixel is the two alphas combined.
+   Text over them is measured on that worst pixel in src/lib/palette-contrast.test.ts; a stronger tile fails there. */
+:root {
+  --tx-grain-ink: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22220%22%20height%3D%22220%22%3E%3Cfilter%20id%3D%22n%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.8%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%200.086%200%200%200%200%200.188%200%200%200%200%200.122%200%200%200%200.06%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E");
+  --tx-grain-cream: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22220%22%20height%3D%22220%22%3E%3Cfilter%20id%3D%22n%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.8%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%200.937%200%200%200%200%200.902%200%200%200%200%200.816%200%200%200%200.04%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E");
+  --tx-paws-ink: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22220%22%20height%3D%22220%22%3E%3Cg%20fill%3D%22%2316301F%22%20fill-opacity%3D%220.06%22%3E%3Cg%20transform%3D%22translate%2855%2060%29%20rotate%28-18%29%20%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%228%22%20rx%3D%2213%22%20ry%3D%2210.5%22%2F%3E%3Cellipse%20cx%3D%22-14%22%20cy%3D%22-6%22%20rx%3D%224.6%22%20ry%3D%226.4%22%20transform%3D%22rotate%28-18%20-14%20-6%29%22%2F%3E%3Cellipse%20cx%3D%22-5%22%20cy%3D%22-14%22%20rx%3D%224.6%22%20ry%3D%226.8%22%2F%3E%3Cellipse%20cx%3D%225%22%20cy%3D%22-14%22%20rx%3D%224.6%22%20ry%3D%226.8%22%2F%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%22-6%22%20rx%3D%224.6%22%20ry%3D%226.4%22%20transform%3D%22rotate%2818%2014%20-6%29%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28150%20150%29%20rotate%2814%29%20%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%228%22%20rx%3D%2213%22%20ry%3D%2210.5%22%2F%3E%3Cellipse%20cx%3D%22-14%22%20cy%3D%22-6%22%20rx%3D%224.6%22%20ry%3D%226.4%22%20transform%3D%22rotate%28-18%20-14%20-6%29%22%2F%3E%3Cellipse%20cx%3D%22-5%22%20cy%3D%22-14%22%20rx%3D%224.6%22%20ry%3D%226.8%22%2F%3E%3Cellipse%20cx%3D%225%22%20cy%3D%22-14%22%20rx%3D%224.6%22%20ry%3D%226.8%22%2F%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%22-6%22%20rx%3D%224.6%22%20ry%3D%226.4%22%20transform%3D%22rotate%2818%2014%20-6%29%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --tx-paws-cream: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22220%22%20height%3D%22220%22%3E%3Cg%20fill%3D%22%23EFE6D0%22%20fill-opacity%3D%220.05%22%3E%3Cg%20transform%3D%22translate%2855%2060%29%20rotate%28-18%29%20%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%228%22%20rx%3D%2213%22%20ry%3D%2210.5%22%2F%3E%3Cellipse%20cx%3D%22-14%22%20cy%3D%22-6%22%20rx%3D%224.6%22%20ry%3D%226.4%22%20transform%3D%22rotate%28-18%20-14%20-6%29%22%2F%3E%3Cellipse%20cx%3D%22-5%22%20cy%3D%22-14%22%20rx%3D%224.6%22%20ry%3D%226.8%22%2F%3E%3Cellipse%20cx%3D%225%22%20cy%3D%22-14%22%20rx%3D%224.6%22%20ry%3D%226.8%22%2F%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%22-6%22%20rx%3D%224.6%22%20ry%3D%226.4%22%20transform%3D%22rotate%2818%2014%20-6%29%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28150%20150%29%20rotate%2814%29%20%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%228%22%20rx%3D%2213%22%20ry%3D%2210.5%22%2F%3E%3Cellipse%20cx%3D%22-14%22%20cy%3D%22-6%22%20rx%3D%224.6%22%20ry%3D%226.4%22%20transform%3D%22rotate%28-18%20-14%20-6%29%22%2F%3E%3Cellipse%20cx%3D%22-5%22%20cy%3D%22-14%22%20rx%3D%224.6%22%20ry%3D%226.8%22%2F%3E%3Cellipse%20cx%3D%225%22%20cy%3D%22-14%22%20rx%3D%224.6%22%20ry%3D%226.8%22%2F%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%22-6%22%20rx%3D%224.6%22%20ry%3D%226.4%22%20transform%3D%22rotate%2818%2014%20-6%29%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+.bg-grain { background-image: var(--tx-grain-ink); }
+.bg-grain-cream { background-image: var(--tx-grain-cream); }
+.bg-paws-ink { background-image: var(--tx-paws-ink), var(--tx-grain-ink); }
+.bg-paws { background-image: var(--tx-paws-cream), var(--tx-grain-cream); }
 /* Printed-tag offset shadow: sm and up, so the 20-card dog grid stays flat and calm on phones. It lives in the
    base layer and exposes --tag-shadow so the focus rule above can add its cream halo without losing it. */
 @layer base {

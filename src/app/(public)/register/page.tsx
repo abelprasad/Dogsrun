@@ -352,7 +352,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <div className="bg-cream text-ink">
+    <div className="text-ink">
       {/* ── HERO ── */}
       <header className="border-b-2 border-green px-5 pb-14 pt-16 sm:px-10 sm:pt-20 lg:px-16">
         <div className="mx-auto max-w-7xl">
