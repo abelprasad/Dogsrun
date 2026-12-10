@@ -54,7 +54,7 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
   const nextTone = () => (n++ % 2 === 0 ? 'page' : 'band') as 'page' | 'band'
 
   return (
-    <div className="bg-cream text-ink">
+    <div className="bg-cream bg-grain text-ink">
       {/* ── TOP: the photo first and largest, the name and the action beside / under it. Nothing sits on the photo. ── */}
       <Section tone={nextTone()} first compact>
         <Link
@@ -89,7 +89,7 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
               )}
             </div>
 
-            <h1 className="mt-4 break-words text-[clamp(2.5rem,5.5vw,4.5rem)] font-black uppercase leading-[0.92] tracking-tight text-ink-strong">
+            <h1 className="mt-4 break-words text-[clamp(2.5rem,5.5vw,4.5rem)] font-black uppercase leading-[0.92] tracking-tight text-green">
               {dog.name}
             </h1>
             <p className="mt-3 text-sm font-black uppercase tracking-[0.2em] text-amber-text">

@@ -27,6 +27,7 @@
   --color-input-line: #6F7D70;
   --color-focus: #14532D;
   --color-deep-text: #E8E1D0;
+  --color-kraft: #D9C69C;
 }
 
 @theme inline {
@@ -63,7 +64,7 @@ body {
   .theme-cream :is(a, button, input, select, textarea, summary):focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
-    box-shadow: 0 0 0 2px var(--color-cream);
+    box-shadow: 0 0 0 2px var(--color-cream), var(--tag-shadow, 0 0 #0000);
   }
   .theme-cream .on-dark :is(a, button, input, select, textarea, summary):focus-visible {
     outline-color: var(--color-cream);
@@ -75,6 +76,19 @@ body {
   }
   /* The film grain is for the dark pages; the cream pages stay clean. */
   body:has(.theme-cream) .grain-veil { display: none; }
+}
+
+/* Direction 3 (printed tags). ONE static grain (warm white specks, alpha 0.7 on its strongest pixel, so dark text
+   only ever gains contrast; no animation, no request) on every cream/band section; paws only on the dark surfaces (strip, footer), never on the same
+   pixels as the grain. Worst-pixel contrast is asserted in src/lib/palette-contrast.test.ts. */
+.bg-grain { background-image: url("data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%22220%22 height%3D%22220%22%3E%3Cfilter id%3D%22n%22 color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence type%3D%22fractalNoise%22 baseFrequency%3D%220.8%22 numOctaves%3D%222%22 stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix values%3D%220 0 0 0 1 0 0 0 0 0.988 0 0 0 0 0.949 0 0 0 0.7 0%22%2F%3E%3C%2Ffilter%3E%3Crect width%3D%22100%25%22 height%3D%22100%25%22 filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"); }
+.bg-paws { background-image: url("data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%22360%22 height%3D%22360%22%3E%3Cg fill%3D%22%23EFE6D0%22 fill-opacity%3D%220.06%22%3E%3Cg transform%3D%22translate%2870 80%29 rotate%28-18%29%22%3E%3Cellipse cx%3D%220%22 cy%3D%228%22 rx%3D%2213%22 ry%3D%2210.5%22%2F%3E%3Cellipse cx%3D%22-14%22 cy%3D%22-6%22 rx%3D%224.6%22 ry%3D%226.4%22 transform%3D%22rotate%28-18 -14 -6%29%22%2F%3E%3Cellipse cx%3D%22-5%22 cy%3D%22-14%22 rx%3D%224.6%22 ry%3D%226.8%22%2F%3E%3Cellipse cx%3D%225%22 cy%3D%22-14%22 rx%3D%224.6%22 ry%3D%226.8%22%2F%3E%3Cellipse cx%3D%2214%22 cy%3D%22-6%22 rx%3D%224.6%22 ry%3D%226.4%22 transform%3D%22rotate%2818 14 -6%29%22%2F%3E%3C%2Fg%3E%3Cg transform%3D%22translate%28250 250%29 rotate%2814%29%22%3E%3Cellipse cx%3D%220%22 cy%3D%228%22 rx%3D%2213%22 ry%3D%2210.5%22%2F%3E%3Cellipse cx%3D%22-14%22 cy%3D%22-6%22 rx%3D%224.6%22 ry%3D%226.4%22 transform%3D%22rotate%28-18 -14 -6%29%22%2F%3E%3Cellipse cx%3D%22-5%22 cy%3D%22-14%22 rx%3D%224.6%22 ry%3D%226.8%22%2F%3E%3Cellipse cx%3D%225%22 cy%3D%22-14%22 rx%3D%224.6%22 ry%3D%226.8%22%2F%3E%3Cellipse cx%3D%2214%22 cy%3D%22-6%22 rx%3D%224.6%22 ry%3D%226.4%22 transform%3D%22rotate%2818 14 -6%29%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+/* Printed-tag offset shadow: sm and up, so the 20-card dog grid stays flat and calm on phones. It lives in the
+   base layer and exposes --tag-shadow so the focus rule above can add its cream halo without losing it. */
+@layer base {
+  @media (min-width: 640px) {
+    .tag-shadow { --tag-shadow: 6px 6px 0 rgb(22 48 31 / 0.24); box-shadow: var(--tag-shadow); }
+  }
 }
 
 /* ── DOGSRUN v2 motion + utility layer ── */

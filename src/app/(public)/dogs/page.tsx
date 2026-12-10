@@ -320,11 +320,11 @@ export default async function BrowsePage({
     <div className="min-h-screen bg-cream text-ink">
       {/* Hero */}
       <Section tone="page" first>
-          <p className="mb-5 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
+          <p className="mb-5 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-green">
             <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             DOGSRUN Network
           </p>
-          <h1 className="max-w-5xl text-[clamp(2.25rem,6vw,4.5rem)] font-black uppercase leading-[0.92] tracking-tight text-ink-strong">
+          <h1 className="max-w-5xl text-[clamp(2.25rem,6vw,4.5rem)] font-black uppercase leading-[0.92] tracking-tight text-green">
             {hero.heading.split('clock')[0]}
             {hero.heading.includes('clock') && <span className="text-rust">clock</span>}
             {hero.heading.includes('clock') && hero.heading.split('clock')[1]}
@@ -374,8 +374,8 @@ export default async function BrowsePage({
                     <li key={dog.id}>
                       <Link
                         href={`/dogs/${dog.id}`}
-                        className={`group flex h-full flex-col border-2 bg-card transition hover:-translate-y-0.5 ${
-                          dog._urgent ? 'border-rust' : 'border-line'
+                        className={`tag-shadow group flex h-full flex-col border-2 border-t-8 bg-card transition hover:-translate-y-0.5 ${
+                          dog._urgent ? 'border-rust' : 'border-ink border-t-green'
                         }`}
                       >
                         <div className="relative aspect-[4/3] overflow-hidden bg-card-alt">
@@ -465,7 +465,7 @@ export default async function BrowsePage({
                 const websiteUrl = shelter.kind === 'stub' ? safeWebsiteUrl(shelter.website_url) : null
                 return (
                   <li key={`${shelter.kind}-${shelter.id}`}>
-                    <article className="h-full border-2 border-line bg-card p-6">
+                    <article className="tag-shadow h-full border-2 border-t-8 border-ink border-t-green bg-card p-6">
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-amber text-2xl font-black text-on-amber">
                           {shelter.name?.[0] || 'S'}
@@ -530,7 +530,7 @@ export default async function BrowsePage({
                 const breeds: string[] = rescue.criteria?.breeds || []
                 const states: string[] = rescue.criteria?.states_served || []
                 return (
-                  <li key={rescue.id} className="h-full border-2 border-line bg-card p-6">
+                  <li key={rescue.id} className="tag-shadow h-full border-2 border-t-8 border-ink border-t-rust bg-card p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-rust text-2xl font-black text-white">
                         {rescue.name?.[0] || 'R'}

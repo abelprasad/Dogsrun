@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 
 interface SectionProps {
-  /** Surface: the page cream, or the darker band. Alternate them down a page. */
-  tone?: "page" | "band";
+  /** Surface: the page cream, or the darker band (alternate them down a page), or the dark green strip. */
+  tone?: "page" | "band" | "dark";
   /** Small uppercase label. With no `heading` it is rendered as the section's h2. */
   label?: ReactNode;
   /** Clear heading under the label (h2, or h1 with level={1}). */
   heading?: ReactNode;
   level?: 1 | 2;
-  /** Label colour: amber (default) or rust for urgent sections. */
-  accent?: "amber" | "rust";
+  /** Label colour: green (default) or rust for urgent sections. */
+  accent?: "green" | "rust";
   /** Right-hand slot in the header row (a link, a short note). */
   aside?: ReactNode;
   /** First band under the navbar: no line above it. */
@@ -21,8 +21,10 @@ interface SectionProps {
   children?: ReactNode;
 }
 
-const TONE = { page: "bg-cream", band: "bg-band" } as const;
-const ACCENT = { amber: "text-amber-text", rust: "text-rust" } as const;
+// Cream and band carry the one static grain; the dark strip carries the paws (never both on the same pixels).
+const TONE = { page: "bg-cream bg-grain", band: "bg-band bg-grain", dark: "on-dark bg-ink bg-paws text-deep-text" } as const;
+const RULE = { page: "border-green", band: "border-green", dark: "border-ink" } as const;
+const ACCENT = { green: "text-green", rust: "text-rust" } as const;
 
 /**
  * Full-width band with a line above it, generous padding and an optional label + heading.
@@ -33,7 +35,7 @@ export default function Section({
   label,
   heading,
   level = 2,
-  accent = "amber",
+  accent = "green",
   aside,
   first = false,
   compact = false,
@@ -47,7 +49,7 @@ export default function Section({
   const hasHeader = Boolean(label || heading);
 
   return (
-    <section id={id} className={`${first ? "" : "border-t-2 border-line"} px-5 sm:px-10 lg:px-16 ${pad} ${TONE[tone]} ${className}`}>
+    <section id={id} className={`${first ? "" : `border-t-2 ${RULE[tone]}`} px-5 sm:px-10 lg:px-16 ${pad} ${TONE[tone]} ${className}`}>
       <div className="mx-auto max-w-7xl">
         {hasHeader && (
           <div className={`flex flex-wrap items-end justify-between gap-x-8 gap-y-4 ${compact ? "mb-5" : "mb-8 sm:mb-12"}`}>
@@ -55,7 +57,7 @@ export default function Section({
               {heading ? (
                 <>
                   {label && <p className={`flex items-center gap-3 ${labelClass}`}>{label}</p>}
-                  <Heading className="mt-3 text-[clamp(1.75rem,4.5vw,3.5rem)] font-black uppercase leading-[0.95] tracking-tight text-ink-strong">
+                  <Heading className="mt-3 text-[clamp(1.75rem,4.5vw,3.5rem)] font-black uppercase leading-[0.95] tracking-tight text-green">
                     {heading}
                   </Heading>
                 </>
