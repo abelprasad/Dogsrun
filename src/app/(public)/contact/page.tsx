@@ -15,7 +15,7 @@ export default function ContactPage() {
           Get in touch
         </div>
         <h1 className="font-black uppercase leading-[0.82] tracking-tight">
-          <span className="block text-[clamp(2.75rem,8vw,7rem)] text-ink-strong">Say it</span>
+          <span className="block text-[clamp(2.75rem,8vw,7rem)] text-green">Say it</span>
           <span className="block text-[clamp(2.75rem,8vw,7rem)] text-amber-text">fast.</span>
         </h1>
         <p className="mt-7 max-w-[65ch] text-lg font-medium leading-8 text-ink">

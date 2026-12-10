@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase-server";
 import { daysUntilEuthanasia, daysLeftLabel } from "@/lib/urgency";
 import UrgentTicker from "@/components/urgent-ticker";
 import Section from "@/components/ui/section";
-import Card from "@/components/ui/card";
+import Card, { StatTag } from "@/components/ui/card";
 import { heroPhoto, rescuePhoto, NETWORK_STATS } from "@/lib/site-content";
 import { PUBLIC_VISIBLE_STATUSES } from "@/lib/dog-status";
 
@@ -59,7 +59,7 @@ export default async function Home() {
   return (
     <div className="bg-cream text-ink">
       {/* ── HERO: text beside the photo, never on it ── */}
-      <Section tone={nextTone()} first>
+      <Section tone={nextTone()} first paws>
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div>
             <div className={`mb-6 flex flex-wrap items-center gap-3 ${eyebrow}`}>
@@ -219,12 +219,12 @@ export default async function Home() {
         </ol>
       </Section>
 
-      {/* ── MISSION: the one tilted tag on the page (md and up) ── */}
+      {/* ── MISSION: hanging quote tag + kraft-spined stat tags (tilt md and up) ── */}
       <Section tone={nextTone()} label={<><span className="tick-diamond" />The mission</>}>
-        <div className="mx-auto max-w-4xl py-2 md:py-6">
-          <div className="tag-shadow relative border-2 border-ink bg-card px-6 pb-8 pt-16 sm:px-12 sm:pb-12 md:-rotate-[1.2deg]">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 py-2 md:py-6 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
+          <div className="tag-shadow tag-nohole relative border-2 border-ink bg-card px-6 pb-8 pt-16 sm:px-12 sm:pb-12 md:-rotate-[1.2deg]">
             <span aria-hidden className="absolute left-1/2 top-4 h-7 w-7 -translate-x-1/2 rounded-full border-[3px] border-ink bg-band" />
-            <span aria-hidden className="absolute -top-4 right-10 z-10 hidden h-8 w-28 rotate-3 border border-ink/35 bg-kraft md:block" />
+            <span aria-hidden className="tag-string z-10" />
             <blockquote>
               <p className="serif-pull text-[clamp(1.4rem,3vw,2.4rem)] leading-[1.4] text-green">
                 &ldquo;Thousands of healthy, adoptable dogs are euthanized every year
@@ -238,18 +238,11 @@ export default async function Home() {
               </footer>
             </blockquote>
           </div>
-        </div>
-      </Section>
-
-      {/* ── NETWORK STATS: full-bleed dark green strip ── */}
-      <Section tone="dark" compact>
-        <div className="grid gap-8 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-deep-text/30">
-          {NETWORK_STATS.map(([big, small]) => (
-            <div key={small} className="sm:px-8 sm:first:pl-0 sm:last:pr-0">
-              <p className="text-4xl font-black tracking-tight text-amber sm:text-5xl">{big}</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-[0.22em] text-deep-text">{small}</p>
-            </div>
-          ))}
+          <div className="grid gap-5">
+            {NETWORK_STATS.map(([big, small], i) => (
+              <StatTag key={small} big={big} small={small} index={i} />
+            ))}
+          </div>
         </div>
       </Section>
 

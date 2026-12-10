@@ -29,7 +29,7 @@ const products = [
 
 export default function MerchPage() {
   return (
-    <div className="bg-cream text-ink">
+    <div className="text-ink">
       {/* ── HERO ── */}
       <header className="border-b-2 border-green px-5 pb-16 pt-16 sm:px-10 sm:pt-20 lg:px-16">
         <div className="mx-auto max-w-7xl">
@@ -38,7 +38,7 @@ export default function MerchPage() {
             Support the mission
           </div>
           <h1 className="font-black uppercase leading-[0.82] tracking-tight">
-            <span className="block text-[clamp(3rem,10vw,9rem)] text-ink">Wear it.</span>
+            <span className="block text-[clamp(3rem,10vw,9rem)] text-green">Wear it.</span>
             <span className="block text-[clamp(3rem,10vw,9rem)] text-amber-text">Fund the run.</span>
           </h1>
           <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-ink">
@@ -80,7 +80,7 @@ export default function MerchPage() {
                   <span className="text-xs font-bold uppercase tracking-[0.18em] text-muted">
                     See on Amazon
                   </span>
-                  <span className="bg-amber px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-on-amber transition group-hover:brightness-95">
+                  <span className="btn-shadow bg-amber px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-on-amber transition group-hover:brightness-95">
                     Buy →
                   </span>
                 </div>

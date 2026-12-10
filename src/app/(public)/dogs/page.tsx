@@ -306,11 +306,11 @@ export default async function BrowsePage({
   const emptyTitle = 'text-sm font-black uppercase tracking-[0.24em] text-amber-text'
   const emptyText = 'mx-auto mt-4 max-w-md text-base leading-7 text-muted'
   const emptyLink =
-    'inline-flex min-h-11 items-center border-2 border-amber-text bg-amber px-5 py-2 text-xs font-black uppercase tracking-[0.14em] text-on-amber hover:brightness-95'
+    'btn-shadow inline-flex min-h-11 items-center border-2 border-amber-text bg-amber px-5 py-2 text-xs font-black uppercase tracking-[0.14em] text-on-amber hover:brightness-95'
   const clearLink = (
     <Link
       href={`/dogs?tab=${tab}`}
-      className="mt-8 inline-flex border-2 border-amber-text bg-amber px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-on-amber hover:brightness-95"
+      className="btn-shadow mt-8 inline-flex border-2 border-amber-text bg-amber px-6 py-3 text-sm font-black uppercase tracking-[0.14em] text-on-amber hover:brightness-95"
     >
       {tab === 'dogs' ? 'Browse all dogs' : `Show all ${tab}`}
     </Link>
@@ -319,7 +319,7 @@ export default async function BrowsePage({
   return (
     <div className="min-h-screen bg-cream text-ink">
       {/* Hero */}
-      <Section tone="page" first>
+      <Section tone="page" first paws>
           <p className="mb-5 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-green">
             <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             DOGSRUN Network
@@ -403,7 +403,7 @@ export default async function BrowsePage({
                           )}
                         </div>
                         <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
-                          <h2 className="text-2xl font-black uppercase leading-tight tracking-tight text-ink-strong">
+                          <h2 className="text-2xl font-black uppercase leading-tight tracking-tight text-green">
                             {dog.name || 'Unnamed Dog'}
                           </h2>
                           <p className="mt-1 text-sm text-muted">

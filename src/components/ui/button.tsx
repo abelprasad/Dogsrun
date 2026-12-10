@@ -17,10 +17,10 @@ const solidBase = (size: ButtonSize) =>
   `inline-flex items-center justify-center ${sizes[size]} font-black uppercase tracking-[0.16em] transition disabled:cursor-not-allowed disabled:opacity-50`;
 
 const variantClasses: Record<ButtonVariant, (size: ButtonSize) => string> = {
-  primary: (size) => `${solidBase(size)} bg-amber text-on-amber hover:brightness-95`,
+  primary: (size) => `${solidBase(size)} btn-shadow bg-amber text-on-amber hover:brightness-95`,
   secondary: (size) =>
-    `${solidBase(size)} border-2 border-ink bg-card text-ink hover:bg-ink hover:text-amber`,
-  danger: (size) => `${solidBase(size)} bg-rust text-white hover:brightness-95`,
+    `${solidBase(size)} btn-shadow border-2 border-ink bg-card text-ink hover:bg-ink hover:text-amber`,
+  danger: (size) => `${solidBase(size)} btn-shadow bg-rust text-white hover:brightness-95`,
   // Text link in the accent colour. Ignores `size`: callers set text size/weight via className.
   link: () => "inline-flex min-h-11 items-center text-link underline underline-offset-4 transition hover:text-ink-strong disabled:opacity-50",
 };

@@ -62,8 +62,9 @@ const pairs: [string, string, number][] = [
   [token('ink'), token('kraft'), 3],
 ]
 
-// Direction 3 textures. Text over texture is measured on the worst pixel: the texture's own colour at its
-// maximum alpha, blended over the surface. The alphas are read from globals.css so a stronger texture fails here.
+// Direction 3 textures. Text over texture is measured on the worst pixel: each tile's own colour at its maximum alpha,
+// stacked the way the CSS stacks them (paws over grain over the surface). The alphas and colours are read from the tiles
+// in globals.css, so a stronger or different tile fails here instead of passing silently.
 function hexOf(rgb: number[]): string {
   return '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase()
 }
@@ -73,15 +74,29 @@ function blend(over: string, under: string, alpha: number): string {
   const mix = (shift: number) => ((o >> shift) & 255) * alpha + ((u >> shift) & 255) * (1 - alpha)
   return hexOf([mix(16), mix(8), mix(0)])
 }
-const grainM = css.match(/\.bg-grain\s*\{[^}]*values%3D%220 0 0 0 ([\d.]+) 0 0 0 0 ([\d.]+) 0 0 0 0 ([\d.]+) 0 0 0 ([\d.]+) 0%22/)
-if (!grainM) throw new Error('grain colour matrix not found in globals.css')
-const grainColour = hexOf(grainM.slice(1, 4).map((v) => Number(v) * 255))
-const grainAlpha = Number(grainM[4])
-const pawsAlpha = Number(css.match(/\.bg-paws\s*\{[^}]*fill-opacity%3D%22(0\.\d+)%22/)?.[1])
-// Worst pixel = the grain colour at full strength over the surface. For this warm-white grain it is the lightest
-// pixel, so dark text can only gain contrast; the check stays so a darker grain would fail here.
-const grained = (s: string) => blend(grainColour, token(s), grainAlpha)
-const pawed = blend(token('cream'), token('ink'), pawsAlpha)
+const tiles = Object.fromEntries(
+  [...css.matchAll(/--tx-([\w-]+):\s*url\("(data:image\/svg\+xml,[^"]*)"\)/g)].map((m) => [m[1], decodeURIComponent(m[2])]),
+)
+function grainTile(name: string): { colour: string; alpha: number } {
+  const m = tiles[name]?.match(/values="0 0 0 0 ([\d.]+) 0 0 0 0 ([\d.]+) 0 0 0 0 ([\d.]+) 0 0 0 ([\d.]+) 0"/)
+  if (!m) throw new Error(`grain tile ${name} not found in globals.css`)
+  return { colour: hexOf(m.slice(1, 4).map((v) => Number(v) * 255)), alpha: Number(m[4]) }
+}
+function pawsTile(name: string): { colour: string; alpha: number } {
+  const m = tiles[name]?.match(/fill="(#[0-9A-Fa-f]{6})" fill-opacity="(0\.\d+)"/)
+  if (!m) throw new Error(`paws tile ${name} not found in globals.css`)
+  return { colour: m[1].toUpperCase(), alpha: Number(m[2]) }
+}
+const grainInk = grainTile('grain-ink')
+const grainCream = grainTile('grain-cream')
+const pawsInk = pawsTile('paws-ink')
+const pawsCream = pawsTile('paws-cream')
+// light surfaces: cream (grain only, or grain + paws in the heroes) and band (always grain + paws)
+const grained = (s: string) => blend(grainInk.colour, token(s), grainInk.alpha)
+const pawed = (s: string) => blend(pawsInk.colour, grained(s), pawsInk.alpha)
+// dark surfaces (nav: grain; footer and strips: grain + paws)
+const darkGrained = blend(grainCream.colour, token('ink'), grainCream.alpha)
+const darkPawed = blend(pawsCream.colour, darkGrained, pawsCream.alpha)
 
 // Phase 2: dashboards, auth, Shop and admin. Dashboards and auth reuse the tokens above on cream, band, card and card-alt
 // (card-alt carries badges, stat tiles and alerts). Admin stays dark green, with its own muted text and line tokens
@@ -110,18 +125,20 @@ const phase2Pairs: [string, string, number][] = [
   [token('deep-text'), token('ink-strong'), 4.5],
 ]
 
+const lightTextured = ['cream', 'band'].flatMap((s) => [grained(s), pawed(s)])
 const texturedPairs: [string, string, number][] = [
-  // text tokens (and green, the new heading/label colour) on the worst grain pixel of each surface
+  // text tokens (and green, the heading/label colour) on the worst grain and grain + paw pixel of each light surface
   ...[...textOnSurfaces.map(([t, min]): [string, number] => [t, min]), ['green', 4.5] as [string, number]].flatMap(
-    ([t, min]) => ['cream', 'band'].map((s): [string, string, number] => [token(t), grained(s), min]),
+    ([t, min]) => lightTextured.map((bg): [string, string, number] => [token(t), bg, min]),
   ),
   // the 3px focus ring on every textured surface (UI component, 3:1)
-  [token('focus'), grained('cream'), 3],
-  [token('focus'), grained('band'), 3],
-  // dark strip and footer: light text and the amber numerals on the worst paw pixel
-  [token('deep-text'), pawed, 4.5],
-  [token('cream'), pawed, 4.5],
-  [token('amber'), pawed, 4.5],
+  ...lightTextured.map((bg): [string, string, number] => [token('focus'), bg, 3]),
+  // nav, footer and strips: light text, the amber numerals and links, and the cream focus ring on the worst pixel
+  ...[darkGrained, darkPawed].flatMap((bg): [string, string, number][] => [
+    [token('deep-text'), bg, 4.5],
+    [token('cream'), bg, 4.5],
+    [token('amber'), bg, 4.5],
+  ]),
 ]
 
 describe('palette contrast (WCAG 2.2)', () => {
@@ -138,13 +155,20 @@ describe('palette contrast (WCAG 2.2)', () => {
   })
 
   it('textures stay static and faint', () => {
-    expect(grainAlpha).toBeGreaterThan(0)
-    expect(grainAlpha).toBeLessThanOrEqual(0.8)
-    expect(pawsAlpha).toBeGreaterThan(0)
-    expect(pawsAlpha).toBeLessThanOrEqual(0.08)
-    const textureRules = css.match(/\.bg-(grain|paws)\s*\{[^}]*\}/g) ?? []
-    expect(textureRules).toHaveLength(2)
-    expect(textureRules.join('')).not.toMatch(/animation|url\((?!"data:)/)
+    for (const g of [grainInk, grainCream]) {
+      expect(g.alpha).toBeGreaterThan(0)
+      expect(g.alpha).toBeLessThanOrEqual(0.1)
+    }
+    for (const p of [pawsInk, pawsCream]) {
+      expect(p.alpha).toBeGreaterThan(0)
+      expect(p.alpha).toBeLessThanOrEqual(0.08)
+    }
+    // exactly four tiles and four classes; every image is an inline data URI and nothing animates
+    expect(Object.keys(tiles).sort()).toEqual(['grain-cream', 'grain-ink', 'paws-cream', 'paws-ink'])
+    const textureRules = css.match(/\.bg-(grain|grain-cream|paws|paws-ink)\s*\{[^}]*\}/g) ?? []
+    expect(textureRules).toHaveLength(4)
+    const tileDecls = css.match(/--tx-[\w-]+:[^;]*;/g) ?? []
+    expect([...textureRules, ...tileDecls].join('')).not.toMatch(/animation|url\((?!"data:)/)
   })
 
   it('uses the approved values', () => {

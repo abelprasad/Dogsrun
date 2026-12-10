@@ -352,7 +352,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <div className="bg-cream text-ink">
+    <div className="text-ink">
       {/* ── HERO ── */}
       <header className="border-b-2 border-green px-5 pb-14 pt-16 sm:px-10 sm:pt-20 lg:px-16">
         <div className="mx-auto max-w-7xl">
@@ -361,7 +361,7 @@ export default function RegisterPage() {
             Join the network
           </div>
           <h1 className="font-black uppercase leading-[0.82] tracking-tight">
-            <span className="block text-[clamp(3rem,10vw,9rem)] text-ink">Stop waiting.</span>
+            <span className="block text-[clamp(3rem,10vw,9rem)] text-green">Stop waiting.</span>
             <span className="block text-[clamp(3rem,10vw,9rem)] text-amber-text">Start matching.</span>
           </h1>
           <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-ink">

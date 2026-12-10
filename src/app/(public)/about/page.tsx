@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase-server";
 import { ORG } from "@/lib/site-content";
 import { PUBLIC_VISIBLE_STATUSES } from "@/lib/dog-status";
 import Section from "@/components/ui/section";
-import Card from "@/components/ui/card";
+import Card, { StatTag } from "@/components/ui/card";
 
 const heroPhoto =
   "https://images.pexels.com/photos/1805164/pexels-photo-1805164.jpeg?auto=compress&cs=tinysrgb&w=1400";
@@ -53,7 +53,7 @@ const tickerPhrases = ["Every second counts", "Shelter to rescue", "One click to
 
 const eyebrow = "text-[11px] font-black uppercase tracking-[0.3em] text-amber-text";
 const btnAmber =
-  "inline-flex min-h-12 items-center justify-center border-2 border-amber-text bg-amber px-8 py-3 text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95";
+  "btn-shadow inline-flex min-h-12 items-center justify-center border-2 border-amber-text bg-amber px-8 py-3 text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95";
 
 export default async function AboutPage() {
   // Live count of dogs with a clock on them, for the hero badge + stats.
@@ -85,9 +85,9 @@ export default async function AboutPage() {
             </div>
 
             <h1 className="font-black uppercase leading-[0.9] tracking-tight">
-              <span className="block text-[clamp(2.5rem,6.5vw,5.5rem)] text-ink-strong">Thousands die</span>
+              <span className="block text-[clamp(2.5rem,6.5vw,5.5rem)] text-green">Thousands die</span>
               <span className="block text-[clamp(2.5rem,6.5vw,5.5rem)] text-amber-text">waiting.</span>
-              <span className="block text-[clamp(2.5rem,6.5vw,5.5rem)] text-ink-strong">We cut the wait.</span>
+              <span className="block text-[clamp(2.5rem,6.5vw,5.5rem)] text-green">We cut the wait.</span>
             </h1>
 
             <p className="mt-7 max-w-[65ch] text-lg font-medium leading-8 text-ink">
@@ -164,16 +164,13 @@ export default async function AboutPage() {
             </p>
           </Card>
         </div>
-        <div className="mt-6 grid gap-6 sm:grid-cols-3">
+        <div className="mt-8 grid gap-6 md:grid-cols-3 md:[&>*]:!ml-0 md:[&>*]:!mt-0">
           {[
             [String(onTheClock), "dogs on the clock right now"],
             ["50+", "states in the network"],
             ["1-click", "rescue response"],
-          ].map(([big, small]) => (
-            <Card key={small} className="p-5 sm:p-6">
-              <p className="text-4xl font-black tracking-tight text-amber-text sm:text-5xl">{big}</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-[0.22em] text-muted">{small}</p>
-            </Card>
+          ].map(([big, small], i) => (
+            <StatTag key={small} big={big} small={small} index={i} />
           ))}
         </div>
       </Section>
