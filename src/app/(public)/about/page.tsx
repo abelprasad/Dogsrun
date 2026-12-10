@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase-server";
 import { ORG } from "@/lib/site-content";
 import { PUBLIC_VISIBLE_STATUSES } from "@/lib/dog-status";
 import Section from "@/components/ui/section";
-import Card from "@/components/ui/card";
+import Card, { StatTag } from "@/components/ui/card";
 
 const heroPhoto =
   "https://images.pexels.com/photos/1805164/pexels-photo-1805164.jpeg?auto=compress&cs=tinysrgb&w=1400";
@@ -164,16 +164,13 @@ export default async function AboutPage() {
             </p>
           </Card>
         </div>
-        <div className="mt-6 grid gap-6 sm:grid-cols-3">
+        <div className="mt-8 grid gap-6 md:grid-cols-3 md:[&>*]:!ml-0 md:[&>*]:!mt-0">
           {[
             [String(onTheClock), "dogs on the clock right now"],
             ["50+", "states in the network"],
             ["1-click", "rescue response"],
-          ].map(([big, small]) => (
-            <Card key={small} className="p-5 sm:p-6">
-              <p className="text-4xl font-black tracking-tight text-amber-text sm:text-5xl">{big}</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-[0.22em] text-muted">{small}</p>
-            </Card>
+          ].map(([big, small], i) => (
+            <StatTag key={small} big={big} small={small} index={i} />
           ))}
         </div>
       </Section>
