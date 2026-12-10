@@ -29,8 +29,12 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                 <Link key={link.href} href={link.href} className="py-2 text-sm font-medium text-deep-text transition-colors hover:text-amber">{link.footerLabel}</Link>
               ))}
             </div>
-            <div className="text-xs font-medium text-deep-text">
-              &copy; {new Date().getFullYear()} DOGSRUN | 501(c)(3) nonprofit
+            <div className="flex flex-col items-center gap-1 text-xs font-medium text-deep-text">
+              <div className="flex gap-4">
+                <Link href="/privacy" className="py-2 transition-colors hover:text-amber">Privacy</Link>
+                <Link href="/terms" className="py-2 transition-colors hover:text-amber">Terms</Link>
+              </div>
+              <span>&copy; {new Date().getFullYear()} DOGSRUN | 501(c)(3) nonprofit</span>
             </div>
           </div>
         </div>
