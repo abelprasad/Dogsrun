@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { requireAuthContext, dashboardPathFor } from '@/lib/auth-context'
-import DashboardNav from './dashboard-nav'
+import TopBar from '@/components/top-bar'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { org, isAdmin } = await requireAuthContext()
@@ -9,7 +9,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <>
-      <DashboardNav orgName={org.name} orgType={org.type} isAdmin={isAdmin} />
+      <TopBar signedIn orgType={org.type} isAdmin={isAdmin} identity={org.name} />
       {children}
     </>
   )

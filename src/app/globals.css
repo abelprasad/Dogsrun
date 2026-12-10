@@ -45,12 +45,31 @@ body {
 /* Explicit focus ring for the public side: 3px focus colour, 2px offset. The cream halo keeps it visible
    on dark surfaces too (register page, footer); .on-dark swaps the ring itself to cream. */
 @layer base {
+  /* Shared top bar. One set of tokens per area; the bar itself never hard-codes a colour. */
+  .topbar {
+    --topbar-bg: var(--color-ink);
+    --topbar-line: var(--color-amber-text);
+    --topbar-accent: var(--color-amber);
+    --topbar-fg: var(--color-deep-text);
+  }
+  .topbar[data-area="dashboard"] { --topbar-line: var(--color-green); }
+  /* Admin must be tellable apart at a glance: deeper green and a rust rule. */
+  .topbar[data-area="admin"] { --topbar-bg: #13241d; --topbar-line: var(--color-rust); --topbar-accent: #c08a3e; }
+  /* The bar sits on a dark surface on every page, so its focus ring is always the cream one. */
+  .topbar :is(a, button):focus-visible {
+    outline: 3px solid var(--color-cream);
+    outline-offset: 2px;
+  }
   .theme-cream :is(a, button, input, select, textarea, summary):focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--color-cream);
   }
   .theme-cream .on-dark :is(a, button, input, select, textarea, summary):focus-visible {
+    outline-color: var(--color-cream);
+    box-shadow: none;
+  }
+  .theme-cream .topbar :is(a, button):focus-visible {
     outline-color: var(--color-cream);
     box-shadow: none;
   }

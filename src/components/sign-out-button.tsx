@@ -2,7 +2,9 @@
 
 import { createClient } from '@/lib/supabase';
 
-export default function SignOutButton() {
+const DEFAULT_CLASS = 'text-xs font-bold text-[#9ca3af] hover:text-white transition-colors cursor-pointer uppercase tracking-widest';
+
+export default function SignOutButton({ className = DEFAULT_CLASS }: { className?: string }) {
   const supabase = createClient();
 
   const handleSignOut = async () => {
@@ -13,7 +15,7 @@ export default function SignOutButton() {
   return (
     <button
       onClick={handleSignOut}
-      className="text-xs font-bold text-[#9ca3af] hover:text-white transition-colors cursor-pointer uppercase tracking-widest"
+      className={`${className} cursor-pointer`}
     >
       Sign Out
     </button>
