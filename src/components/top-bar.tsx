@@ -17,7 +17,7 @@ interface TopBarProps {
 
 // Colours come from the --topbar-* tokens in globals.css (one set per [data-area]); no per-page colours here.
 const ITEM = 'py-2.5 text-sm font-bold uppercase tracking-wider transition-colors'
-const BUTTON = 'border-2 border-(--topbar-line) bg-(--topbar-accent) px-3 py-2 text-sm font-black uppercase tracking-wider text-on-amber transition hover:brightness-95 sm:px-4'
+const BUTTON = 'btn-shadow border-2 border-(--topbar-line) bg-(--topbar-accent) px-3 py-2 text-sm font-black uppercase tracking-wider text-on-amber transition hover:brightness-95 sm:px-4'
 
 export default function TopBar({ signedIn, orgType, isAdmin, identity }: TopBarProps) {
   const pathname = usePathname()

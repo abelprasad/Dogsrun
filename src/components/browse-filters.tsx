@@ -93,7 +93,7 @@ export default function BrowseFilters({
 
       <button
         type="submit"
-        className="h-12 border-2 border-ink bg-green px-8 text-sm font-black uppercase tracking-[0.12em] text-white transition hover:brightness-110"
+        className="btn-shadow h-12 border-2 border-ink bg-green px-8 text-sm font-black uppercase tracking-[0.12em] text-white transition hover:brightness-110"
       >
         Search
       </button>

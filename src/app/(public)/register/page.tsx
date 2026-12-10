@@ -361,7 +361,7 @@ export default function RegisterPage() {
             Join the network
           </div>
           <h1 className="font-black uppercase leading-[0.82] tracking-tight">
-            <span className="block text-[clamp(3rem,10vw,9rem)] text-ink">Stop waiting.</span>
+            <span className="block text-[clamp(3rem,10vw,9rem)] text-green">Stop waiting.</span>
             <span className="block text-[clamp(3rem,10vw,9rem)] text-amber-text">Start matching.</span>
           </h1>
           <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-ink">
