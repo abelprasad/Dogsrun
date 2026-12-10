@@ -8,14 +8,16 @@ Next.js 16 (App Router), TypeScript, Supabase (Postgres + Storage + Auth), Resen
 
 ## Route architecture
 
-Three separate route trees, each with its own layout, no shared nav/footer bleed:
+Route trees, each with its own layout, no shared nav/footer bleed:
 
-- `src/app/(public)/` — public pages, has `<Navbar />` + footer
-- `src/app/dashboard/` — shelter + rescue dashboards, has `<DashboardNav>`
-- `src/app/admin/` — standalone admin portal, independent of org auth, own top bar
+- `src/app/(public)/` — public pages (incl. `/privacy`, `/terms`) plus footer
+- `src/app/dashboard/` — shelter + rescue dashboards
+- `src/app/admin/` — standalone admin portal, independent of org auth
 - `src/app/auth/` — login/reset/callback, bare layout
 
-Root `layout.tsx` is a minimal shell only (metadata, fonts, body).
+All three layouts render the one shared `src/components/top-bar.tsx` (a client component; each layout passes it the session info from `getAuthContext()`). Which areas a visitor can enter (public / dashboard / admin) is the pure, unit-tested `visibleAreas` in `src/lib/areas.ts`; the logo always goes to `/`. Colours come from `--topbar-*` tokens per `[data-area]`. Do not add per-area navbars.
+
+Root `layout.tsx` is a minimal shell only (metadata, fonts, body). `src/app/not-found.tsx` and `src/app/error.tsx` are the branded 404 and error pages.
 
 ## Auth
 
@@ -31,23 +33,28 @@ Admin auth is separate from org auth: checks the `admins` table by email, no org
 - `setAll` in the server Supabase client must be wrapped in try/catch
 - `next/headers cookies()` and `searchParams` must both be awaited (since Next.js 15)
 - Email templates always go through `escapeHtml`/`escapeHtmlOrDash` from `src/lib/html.ts`, never raw string interpolation
+- Rescue criteria are saved through `/api/criteria/save`, validated by `src/lib/criteria-validation.ts` (a state or an explicit "All states" is required). Known gap: RLS still lets a signed-in rescue write criteria from the browser, so server validation can be bypassed until a policy migration
 - Dog update API (`/api/dogs/update`) only ever passes fields in `EDITABLE_DOG_FIELDS` — never spread the full request body
-- `DashboardNav` is a client component (`usePathname`) — no server-only imports in it
+- `TopBar` is a client component (`usePathname`) — no server-only imports in it
 
 ## Design system
 
-Two-tier aesthetic, don't mix them:
+"Direction 3": cream + green with amber/rust/kraft accents, used across public, auth and dashboards. Tokens, textures and classes live in `src/app/globals.css`; shared pieces in `src/components/ui/` (`section.tsx` tones, `button.tsx`, `field.ts`, `page-header.tsx`).
 
-- **Public + Admin** — dark editorial. `bg-[#111]`/`bg-[#13241d]`, headline `text-[#f4b942]`, body `bg-[#f5f0e8]`, cards `bg-[#fff9ef]` with thin dark outline, no rounded corners, uppercase buttons.
-- **Dashboard** — soft internal. White/cream, `rounded-xl`, `border-gray-200`, amber `#f59e0b`.
+- Headings are green ink; primary buttons carry a hard 4px ink shadow. Cards use `.tag-shadow` (offset shadow from sm up); `.tag-shadow.bg-card` gets a punch hole (`tag-nohole` opts out).
+- Textures: `.bg-grain` (ink specks), `.bg-paws-ink` (ink paws + grain on cream/band sections), `.bg-paws` (cream paws + grain on dark surfaces such as the footer), `.paws-md` (paws only from md up). One static system: inline SVG data URIs, no animation, no image requests.
+- Tilt/rotation only on decorative items at md+. The dog card grid is never tilted at any width.
+- **Admin stays dark green** (`theme-admin`) so it is easy to tell apart.
+- Contrast is a hard gate: `src/lib/palette-contrast.test.ts` fails the build if a token pair drops below 4.5:1 (body) or 3:1 (large text/UI), measured on the worst texture pixel.
 
 ## Testing
 
-Playwright e2e + API security specs in `tests/`. Run before any PR that touches auth, routing, or API routes.
+- `npm run test:unit` (vitest) must stay green; it includes the palette-contrast gate and runs in CI with `tsc`, lint and build.
+- Playwright e2e + API security specs are in `tests/` (`npm test`). Run before any PR that touches auth, routing, or API routes. They were not re-run for the Direction 3 redesign, so expect selector drift.
 
 ## Local database, tests and scraping
 
-Applies once the Supabase CLI work (`supabase/`, `src/lib/scraping/`) is on your branch. Needs Docker and the `supabase` CLI. Local stack only: never run these against the hosted project.
+Needs Docker and the `supabase` CLI. Local stack only: never run these against the hosted project.
 
 - `supabase start` / `supabase stop` — local stack (stop frees RAM).
 - `supabase db reset` then `supabase test db` — rebuild from `supabase/migrations`, run the pgTAP tests. LOCAL ONLY.
