@@ -105,7 +105,7 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
 
             <Link
               href="/register?type=rescue"
-              className="mt-6 flex min-h-14 w-full items-center justify-center border-2 border-amber-text bg-amber px-4 py-4 text-center text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95"
+              className="btn-shadow mt-6 flex min-h-14 w-full items-center justify-center border-2 border-amber-text bg-amber px-4 py-4 text-center text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95"
             >
               I&apos;m interested in {dog.name || 'this dog'}
             </Link>

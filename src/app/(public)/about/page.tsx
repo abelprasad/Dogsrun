@@ -53,7 +53,7 @@ const tickerPhrases = ["Every second counts", "Shelter to rescue", "One click to
 
 const eyebrow = "text-[11px] font-black uppercase tracking-[0.3em] text-amber-text";
 const btnAmber =
-  "inline-flex min-h-12 items-center justify-center border-2 border-amber-text bg-amber px-8 py-3 text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95";
+  "btn-shadow inline-flex min-h-12 items-center justify-center border-2 border-amber-text bg-amber px-8 py-3 text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95";
 
 export default async function AboutPage() {
   // Live count of dogs with a clock on them, for the hero badge + stats.
@@ -85,9 +85,9 @@ export default async function AboutPage() {
             </div>
 
             <h1 className="font-black uppercase leading-[0.9] tracking-tight">
-              <span className="block text-[clamp(2.5rem,6.5vw,5.5rem)] text-ink-strong">Thousands die</span>
+              <span className="block text-[clamp(2.5rem,6.5vw,5.5rem)] text-green">Thousands die</span>
               <span className="block text-[clamp(2.5rem,6.5vw,5.5rem)] text-amber-text">waiting.</span>
-              <span className="block text-[clamp(2.5rem,6.5vw,5.5rem)] text-ink-strong">We cut the wait.</span>
+              <span className="block text-[clamp(2.5rem,6.5vw,5.5rem)] text-green">We cut the wait.</span>
             </h1>
 
             <p className="mt-7 max-w-[65ch] text-lg font-medium leading-8 text-ink">

@@ -136,7 +136,7 @@ export default function PrivacyPage() {
         <div className="mx-auto max-w-3xl space-y-6">
           {SECTIONS.map((s) => (
             <Card key={s.heading}>
-              <h2 className="mb-4 text-[11px] font-black uppercase tracking-[0.24em] text-amber-text">{s.heading}</h2>
+              <h2 className="mb-4 text-[11px] font-black uppercase tracking-[0.24em] text-green">{s.heading}</h2>
               <div className="space-y-4 text-base leading-8 text-ink">
                 {s.body.map((p, i) => (
                   <p key={i}>{p}</p>

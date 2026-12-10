@@ -298,3 +298,18 @@ body {
   color: transparent;
   user-select: none;
 }
+
+/* ── Direction 3 hard-shadow buttons: 4px ink offset, pressed state shifts 2px toward it. Exposes --tag-shadow so
+   the focus rule (3px ring + cream halo) keeps the shadow. --btn-shadow lets a dark surface (top bar) recolour it. ── */
+.btn-shadow {
+  --tag-shadow: 4px 4px 0 var(--btn-shadow, var(--color-ink));
+  box-shadow: var(--tag-shadow);
+}
+.btn-shadow:not(:disabled):is(:hover, :active) {
+  --tag-shadow: 2px 2px 0 var(--btn-shadow, var(--color-ink));
+  translate: 2px 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-shadow:not(:disabled):is(:hover, :active) { translate: none; }
+}
+.topbar .btn-shadow { --btn-shadow: var(--topbar-line); }

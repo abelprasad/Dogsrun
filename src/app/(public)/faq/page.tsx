@@ -82,7 +82,7 @@ export default function FAQPage() {
           Support
         </div>
         <h1 className="font-black uppercase leading-[0.82] tracking-tight">
-          <span className="block text-[clamp(2.75rem,8vw,7rem)] text-ink-strong">Questions?</span>
+          <span className="block text-[clamp(2.75rem,8vw,7rem)] text-green">Questions?</span>
           <span className="block text-[clamp(2.75rem,8vw,7rem)] text-amber-text">Good.</span>
         </h1>
         <p className="mt-7 max-w-[65ch] text-lg font-medium leading-8 text-ink">
@@ -116,7 +116,7 @@ export default function FAQPage() {
               </p>
               <Link
                 href="/contact"
-                className="mt-7 inline-flex w-full items-center justify-center border-2 border-amber-text bg-amber px-6 py-4 text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95"
+                className="btn-shadow mt-7 inline-flex w-full items-center justify-center border-2 border-amber-text bg-amber px-6 py-4 text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95"
               >
                 Contact us
               </Link>
