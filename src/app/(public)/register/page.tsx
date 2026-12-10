@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { US_STATES } from '@/lib/us-states'
 import Button from '@/components/ui/button'
+import Section from '@/components/ui/section'
 import { inputClass, labelClass } from '@/components/ui/field'
 import { STORAGE_BUCKETS } from '@/lib/constants'
 import { taxDocPath } from '@/lib/tax-doc'
@@ -182,7 +183,7 @@ function RegisterForm() {
 
   if (success) {
     return (
-      <div className="w-full border-2 border-ink bg-card p-8 text-center sm:p-12">
+      <div className="tag-shadow w-full border-2 border-ink bg-card p-8 text-center sm:p-12">
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-amber text-on-amber">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -201,7 +202,7 @@ function RegisterForm() {
 
   return (
     <div className="w-full">
-      <div className="overflow-hidden border-2 border-ink bg-card">
+      <div className="tag-shadow tag-nohole overflow-hidden border-2 border-ink bg-card">
         {/* Type toggle: shelter vs rescue */}
         <div className="grid grid-cols-2 border-b-2 border-ink">
           {(['shelter', 'rescue'] as const).map((t) => {
@@ -352,10 +353,9 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <div className="text-ink">
+    <main className="text-ink">
       {/* ── HERO ── */}
-      <header className="border-b-2 border-green px-5 pb-14 pt-16 sm:px-10 sm:pt-20 lg:px-16">
-        <div className="mx-auto max-w-7xl">
+      <Section tone="page" first>
           <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
             <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             Join the network
@@ -369,11 +369,10 @@ export default function RegisterPage() {
             network — publish dogs, set criteria, and move at the speed the
             clock demands. Free, forever.
           </p>
-        </div>
-      </header>
+      </Section>
 
       {/* ── BODY: form + what-happens-next rail ── */}
-      <main className="mx-auto max-w-7xl px-5 py-12 pb-24 sm:px-10 lg:px-16">
+      <Section tone="band">
         <div className="grid items-start gap-8 lg:grid-cols-5">
           <div className="lg:col-span-3">
             <Suspense fallback={<div className="font-medium text-muted">Loading...</div>}>
@@ -382,7 +381,7 @@ export default function RegisterPage() {
           </div>
 
           <aside className="lg:col-span-2">
-            <div className="border-2 border-ink bg-card p-8 lg:sticky lg:top-24">
+            <div className="tag-shadow border-2 border-ink bg-card p-8 pt-10 lg:sticky lg:top-24">
               <p className="text-[11px] font-black uppercase tracking-[0.3em] text-rust">
                 What happens next
               </p>
@@ -405,7 +404,7 @@ export default function RegisterPage() {
             </div>
           </aside>
         </div>
-      </main>
-    </div>
+      </Section>
+    </main>
   )
 }

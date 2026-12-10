@@ -60,7 +60,7 @@ export default function ContactForm() {
 
   if (success) {
     return (
-      <div className="border-2 border-line bg-card p-10 text-center sm:p-14">
+      <div className="tag-shadow border-2 border-ink bg-card p-10 text-center sm:p-14">
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-amber text-on-amber">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
@@ -81,7 +81,7 @@ export default function ContactForm() {
   }
 
   return (
-    <div className="border-2 border-line bg-card p-6 sm:p-10">
+    <div className="tag-shadow border-2 border-ink bg-card p-6 pt-10 sm:p-10">
       {error && (
         <div role="alert" className="mb-6 border-2 border-rust bg-card-alt p-4 text-sm font-bold text-rust">
           {error}

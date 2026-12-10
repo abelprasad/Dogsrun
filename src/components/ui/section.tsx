@@ -16,8 +16,10 @@ interface SectionProps {
   first?: boolean;
   /** Tighter vertical padding, for strips such as filters and pagination. */
   compact?: boolean;
-  /** Ink paws on a cream section (the heroes). Bands always have them. */
+  /** Ink paws on a cream section. On by default for the first (hero) section; bands always have them. */
   paws?: boolean;
+  /** 3px ink rule above, for the filter strip. */
+  heavy?: boolean;
   id?: string;
   className?: string;
   children?: ReactNode;
@@ -41,7 +43,8 @@ export default function Section({
   aside,
   first = false,
   compact = false,
-  paws = false,
+  paws = first,
+  heavy = false,
   id,
   className = "",
   children,
@@ -50,9 +53,12 @@ export default function Section({
   const labelClass = `text-[11px] font-black uppercase tracking-[0.3em] ${ACCENT[accent]}`;
   const pad = compact ? "py-6 sm:py-8" : "py-10 sm:py-16 lg:py-20";
   const hasHeader = Boolean(label || heading);
+  const rule = first ? "" : heavy ? "border-t-[3px] border-ink" : `border-t-2 ${RULE[tone]}`;
+  // Eyebrow-label bands lose the paws below md: the 11px label would sit right on them.
+  const noPawsSmall = label && tone !== "dark" ? " paws-md" : "";
 
   return (
-    <section id={id} className={`${first ? "" : `border-t-2 ${RULE[tone]}`} px-5 sm:px-10 lg:px-16 ${pad} ${TONE[tone]}${paws && tone === "page" ? " bg-paws-ink" : ""} ${className}`}>
+    <section id={id} className={`${rule} px-5 sm:px-10 lg:px-16 ${pad} ${TONE[tone]}${paws && tone === "page" ? " bg-paws-ink" : ""}${noPawsSmall} ${className}`}>
       <div className="mx-auto max-w-7xl">
         {hasHeader && (
           <div className={`flex flex-wrap items-end justify-between gap-x-8 gap-y-4 ${compact ? "mb-5" : "mb-8 sm:mb-12"}`}>

@@ -36,7 +36,7 @@ export default function AuthShell({
   return (
     <div className="theme-cream flex min-h-screen flex-col bg-cream bg-grain text-ink lg:flex-row">
       {/* ── Mission panel ── */}
-      <aside className="on-dark flex flex-col border-b-4 border-amber-text bg-ink bg-paws text-deep-text lg:min-h-screen lg:w-[52%] lg:border-b-0 lg:border-r-4">
+      <aside className="on-dark flex flex-col border-b-4 border-amber-text bg-ink bg-paws paws-md-dark text-deep-text lg:min-h-screen lg:w-[52%] lg:border-b-0 lg:border-r-4">
         <div className="relative h-44 shrink-0 sm:h-56 lg:h-[34vh]">
           <Image
             src={image}

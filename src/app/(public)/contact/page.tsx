@@ -34,7 +34,7 @@ export default function ContactPage() {
 
           {/* Info rail */}
           <aside className="lg:col-span-1">
-            <Card className="border-l-8 border-l-rust p-8">
+            <Card padded={false} className="border-l-8 border-l-rust p-8 pt-12">
               <div className="space-y-8">
                 <div>
                   <h3 className="mb-2 text-[11px] font-black uppercase tracking-[0.24em] text-amber-text">Email</h3>

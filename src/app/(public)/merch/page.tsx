@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import Section from "@/components/ui/section";
 
 const products = [
   {
@@ -29,10 +30,9 @@ const products = [
 
 export default function MerchPage() {
   return (
-    <div className="text-ink">
+    <main className="text-ink">
       {/* ── HERO ── */}
-      <header className="border-b-2 border-green px-5 pb-16 pt-16 sm:px-10 sm:pt-20 lg:px-16">
-        <div className="mx-auto max-w-7xl">
+      <Section tone="page" first>
           <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
             <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             Support the mission
@@ -45,12 +45,11 @@ export default function MerchPage() {
             Every purchase helps fund our shelter-to-rescue matching platform.
             Buy on Amazon — ships fast, supports the mission.
           </p>
-        </div>
-      </header>
+      </Section>
 
       {/* ── PRODUCTS ── */}
-      <main className="mx-auto max-w-7xl px-5 py-12 pb-24 sm:px-10 lg:px-16">
-        <div className="mb-20 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <Section tone="band">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((product) => (
             <a
               key={product.name}
@@ -70,7 +69,7 @@ export default function MerchPage() {
                 />
               </div>
               <div className="flex flex-1 flex-col p-6">
-                <h2 className="text-xl font-black uppercase tracking-tight text-ink">
+                <h2 className="text-xl font-black uppercase tracking-tight text-green">
                   {product.name}
                 </h2>
                 <p className="mt-2 flex-1 text-sm leading-7 text-muted">
@@ -88,9 +87,12 @@ export default function MerchPage() {
             </a>
           ))}
         </div>
+      </Section>
 
-        {/* ── DIRECT DONATION ── */}
-        <div className="tag-shadow grid grid-cols-1 overflow-hidden border-2 border-ink bg-card md:grid-cols-2">
+      {/* ── DIRECT DONATION ── */}
+      <Section tone="page">
+        {/* hole moved to the left panel (md: the centre is the seam between the two panels) */}
+        <div className="tag-shadow grid grid-cols-1 overflow-hidden border-2 border-ink bg-card md:grid-cols-2 md:before:left-1/4!">
           <div className="flex flex-col justify-center p-8 sm:p-12">
             <p className="mb-4 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.28em] text-rust">
               <span className="animate-pulse-dot h-2 w-2 rounded-full bg-rust" />
@@ -132,7 +134,7 @@ export default function MerchPage() {
             Join the network instead →
           </Link>
         </div>
-      </main>
-    </div>
+      </Section>
+    </main>
   );
 }

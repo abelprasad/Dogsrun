@@ -152,7 +152,7 @@ export default async function Home() {
               <li key={dog.id}>
                 <Link
                   href={`/dogs/${dog.id}`}
-                  className="tag-shadow group flex h-full flex-col border-2 border-t-8 border-rust bg-card transition hover:-translate-y-0.5"
+                  className="tag-shadow group flex h-full flex-col border-2 border-t-8 border-rust bg-card transition before:top-[-7px]! hover:-translate-y-0.5"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden bg-card-alt">
                     {dog.photo_url ? (
@@ -174,7 +174,7 @@ export default async function Home() {
                     </span>
                   </div>
                   <div className="border-t-2 border-rust px-4 pb-4 pt-3">
-                    <h3 className="text-3xl font-black uppercase tracking-tight text-ink-strong">{dog.name}</h3>
+                    <h3 className="text-3xl font-black uppercase tracking-tight text-green">{dog.name}</h3>
                     <p className="mt-1 text-sm text-muted">{dog.breed}</p>
                   </div>
                 </Link>
@@ -211,7 +211,7 @@ export default async function Home() {
                 >
                   {step.n}
                 </span>
-                <h3 className="relative text-4xl font-black uppercase tracking-tight text-ink-strong">{step.title}</h3>
+                <h3 className="relative text-4xl font-black uppercase tracking-tight text-green">{step.title}</h3>
                 <p className="relative mt-5 max-w-[65ch] text-base leading-8 text-ink">{step.copy}</p>
               </div>
             </Card>
@@ -259,7 +259,7 @@ export default async function Home() {
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
           <Card className="sm:p-10">
             <p className={eyebrow}>For shelters</p>
-            <h3 className="mt-5 text-[clamp(1.5rem,3vw,2.25rem)] font-black uppercase leading-[0.95] tracking-tight text-ink-strong">
+            <h3 className="mt-5 text-[clamp(1.5rem,3vw,2.25rem)] font-black uppercase leading-[0.95] tracking-tight text-green">
               Publish the case once. Reach the rescues that fit.
             </h3>
             <p className="mt-5 max-w-[65ch] text-base leading-7 text-ink">
@@ -272,7 +272,7 @@ export default async function Home() {
           </Card>
           <Card className="sm:p-10">
             <p className="text-[11px] font-black uppercase tracking-[0.3em] text-rust">For rescues</p>
-            <h3 className="mt-5 text-[clamp(1.5rem,3vw,2.25rem)] font-black uppercase leading-[0.95] tracking-tight text-ink-strong">
+            <h3 className="mt-5 text-[clamp(1.5rem,3vw,2.25rem)] font-black uppercase leading-[0.95] tracking-tight text-green">
               Set your criteria. Get the dogs you can actually pull.
             </h3>
             <p className="mt-5 max-w-[65ch] text-base leading-7 text-ink">
