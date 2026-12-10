@@ -104,6 +104,11 @@ body {
 .bg-grain-cream { background-image: var(--tx-grain-cream); }
 .bg-paws-ink { background-image: var(--tx-paws-ink), var(--tx-grain-ink); }
 .bg-paws { background-image: var(--tx-paws-cream), var(--tx-grain-cream); }
+/* Below md the paws drop out (grain stays) behind small text: eyebrow-label bands, the Browse hero, the login panel. */
+@media (max-width: 767px) {
+  .paws-md { background-image: var(--tx-grain-ink); }
+  .paws-md-dark { background-image: var(--tx-grain-cream); }
+}
 /* Printed-tag offset shadow: sm and up, so the 20-card dog grid stays flat and calm on phones. It lives in the
    base layer and exposes --tag-shadow so the focus rule above can add its cream halo without losing it. */
 @layer base {
@@ -328,8 +333,9 @@ body {
 .topbar .btn-shadow { --btn-shadow: var(--topbar-line); }
 /* ── D3 tags: punch hole + hanging string + kraft stat spine ──
    Hole: 14px ring top-centre of every cream card (.tag-shadow.bg-card; photo frames use bg-card-alt and are skipped).
-   Centre keeps it clear of the status badges at the top corners. Opt out with .tag-nohole. No tilt, all widths. */
-.tag-shadow.bg-card { position: relative; }
+   Centre keeps it clear of the status badges at the top corners. Opt out with .tag-nohole; move it per card with
+   before:top-*! / before:left-*! utilities (dog cards seat it in the top rule, off the photo subject). No tilt, all widths. */
+@layer base { .tag-shadow.bg-card { position: relative; } } /* layered so a sticky/absolute utility on the same element still wins */
 .tag-shadow.bg-card:not(.tag-nohole)::before {
   content: "";
   position: absolute;

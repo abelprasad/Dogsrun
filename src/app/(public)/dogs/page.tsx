@@ -319,7 +319,7 @@ export default async function BrowsePage({
   return (
     <div className="min-h-screen bg-cream text-ink">
       {/* Hero */}
-      <Section tone="page" first paws>
+      <Section tone="page" first className="paws-md">
           <p className="mb-5 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-green">
             <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             DOGSRUN Network
@@ -351,7 +351,7 @@ export default async function BrowsePage({
       </Section>
 
       {/* Search and filters: their own band above the results */}
-      <Section tone="band" compact>
+      <Section tone="band" compact heavy>
         <BrowseFilters
           tab={tab}
           currentState={stateFilter}
@@ -374,7 +374,7 @@ export default async function BrowsePage({
                     <li key={dog.id}>
                       <Link
                         href={`/dogs/${dog.id}`}
-                        className={`tag-shadow group flex h-full flex-col border-2 border-t-8 bg-card transition hover:-translate-y-0.5 ${
+                        className={`tag-shadow group flex h-full flex-col border-2 border-t-8 bg-card transition before:top-[-7px]! hover:-translate-y-0.5 ${
                           dog._urgent ? 'border-rust' : 'border-ink border-t-green'
                         }`}
                       >
@@ -393,7 +393,7 @@ export default async function BrowsePage({
                               {dog.name?.[0] || 'D'}
                             </div>
                           )}
-                          <span className="absolute left-3 top-3 bg-amber px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.1em] text-on-amber">
+                          <span className="absolute left-3 top-3 border border-ink bg-kraft px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.1em] text-ink">
                             Available
                           </span>
                           {dog._urgent && (
@@ -465,7 +465,7 @@ export default async function BrowsePage({
                 const websiteUrl = shelter.kind === 'stub' ? safeWebsiteUrl(shelter.website_url) : null
                 return (
                   <li key={`${shelter.kind}-${shelter.id}`}>
-                    <article className="tag-shadow h-full border-2 border-t-8 border-ink border-t-green bg-card p-6">
+                    <article className="tag-shadow h-full border-2 border-t-8 border-ink border-t-green bg-card p-6 pt-8">
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-amber text-2xl font-black text-on-amber">
                           {shelter.name?.[0] || 'S'}
@@ -478,7 +478,7 @@ export default async function BrowsePage({
                           {shelter.kind === 'organization' ? 'Verified' : 'Listed from public adoption page'}
                         </span>
                       </div>
-                      <h2 className="mt-5 text-2xl font-black tracking-tight text-ink-strong">{shelter.name}</h2>
+                      <h2 className="mt-5 text-2xl font-black tracking-tight text-green">{shelter.name}</h2>
                       {(shelter.city || shelter.state) && (
                         <p className="mt-1 text-sm text-muted">
                           {shelter.city}{shelter.city && shelter.state ? ', ' : ''}{shelter.state}
@@ -530,7 +530,7 @@ export default async function BrowsePage({
                 const breeds: string[] = rescue.criteria?.breeds || []
                 const states: string[] = rescue.criteria?.states_served || []
                 return (
-                  <li key={rescue.id} className="tag-shadow h-full border-2 border-t-8 border-ink border-t-rust bg-card p-6">
+                  <li key={rescue.id} className="tag-shadow h-full border-2 border-t-8 border-ink border-t-rust bg-card p-6 pt-8">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-rust text-2xl font-black text-white">
                         {rescue.name?.[0] || 'R'}
@@ -539,7 +539,7 @@ export default async function BrowsePage({
                         Active rescue
                       </span>
                     </div>
-                    <h2 className="mt-5 text-2xl font-black tracking-tight text-ink-strong">{rescue.name}</h2>
+                    <h2 className="mt-5 text-2xl font-black tracking-tight text-green">{rescue.name}</h2>
                     {(rescue.city || rescue.state) && (
                       <p className="mt-1 text-sm text-muted">
                         {rescue.city}{rescue.city && rescue.state ? ', ' : ''}{rescue.state}

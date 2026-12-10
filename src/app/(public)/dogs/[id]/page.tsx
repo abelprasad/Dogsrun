@@ -8,6 +8,9 @@ import { formatAge } from '@/lib/format-age'
 import Section from '@/components/ui/section'
 import Card from '@/components/ui/card'
 
+// Eyebrow label, rendered inside the cards (not in the band header) so no paw sits behind it.
+const LABEL = 'text-[11px] font-black uppercase tracking-[0.3em] text-green'
+
 export default async function PublicDogProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 
@@ -56,7 +59,7 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
   return (
     <div className="bg-cream bg-grain text-ink">
       {/* ── TOP: the photo first and largest, the name and the action beside / under it. Nothing sits on the photo. ── */}
-      <Section tone={nextTone()} first compact>
+      <Section tone={nextTone()} first compact paws>
         <Link
           href="/dogs"
           className="inline-flex min-h-11 items-center text-xs font-black uppercase tracking-[0.18em] text-link hover:underline"
@@ -65,10 +68,10 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
         </Link>
 
         <div className="mt-2 grid gap-6 lg:grid-cols-5 lg:gap-10">
-          {/* Photo: whole dog visible (object-contain) on the card-alt background, no overlay, no filter. */}
-          <div className="relative aspect-square overflow-hidden border-2 border-line bg-card-alt sm:aspect-[4/3] lg:col-span-3 lg:aspect-auto lg:h-[620px]">
+          {/* Photo: fills its frame (object-cover, biased up so faces stay in), no overlay, no filter. At lg it stretches to the height of the right column. */}
+          <div className="relative aspect-square overflow-hidden border-2 border-line bg-card-alt sm:aspect-[4/3] lg:col-span-3 lg:aspect-auto lg:min-h-[560px]">
             {dog.photo_url ? (
-              <Image src={dog.photo_url} alt={dog.name} fill className="object-contain" unoptimized priority />
+              <Image src={dog.photo_url} alt={dog.name} fill className="object-cover object-[50%_30%]" unoptimized priority />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-muted">
                 <span className="text-[8rem] font-black leading-none">{dog.name?.[0] || 'D'}</span>
@@ -97,10 +100,6 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
               {dog.dogsrun_id && <span className="ml-2 text-muted">· {dog.dogsrun_id}</span>}
             </p>
 
-            <p className="mt-4 text-lg font-bold text-ink">
-              {formatAge(dog.age_years)} · <span className="capitalize">{dog.sex || '—'}</span>
-              {dog.weight_lbs ? ` · ${dog.weight_lbs} lbs` : ''}
-            </p>
             {ownerLine && <p className="mt-1 text-sm text-muted">{ownerLine}</p>}
 
             <Link
@@ -114,6 +113,24 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
                 ? 'Approved rescues can ask the shelter about this dog. A request does not hold or reserve it.'
                 : 'Rescues respond in one click. Shelters see your interest instantly.'}
             </p>
+
+            <Card className="mt-8">
+              <h2 className={LABEL}>The facts</h2>
+              <dl className="mt-4 divide-y-2 divide-line">
+                {facts.map(([label, value]) => (
+                  <div key={label} className="flex items-baseline justify-between gap-6 py-3 first:pt-0">
+                    <dt className="text-xs font-black uppercase tracking-[0.24em] text-muted">{label}</dt>
+                    <dd className="text-right text-xl font-black capitalize text-ink-strong">{value}</dd>
+                  </div>
+                ))}
+                <div className="flex items-baseline justify-between gap-6 pt-3">
+                  <dt className="text-xs font-black uppercase tracking-[0.24em] text-muted">Status</dt>
+                  <dd className={`text-right text-xl font-black uppercase ${urgent ? 'text-rust' : 'text-amber-text'}`}>
+                    {urgent ? 'Urgent' : dog.status}
+                  </dd>
+                </div>
+              </dl>
+            </Card>
           </div>
         </div>
       </Section>
@@ -158,9 +175,11 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
         </Section>
       )}
 
-      {/* ── THE STORY ── */}
-      <Section tone={nextTone()} label="The story">
-        <Card className="sm:p-10">
+      {/* ── THE STORY + LISTED BY ── */}
+      <Section tone={nextTone()}>
+        <div className="grid items-start gap-8 lg:grid-cols-5 lg:gap-10">
+          <Card className="lg:col-span-3 sm:p-10">
+            <h2 className={`${LABEL} mb-5`}>The story</h2>
           {cleanDescription ? (
             <blockquote className="serif-pull max-w-[65ch] border-l-4 border-amber-text pl-6 text-[clamp(1.2rem,2.4vw,1.75rem)] leading-[1.5] text-ink">
               &ldquo;{cleanDescription}&rdquo;
@@ -173,31 +192,8 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
             </p>
           )}
         </Card>
-      </Section>
-
-      {/* ── THE FACTS ── */}
-      <Section tone={nextTone()} label="The facts">
-        <Card className="max-w-3xl">
-          <dl className="divide-y-2 divide-line">
-            {facts.map(([label, value]) => (
-              <div key={label} className="flex items-baseline justify-between gap-6 py-4 first:pt-0">
-                <dt className="text-xs font-black uppercase tracking-[0.24em] text-muted">{label}</dt>
-                <dd className="text-right text-xl font-black capitalize text-ink-strong">{value}</dd>
-              </div>
-            ))}
-            <div className="flex items-baseline justify-between gap-6 py-4 pb-0">
-              <dt className="text-xs font-black uppercase tracking-[0.24em] text-muted">Status</dt>
-              <dd className={`text-right text-xl font-black uppercase ${urgent ? 'text-rust' : 'text-amber-text'}`}>
-                {urgent ? 'Urgent' : dog.status}
-              </dd>
-            </div>
-          </dl>
-        </Card>
-      </Section>
-
-      {/* ── THE SHELTER ── */}
-      <Section tone={nextTone()} label="Listed by">
-        <Card className="max-w-3xl">
+          <Card className="lg:col-span-2">
+            <h2 className={`${LABEL} mb-4`}>Listed by</h2>
           <p className="text-2xl font-black text-ink-strong">{dog.owner_name || 'Shelter partner'}</p>
           {locationLine && <p className="mt-1 text-sm uppercase tracking-[0.18em] text-muted">{locationLine}</p>}
           {dog.listed_from_public_info && (
@@ -221,6 +217,7 @@ export default async function PublicDogProfilePage({ params }: { params: Promise
             </div>
           )}
         </Card>
+        </div>
       </Section>
     </div>
   )

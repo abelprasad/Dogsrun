@@ -57,9 +57,9 @@ const pairs: [string, string, number][] = [
   ...surfaces.map((s): [string, string, number] => [token('green'), token(s), 4.5]),
   [token('cream'), token('green'), 4.5],
   [token('amber'), token('ink'), 4.5],
-  // tag outline (UI, 3:1) against the surfaces it separates; the kraft tape is decoration with no text on it
+  // tag outline (UI, 3:1) against the surfaces it separates; kraft carries text (the AVAILABLE badge, 11px) so ink on kraft is held to 4.5
   ...surfaces.map((s): [string, string, number] => [token('ink'), token(s), 3]),
-  [token('ink'), token('kraft'), 3],
+  [token('ink'), token('kraft'), 4.5],
 ]
 
 // Direction 3 textures. Text over texture is measured on the worst pixel: each tile's own colour at its maximum alpha,
@@ -169,6 +169,14 @@ describe('palette contrast (WCAG 2.2)', () => {
     expect(textureRules).toHaveLength(4)
     const tileDecls = css.match(/--tx-[\w-]+:[^;]*;/g) ?? []
     expect([...textureRules, ...tileDecls].join('')).not.toMatch(/animation|url\((?!"data:)/)
+  })
+
+  it('the below-md paws opt-out only ever falls back to the grain tile', () => {
+    const rules = css.match(/\.paws-md(-dark)?\s*\{[^}]*\}/g) ?? []
+    expect(rules).toHaveLength(2)
+    expect(rules.join('')).toMatch(/--tx-grain-ink/)
+    expect(rules.join('')).toMatch(/--tx-grain-cream/)
+    expect(rules.map((r) => r.slice(r.indexOf('{'))).join('')).not.toMatch(/paws|url\(|animation/)
   })
 
   it('uses the approved values', () => {
