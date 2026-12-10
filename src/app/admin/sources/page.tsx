@@ -33,7 +33,7 @@ const STATUS_TONE: Record<string, string> = {
   pending_approval: 'bg-[#c08a3e] text-[#140a08]',
   approved: 'bg-[#2f6b4a] text-white',
   paused: 'bg-[#a8583f] text-white',
-  opted_out: 'bg-white/10 text-[#f8f1e8]/60',
+  opted_out: 'bg-white/10 text-dark-muted',
 }
 
 const RUN_TONE: Record<string, string> = {
@@ -74,7 +74,7 @@ export default async function AdminSourcesPage() {
         <div className="mx-auto max-w-7xl">
           <p className="text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">DOGSRUN · admin</p>
           <h1 className="mt-4 text-4xl font-black uppercase tracking-tight">Scrape <span className="text-[#c08a3e]">sources.</span></h1>
-          <p className="mt-3 text-sm text-[#f8f1e8]/55">
+          <p className="mt-3 text-sm text-dark-muted">
             One row per scraped shelter. Pausing stops syncing and takes the shelter&apos;s dogs off the public site; resuming
             puts them back. Pending sources are approved elsewhere. Opted-out and claimed listings cannot be changed here.
           </p>
@@ -82,7 +82,7 @@ export default async function AdminSourcesPage() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-3 px-5 py-10 sm:px-10 lg:px-16">
-        {sources.length === 0 && <p className="border border-white/10 p-6 text-sm text-[#f8f1e8]/50">No sources yet.</p>}
+        {sources.length === 0 && <p className="border border-white/10 p-6 text-sm text-dark-muted">No sources yet.</p>}
         {sources.map(s => {
           const live = liveCounts.get(s.id) ?? 0
           const mismatch = s.last_reported_total !== null && s.last_reported_total !== live
@@ -92,12 +92,12 @@ export default async function AdminSourcesPage() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="text-lg font-black">{s.name}
-                    <span className="ml-3 text-xs font-bold text-[#f8f1e8]/45">{[s.city, s.state].filter(Boolean).join(', ')}</span>
+                    <span className="ml-3 text-xs font-bold text-dark-muted">{[s.city, s.state].filter(Boolean).join(', ')}</span>
                   </p>
-                  <p className="mt-1 text-xs text-[#f8f1e8]/50">
+                  <p className="mt-1 text-xs text-dark-muted">
                     <code>{s.source}</code> · {s.claimed_at ? 'claimed' : 'unclaimed'} · last ok {when(s.last_ok_at)} · last run {when(s.last_run_at)}
                   </p>
-                  <p className="mt-1 text-xs text-[#f8f1e8]/50">
+                  <p className="mt-1 text-xs text-dark-muted">
                     Live dogs: <strong>{live}</strong> · source reports:{' '}
                     <strong className={mismatch ? 'text-[#c98a7a]' : ''}>{s.last_reported_total ?? 'n/a'}</strong>
                     {' · '}Consecutive failures:{' '}
@@ -114,14 +114,14 @@ export default async function AdminSourcesPage() {
 
               <div className="mt-4 divide-y divide-white/10 border border-white/10 text-xs">
                 {(runs.get(s.id) ?? []).map(r => (
-                  <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-[#f8f1e8]/60">
+                  <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-dark-muted">
                     <span className="w-36">{when(r.started_at)}</span>
                     <strong className={`w-16 uppercase ${RUN_TONE[r.status] ?? ''}`}>{r.status}</strong>
                     <span>seen {r.dogs_seen} · new {r.dogs_new} · updated {r.dogs_updated} · removed {r.dogs_removed}</span>
                     {r.error && <span className="text-[#c98a7a]">{r.error}</span>}
                   </div>
                 ))}
-                {(runs.get(s.id) ?? []).length === 0 && <p className="px-3 py-2 text-[#f8f1e8]/40">No runs recorded.</p>}
+                {(runs.get(s.id) ?? []).length === 0 && <p className="px-3 py-2 text-dark-muted">No runs recorded.</p>}
               </div>
             </div>
           )

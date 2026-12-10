@@ -41,8 +41,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             role="status"
             className={`border-l-4 px-4 py-3 text-sm font-semibold shadow-lg ${t.kind === 'success'
-              ? 'border-[#c08a3e] bg-[#13241d] text-[#c08a3e]'
-              : 'border-red-400 bg-[#7f1d1d] text-white'}`}
+              ? 'border-amber bg-ink text-amber'
+              : 'border-rust bg-rust text-white'}`}
           >
             {t.message}
           </div>

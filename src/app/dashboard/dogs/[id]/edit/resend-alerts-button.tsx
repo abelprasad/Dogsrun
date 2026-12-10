@@ -24,16 +24,16 @@ export default function ResendAlertsButton({ dogId }: { dogId: string }) {
   }
 
   return (
-    <div className="px-5 py-4 border-b border-[#13241d]/10 space-y-3">
+    <div className="px-5 py-4 border-b border-line/40 space-y-3">
       <button
         onClick={handleResend}
         disabled={loading}
-        className="w-full bg-[#13241d] text-[#c08a3e] text-xs font-black uppercase tracking-[0.18em] py-2.5 hover:bg-[#1a2e1a] transition-colors disabled:opacity-50"
+        className="w-full bg-ink text-amber text-xs font-black uppercase tracking-[0.18em] py-2.5 hover:bg-ink-strong transition-colors disabled:opacity-50"
       >
         {loading ? 'Sending...' : 'Resend Alerts'}
       </button>
       {result && (
-        <p className="text-[11px] text-center text-[#5d6a64] leading-5">{result}</p>
+        <p className="text-[11px] text-center text-muted leading-5">{result}</p>
       )}
     </div>
   )

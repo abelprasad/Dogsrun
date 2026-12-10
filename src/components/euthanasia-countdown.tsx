@@ -36,8 +36,8 @@ export default function EuthanasiaCountdown({ euthanasiaDate }: { euthanasiaDate
 
   if (!mounted) {
     return (
-      <div className="flex items-center gap-2 px-3 py-2 bg-[#1a2e1a] rounded-lg animate-pulse">
-        <span className="text-xs font-black text-[#c08a3e]/60 uppercase tracking-widest">Loading…</span>
+      <div className="flex items-center gap-2 px-3 py-2 bg-ink animate-pulse">
+        <span className="text-xs font-black text-amber uppercase tracking-widest">Loading…</span>
       </div>
     );
   }
@@ -49,34 +49,34 @@ export default function EuthanasiaCountdown({ euthanasiaDate }: { euthanasiaDate
 
   if (diffMs <= 0) {
     return (
-      <div className="flex items-center gap-2 px-3 py-2 bg-red-600 rounded-lg">
+      <div className="flex items-center gap-2 px-3 py-2 bg-rust">
         <span className="text-xs font-black text-white uppercase tracking-widest">Past Euthanasia Date</span>
       </div>
     );
   }
 
   return (
-    <div className={`rounded-lg border px-4 py-3 ${isCritical ? 'bg-red-50 border-red-200' : 'bg-[#13241d] border-[#c08a3e]/30'}`}>
-      <p className={`text-[10px] font-black uppercase tracking-widest mb-2 ${isCritical ? 'text-red-500' : 'text-[#c08a3e]'}`}>
+    <div className={`border-2 px-4 py-3 bg-card-alt ${isCritical ? 'border-rust' : 'border-ink'}`}>
+      <p className={`text-[10px] font-black uppercase tracking-widest mb-2 ${isCritical ? 'text-rust' : 'text-amber-text'}`}>
         {isCritical ? 'Critical - Time Running Out' : 'At Risk - Euthanasia Scheduled'}
       </p>
       <div className="flex items-end gap-3">
         {diffDays > 0 && (
           <div className="text-center">
-            <p className={`text-3xl font-[900] leading-none ${isCritical ? 'text-red-600' : 'text-[#f8f1e8]'}`}>{diffDays}</p>
-            <p className={`text-[10px] font-bold uppercase tracking-widest mt-1 ${isCritical ? 'text-red-400' : 'text-[#d8cfc2]'}`}>day{diffDays !== 1 ? 's' : ''}</p>
+            <p className={`text-3xl font-[900] leading-none ${isCritical ? 'text-rust' : 'text-ink'}`}>{diffDays}</p>
+            <p className={`text-[10px] font-bold uppercase tracking-widest mt-1 ${isCritical ? 'text-rust' : 'text-muted'}`}>day{diffDays !== 1 ? 's' : ''}</p>
           </div>
         )}
         <div className="text-center">
-          <p className={`text-3xl font-[900] leading-none ${isCritical ? 'text-red-600' : 'text-[#f8f1e8]'}`}>{diffHoursRemainder}</p>
-          <p className={`text-[10px] font-bold uppercase tracking-widest mt-1 ${isCritical ? 'text-red-400' : 'text-[#d8cfc2]'}`}>hr{diffHoursRemainder !== 1 ? 's' : ''}</p>
+          <p className={`text-3xl font-[900] leading-none ${isCritical ? 'text-rust' : 'text-ink'}`}>{diffHoursRemainder}</p>
+          <p className={`text-[10px] font-bold uppercase tracking-widest mt-1 ${isCritical ? 'text-rust' : 'text-muted'}`}>hr{diffHoursRemainder !== 1 ? 's' : ''}</p>
         </div>
         <div className="text-center">
-          <p className={`text-3xl font-[900] leading-none ${isCritical ? 'text-red-600' : 'text-[#f8f1e8]'}`}>{diffMins}</p>
-          <p className={`text-[10px] font-bold uppercase tracking-widest mt-1 ${isCritical ? 'text-red-400' : 'text-[#d8cfc2]'}`}>min</p>
+          <p className={`text-3xl font-[900] leading-none ${isCritical ? 'text-rust' : 'text-ink'}`}>{diffMins}</p>
+          <p className={`text-[10px] font-bold uppercase tracking-widest mt-1 ${isCritical ? 'text-rust' : 'text-muted'}`}>min</p>
         </div>
         <div className="flex-1 text-right">
-          <p className={`text-[10px] font-semibold ${isCritical ? 'text-red-400' : 'text-[#d8cfc2]'}`}>
+          <p className={`text-[10px] font-semibold ${isCritical ? 'text-rust' : 'text-muted'}`}>
             {parseLocalDate(euthanasiaDate)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </p>
         </div>

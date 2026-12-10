@@ -29,19 +29,19 @@ const products = [
 
 export default function MerchPage() {
   return (
-    <div className="bg-[#0b140e] text-[#f8f1e8]">
+    <div className="bg-cream text-ink">
       {/* ── HERO ── */}
-      <header className="px-5 pb-16 pt-24 sm:px-10 sm:pt-32 lg:px-16">
+      <header className="border-b-2 border-green px-5 pb-16 pt-16 sm:px-10 sm:pt-20 lg:px-16">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">
-            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#a8583f]" />
+          <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
+            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             Support the mission
           </div>
           <h1 className="font-black uppercase leading-[0.82] tracking-tight">
-            <span className="block text-[clamp(3rem,10vw,9rem)] text-[#f8f1e8]">Wear it.</span>
-            <span className="block text-[clamp(3rem,10vw,9rem)] text-[#c08a3e]">Fund the run.</span>
+            <span className="block text-[clamp(3rem,10vw,9rem)] text-ink">Wear it.</span>
+            <span className="block text-[clamp(3rem,10vw,9rem)] text-amber-text">Fund the run.</span>
           </h1>
-          <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-[#f8f1e8]/70">
+          <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-ink">
             Every purchase helps fund our shelter-to-rescue matching platform.
             Buy on Amazon — ships fast, supports the mission.
           </p>
@@ -49,7 +49,7 @@ export default function MerchPage() {
       </header>
 
       {/* ── PRODUCTS ── */}
-      <main className="mx-auto max-w-7xl px-5 pb-24 sm:px-10 lg:px-16">
+      <main className="mx-auto max-w-7xl px-5 py-12 pb-24 sm:px-10 lg:px-16">
         <div className="mb-20 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((product) => (
             <a
@@ -57,9 +57,9 @@ export default function MerchPage() {
               href={product.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col overflow-hidden border border-white/10 bg-[#122016] transition hover:-translate-y-1 hover:border-[#c08a3e]"
+              className="tag-shadow group flex flex-col overflow-hidden border-2 border-ink bg-card transition hover:-translate-y-1"
             >
-              <div className="relative aspect-square overflow-hidden bg-[#0b140e]">
+              <div className="relative aspect-square overflow-hidden border-b-2 border-ink bg-band">
                 <Image
                   src={product.image}
                   alt={product.name}
@@ -70,17 +70,17 @@ export default function MerchPage() {
                 />
               </div>
               <div className="flex flex-1 flex-col p-6">
-                <h2 className="text-xl font-black uppercase tracking-tight text-[#f8f1e8]">
+                <h2 className="text-xl font-black uppercase tracking-tight text-ink">
                   {product.name}
                 </h2>
-                <p className="mt-2 flex-1 text-sm leading-7 text-[#f8f1e8]/60">
+                <p className="mt-2 flex-1 text-sm leading-7 text-muted">
                   {product.description}
                 </p>
                 <div className="mt-6 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#f8f1e8]/40">
+                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-muted">
                     See on Amazon
                   </span>
-                  <span className="bg-[#c08a3e] px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-[#140a08] transition group-hover:bg-[#d4a050]">
+                  <span className="bg-amber px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-on-amber transition group-hover:brightness-95">
                     Buy →
                   </span>
                 </div>
@@ -90,24 +90,24 @@ export default function MerchPage() {
         </div>
 
         {/* ── DIRECT DONATION ── */}
-        <div className="grid grid-cols-1 overflow-hidden border border-white/10 bg-[#122016] md:grid-cols-2">
+        <div className="tag-shadow grid grid-cols-1 overflow-hidden border-2 border-ink bg-card md:grid-cols-2">
           <div className="flex flex-col justify-center p-8 sm:p-12">
-            <p className="mb-4 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.28em] text-[#a8583f]">
-              <span className="animate-pulse-dot h-2 w-2 rounded-full bg-[#a8583f]" />
+            <p className="mb-4 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.28em] text-rust">
+              <span className="animate-pulse-dot h-2 w-2 rounded-full bg-rust" />
               Direct donation
             </p>
             <h2 className="mb-4 text-[clamp(2rem,4.5vw,3rem)] font-black uppercase leading-[0.92] tracking-tight">
-              Rather skip<br />the <span className="text-[#c08a3e]">merch?</span>
+              Rather skip<br />the <span className="text-amber-text">merch?</span>
             </h2>
-            <p className="mb-6 max-w-md text-sm leading-7 text-[#f8f1e8]/60">
+            <p className="mb-6 max-w-md text-sm leading-7 text-muted">
               DOGSRUN is a 501(c)(3) nonprofit. Every dollar goes toward keeping
               the platform running and saving more dogs from euthanasia.
             </p>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f8f1e8]/40">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">
               Scan the QR code with your phone to donate via PayPal.
             </p>
           </div>
-          <div className="flex items-center justify-center bg-[#a8583f] p-12">
+          <div className="flex items-center justify-center bg-rust p-12">
             <div className="bg-white p-4">
               <Image
                 src="/paypal-qr.png"
@@ -122,12 +122,12 @@ export default function MerchPage() {
 
         {/* ── SECONDARY CTA ── */}
         <div className="mt-16 text-center">
-          <p className="text-[11px] font-black uppercase tracking-[0.3em] text-[#f8f1e8]/40">
+          <p className="text-[11px] font-black uppercase tracking-[0.3em] text-muted">
             No money? No problem.
           </p>
           <Link
             href="/register"
-            className="mt-4 inline-flex items-center gap-3 border-b-2 border-[#c08a3e] pb-1 text-sm font-black uppercase tracking-[0.22em] text-[#f8f1e8] transition hover:text-[#c08a3e]"
+            className="mt-4 inline-flex items-center gap-3 min-h-11 border-b-2 border-green pb-1 text-sm font-black uppercase tracking-[0.22em] text-ink transition hover:text-green"
           >
             Join the network instead →
           </Link>

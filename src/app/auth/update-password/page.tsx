@@ -72,19 +72,19 @@ export default function UpdatePasswordPage() {
         eyebrow="Verifying reset link"
         headline={
           <>
-            <span className="block text-[#f8f1e8]">One</span>
+            <span className="block text-cream">One</span>
             <span className="text-outline block">moment.</span>
           </>
         }
         copy="Checking your reset link so you can get back to the dogs."
       >
-        <div className="border border-white/10 bg-white/[0.03] p-10 text-center">
+        <div className="border-2 border-ink bg-card p-10 text-center">
           <div className="mb-6 flex items-center justify-center gap-3">
-            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#c08a3e]" />
-            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#c08a3e]" style={{ animationDelay: '0.2s' }} />
-            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#c08a3e]" style={{ animationDelay: '0.4s' }} />
+            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-amber" />
+            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-amber" style={{ animationDelay: '0.2s' }} />
+            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-amber" style={{ animationDelay: '0.4s' }} />
           </div>
-          <p className="text-sm font-semibold text-[#f8f1e8]/70">Verifying your reset link...</p>
+          <p className="text-sm font-semibold text-ink">Verifying your reset link...</p>
         </div>
       </AuthShell>
     )
@@ -97,16 +97,16 @@ export default function UpdatePasswordPage() {
       eyebrow="Account recovery"
       headline={
         <>
-          <span className="block text-[#f8f1e8]">New password,</span>
-          <span className="block text-[#c08a3e]">same mission.</span>
+          <span className="block text-cream">New password,</span>
+          <span className="block text-amber">same mission.</span>
         </>
       }
       copy="Lock it in and get back to work. Urgent dogs don't wait for anyone."
     >
-      <h2 className="text-3xl font-black uppercase tracking-tight text-[#f8f1e8] sm:text-4xl">
+      <h2 className="text-3xl font-black uppercase tracking-tight text-ink sm:text-4xl">
         Set new password
       </h2>
-      <p className="mt-2 text-sm text-[#f8f1e8]/60">
+      <p className="mt-2 text-sm text-muted">
         Choose a strong password for your account.
       </p>
 
@@ -144,10 +144,10 @@ export default function UpdatePasswordPage() {
         </Button>
       </form>
 
-      <p className="mt-10 border-t border-white/10 pt-6 text-center">
+      <p className="mt-10 border-t-2 border-line pt-6 text-center">
         <Link
           href="/auth/login"
-          className="text-xs font-bold uppercase tracking-[0.2em] text-[#f8f1e8]/50 transition hover:text-[#c08a3e]"
+          className="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.2em] text-link underline underline-offset-4 transition hover:text-ink-strong"
         >
           Back to Login
         </Link>

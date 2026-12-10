@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { US_STATES } from '@/lib/us-states'
 import Button from '@/components/ui/button'
+import { inputClass, labelClass } from '@/components/ui/field'
 import { STORAGE_BUCKETS } from '@/lib/constants'
 import { taxDocPath } from '@/lib/tax-doc'
 
@@ -179,23 +180,19 @@ function RegisterForm() {
     setStep('idle')
   }
 
-  const inputClass =
-    "w-full border border-white/10 bg-[#0b140e] px-4 py-3 text-sm text-[#f8f1e8] placeholder-[#f8f1e8]/30 outline-none transition-all focus:border-[#c08a3e] focus:ring-1 focus:ring-[#c08a3e] [&>option]:bg-[#122016]"
-  const labelClass = "mb-2 block text-xs font-bold uppercase tracking-[0.18em] text-[#f8f1e8]/50"
-
   if (success) {
     return (
-      <div className="w-full border border-white/10 bg-[#122016] p-8 text-center sm:p-12">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#c08a3e] text-[#140a08]">
+      <div className="w-full border-2 border-ink bg-card p-8 text-center sm:p-12">
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-amber text-on-amber">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h2 className="mb-3 text-3xl font-black uppercase tracking-tight text-[#c08a3e]">Check your email</h2>
-        <p className="mx-auto mb-8 max-w-md text-sm leading-7 text-[#f8f1e8]/60">
-          We&apos;ve sent a confirmation email to <strong className="text-[#f8f1e8]">{email}</strong>. Click the link in it to confirm your email. Once confirmed, your application will be reviewed by our team. We&apos;ll notify you when you&apos;re approved.
+        <h2 className="mb-3 text-3xl font-black uppercase tracking-tight text-amber-text">Check your email</h2>
+        <p className="mx-auto mb-8 max-w-md text-sm leading-7 text-muted">
+          We&apos;ve sent a confirmation email to <strong className="text-ink">{email}</strong>. Click the link in it to confirm your email. Once confirmed, your application will be reviewed by our team. We&apos;ll notify you when you&apos;re approved.
         </p>
-        <Link href="/auth/login" className="text-sm font-black uppercase tracking-[0.18em] text-[#c08a3e] hover:underline">
+        <Link href="/auth/login" className="inline-flex min-h-11 items-center text-sm font-black uppercase tracking-[0.18em] text-link underline underline-offset-4 hover:text-ink-strong">
           Back to login
         </Link>
       </div>
@@ -204,9 +201,9 @@ function RegisterForm() {
 
   return (
     <div className="w-full">
-      <div className="overflow-hidden border border-white/10 bg-[#122016]">
+      <div className="overflow-hidden border-2 border-ink bg-card">
         {/* Type toggle: shelter vs rescue */}
-        <div className="grid grid-cols-2 border-b border-white/10">
+        <div className="grid grid-cols-2 border-b-2 border-ink">
           {(['shelter', 'rescue'] as const).map((t) => {
             const active = type === t
             return (
@@ -218,9 +215,9 @@ function RegisterForm() {
                 className={`px-4 py-5 text-sm font-black uppercase tracking-[0.18em] transition-colors disabled:opacity-50 sm:py-6 ${
                   active
                     ? t === 'shelter'
-                      ? 'bg-[#c08a3e] text-[#140a08]'
-                      : 'bg-[#a8583f] text-white'
-                    : 'bg-transparent text-[#f8f1e8]/40 hover:text-[#f8f1e8]'
+                      ? 'bg-amber text-on-amber'
+                      : 'bg-rust text-white'
+                    : 'bg-transparent text-muted hover:text-ink'
                 }`}
               >
                 {t === 'shelter' ? 'I run a shelter' : 'I run a rescue'}
@@ -231,13 +228,13 @@ function RegisterForm() {
 
         <form onSubmit={handleSubmit} className="space-y-5 p-6 sm:p-8">
           {resumeUser && (
-            <div role="status" className="border border-[#c08a3e]/40 bg-[#c08a3e]/10 p-4 text-sm font-bold text-[#f8f1e8]">
+            <div role="status" className="border border-amber-text bg-card-alt p-4 text-sm font-bold text-ink">
               Finish your application. You are signed in as {resumeUser.email}, but we have not received your organization details and
               501(c)(3) letter yet. Fill them in below and submit.
             </div>
           )}
           {error && (
-            <div role="alert" className="border border-[#a8583f]/40 bg-[#a8583f]/10 p-4 text-sm font-bold text-[#c98a7a]">{error}</div>
+            <div role="alert" className="border border-rust bg-card-alt p-4 text-sm font-bold text-rust">{error}</div>
           )}
 
           <div>
@@ -271,7 +268,7 @@ function RegisterForm() {
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </select>
-                <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#c08a3e]">▾</span>
+                <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink">▾</span>
               </div>
             </div>
           </div>
@@ -309,29 +306,29 @@ function RegisterForm() {
 
           <div>
             <label htmlFor="reg-tax-doc" className={labelClass}>
-              501(c)(3) determination letter <span className="text-[#a8583f]">*</span>
+              501(c)(3) determination letter <span className="text-rust">*</span>
             </label>
-            <p className="mb-2 text-xs text-[#f8f1e8]/30">PDF only · Max 10MB</p>
-            <label className={`flex cursor-pointer items-center gap-3 border-2 border-dashed px-4 py-4 transition-colors ${taxDoc ? 'border-[#c08a3e] bg-[#c08a3e]/5' : 'border-white/15 hover:border-[#c08a3e] bg-[#0b140e]'}`}>
-              <svg xmlns="http://www.w3.org/2000/svg" className={`h-5 w-5 shrink-0 ${taxDoc ? 'text-[#c08a3e]' : 'text-[#f8f1e8]/30'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <p className="mb-2 text-xs text-muted">PDF only · Max 10MB</p>
+            <label className={`flex cursor-pointer items-center gap-3 border-2 border-dashed px-4 py-4 transition-colors focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus ${taxDoc ? 'border-amber-text bg-card-alt' : 'border-input-line hover:border-ink bg-card'}`}>
+              <svg xmlns="http://www.w3.org/2000/svg" className={`h-5 w-5 shrink-0 ${taxDoc ? 'text-amber-text' : 'text-muted'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              <span className={`flex-1 truncate text-sm ${taxDoc ? 'font-black text-[#f8f1e8]' : 'text-[#f8f1e8]/30'}`}>
+              <span className={`flex-1 truncate text-sm ${taxDoc ? 'font-black text-ink' : 'text-muted'}`}>
                 {taxDoc ? taxDoc.name : 'Tap to upload PDF'}
               </span>
-              <input id="reg-tax-doc" type="file" accept="application/pdf" onChange={handleFileChange} className="hidden" />
+              <input id="reg-tax-doc" type="file" accept="application/pdf" onChange={handleFileChange} className="sr-only" />
             </label>
-            {taxDocError && <p className="mt-1 text-xs font-bold text-[#c98a7a]">{taxDocError}</p>}
+            {taxDocError && <p className="mt-1 text-xs font-bold text-rust">{taxDocError}</p>}
           </div>
 
           {/* Step progress indicator */}
           {loading && (
             <div className="flex items-center gap-3 py-1">
-              <svg className="h-4 w-4 shrink-0 animate-spin text-[#c08a3e]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <svg className="h-4 w-4 shrink-0 animate-spin text-amber-text" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
-              <span className="text-sm font-bold text-[#f8f1e8]/60">{STEP_LABELS[step]}</span>
+              <span className="text-sm font-bold text-muted">{STEP_LABELS[step]}</span>
             </div>
           )}
 
@@ -345,9 +342,9 @@ function RegisterForm() {
         </form>
       </div>
 
-      <p className="mt-8 text-center text-sm text-[#f8f1e8]/50">
+      <p className="mt-8 text-center text-sm text-muted">
         Already have an account?{' '}
-        <Link href="/auth/login" className="font-black text-[#c08a3e] hover:underline">Login</Link>
+        <Link href="/auth/login" className="inline-flex min-h-11 items-center font-black text-link underline underline-offset-4 hover:text-ink-strong">Login</Link>
       </p>
     </div>
   )
@@ -355,19 +352,19 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <div className="bg-[#0b140e] text-[#f8f1e8]">
+    <div className="bg-cream text-ink">
       {/* ── HERO ── */}
-      <header className="px-5 pb-14 pt-24 sm:px-10 sm:pt-32 lg:px-16">
+      <header className="border-b-2 border-green px-5 pb-14 pt-16 sm:px-10 sm:pt-20 lg:px-16">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">
-            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#a8583f]" />
+          <div className="mb-6 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">
+            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             Join the network
           </div>
           <h1 className="font-black uppercase leading-[0.82] tracking-tight">
-            <span className="block text-[clamp(3rem,10vw,9rem)] text-[#f8f1e8]">Stop waiting.</span>
-            <span className="block text-[clamp(3rem,10vw,9rem)] text-[#c08a3e]">Start matching.</span>
+            <span className="block text-[clamp(3rem,10vw,9rem)] text-ink">Stop waiting.</span>
+            <span className="block text-[clamp(3rem,10vw,9rem)] text-amber-text">Start matching.</span>
           </h1>
-          <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-[#f8f1e8]/70">
+          <p className="mt-7 max-w-2xl text-lg font-medium leading-8 text-ink">
             Register your shelter or rescue. Once approved, you&apos;re in the
             network — publish dogs, set criteria, and move at the speed the
             clock demands. Free, forever.
@@ -376,32 +373,32 @@ export default function RegisterPage() {
       </header>
 
       {/* ── BODY: form + what-happens-next rail ── */}
-      <main className="mx-auto max-w-7xl px-5 pb-24 sm:px-10 lg:px-16">
+      <main className="mx-auto max-w-7xl px-5 py-12 pb-24 sm:px-10 lg:px-16">
         <div className="grid items-start gap-8 lg:grid-cols-5">
           <div className="lg:col-span-3">
-            <Suspense fallback={<div className="font-medium text-[#f8f1e8]/50">Loading...</div>}>
+            <Suspense fallback={<div className="font-medium text-muted">Loading...</div>}>
               <RegisterForm />
             </Suspense>
           </div>
 
           <aside className="lg:col-span-2">
-            <div className="border border-white/10 bg-[#122016] p-8 lg:sticky lg:top-24">
-              <p className="text-[11px] font-black uppercase tracking-[0.3em] text-[#a8583f]">
+            <div className="border-2 border-ink bg-card p-8 lg:sticky lg:top-24">
+              <p className="text-[11px] font-black uppercase tracking-[0.3em] text-rust">
                 What happens next
               </p>
               <div className="mt-6 space-y-7">
                 {nextSteps.map((s) => (
                   <div key={s.n} className="flex gap-5">
-                    <span className="shrink-0 text-3xl font-black text-[#c08a3e]">{s.n}</span>
+                    <span className="shrink-0 text-3xl font-black text-green">{s.n}</span>
                     <div>
-                      <h3 className="font-black uppercase tracking-tight text-[#f8f1e8]">{s.title}</h3>
-                      <p className="mt-1 text-sm leading-7 text-[#f8f1e8]/60">{s.copy}</p>
+                      <h3 className="font-black uppercase tracking-tight text-ink">{s.title}</h3>
+                      <p className="mt-1 text-sm leading-7 text-muted">{s.copy}</p>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="mt-8 border-t border-white/10 pt-6">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f8f1e8]/40">
+              <div className="mt-8 border-t border-line pt-6">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">
                   Free for shelters &amp; rescues — always.
                 </p>
               </div>

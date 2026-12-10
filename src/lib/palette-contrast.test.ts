@@ -29,7 +29,7 @@ function ratio(a: string, b: string): number {
 const WHITE = '#FFFFFF'
 // [foreground, background, minimum ratio]
 // Text tokens on every surface they can sit on: page cream, section band, card.
-const surfaces = ['cream', 'band', 'card']
+const surfaces = ['cream', 'band', 'card', 'card-alt']
 const textOnSurfaces: [string, number][] = [
   ['ink', 4.5],
   ['ink-strong', 4.5],
@@ -83,6 +83,33 @@ const pawsAlpha = Number(css.match(/\.bg-paws\s*\{[^}]*fill-opacity%3D%22(0\.\d+
 const grained = (s: string) => blend(grainColour, token(s), grainAlpha)
 const pawed = blend(token('cream'), token('ink'), pawsAlpha)
 
+// Phase 2: dashboards, auth, Shop and admin. Dashboards and auth reuse the tokens above on cream, band, card and card-alt
+// (card-alt carries badges, stat tiles and alerts). Admin stays dark green, with its own muted text and line tokens
+// measured on every dark surface it uses; its stat tile for pending approvals is rust at 15% over the tile colour.
+const ADMIN_PAGE = '#0B140E'
+const ADMIN_TILE = '#122016'
+const ADMIN_HOT = blend('#A8583F', ADMIN_TILE, 0.15)
+const adminSurfaces = [ADMIN_PAGE, ADMIN_TILE, ADMIN_HOT, '#13241D']
+const phase2Pairs: [string, string, number][] = [
+  ...adminSurfaces.flatMap((s): [string, string, number][] => [
+    [token('dark-muted'), s, 4.5],
+    [token('deep-text'), s, 4.5],
+    ['#F8F1E8', s, 4.5], // admin body text
+    ['#C08A3E', s, 4.5], // admin gold labels and numbers
+    ['#C98A7A', s, 4.5], // admin rust text
+    ['#7DDBA3', s, 4.5], // admin green text
+    [token('dark-line'), s, 3], // admin input and control borders
+    [token('cream'), s, 3], // admin focus ring (same cream as the top bar)
+  ]),
+  ['#140A08', '#C08A3E', 4.5], // admin gold buttons and active tab
+  [WHITE, '#A8583F', 4.5], // admin Past Due / disputed badges
+  [WHITE, '#2F6B4A', 4.5], // admin approved badges
+  // cream pages: the white text on rust and green fills, the amber badge fill, and links
+  [token('link'), token('card-alt'), 4.5],
+  [token('amber'), token('ink-strong'), 4.5], // amber on the hover tone of the dark buttons
+  [token('deep-text'), token('ink-strong'), 4.5],
+]
+
 const texturedPairs: [string, string, number][] = [
   // text tokens (and green, the new heading/label colour) on the worst grain pixel of each surface
   ...[...textOnSurfaces.map(([t, min]): [string, number] => [t, min]), ['green', 4.5] as [string, number]].flatMap(
@@ -99,6 +126,10 @@ const texturedPairs: [string, string, number][] = [
 
 describe('palette contrast (WCAG 2.2)', () => {
   it.each(pairs)('%s on %s is at least %s', (fg, bg, min) => {
+    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min)
+  })
+
+  it.each(phase2Pairs)('phase 2: %s on %s is at least %s', (fg, bg, min) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min)
   })
 

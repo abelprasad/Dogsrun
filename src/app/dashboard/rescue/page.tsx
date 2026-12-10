@@ -68,23 +68,23 @@ export default async function RescuePortalPage() {
   const openUrgentCount = open.filter((a) => a._urgent).length
 
   return (
-    <div className="min-h-screen bg-[#0b140e] text-[#f8f1e8]">
-      <header className="border-b border-white/10 px-5 pb-10 pt-12 sm:px-10 lg:px-16">
+    <div className="min-h-screen">
+      <header className="border-b-2 border-green bg-band px-5 pb-10 pt-12 sm:px-10 lg:px-16">
         <div className="mx-auto max-w-7xl">
-          <p className="flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">
-            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#7ddba3]" />
+          <p className="flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-green">
+            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-green" />
             Rescue portal · {org.name}
           </p>
-          <h1 className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,5rem)] font-black uppercase leading-[0.88] tracking-tight">
-            Dogs that need <span className="text-[#c08a3e]">you.</span>
+          <h1 className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,5rem)] font-black uppercase leading-[0.88] tracking-tight text-ink-strong">
+            Dogs that need <span className="text-amber-text">you.</span>
           </h1>
           {open.length > 0 ? (
-            <p className="mt-4 flex items-center gap-3 text-sm font-black uppercase tracking-[0.2em] text-[#c98a7a]">
-              <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#a8583f]" />
+            <p className="mt-4 flex items-center gap-3 text-sm font-black uppercase tracking-[0.2em] text-rust">
+              <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
               {open.length} awaiting your answer{openUrgentCount > 0 ? ` · ${openUrgentCount} urgent` : ''}
             </p>
           ) : (
-            <p className="mt-4 text-sm font-bold uppercase tracking-[0.2em] text-[#f8f1e8]/50">
+            <p className="mt-4 text-sm font-bold uppercase tracking-[0.2em] text-muted">
               All caught up — new matches land here the moment shelters list them.
             </p>
           )}
@@ -94,47 +94,46 @@ export default async function RescuePortalPage() {
       <main className="mx-auto max-w-7xl px-5 py-10 sm:px-10 lg:px-16">
         {/* ── HERO: newest match gets the spotlight ── */}
         {hero && hero.dogs && (
-          <section className="card-craft relative mb-16 overflow-hidden">
-            <div className="relative min-h-[46svh]">
+          <section className="tag-shadow mb-16 grid overflow-hidden border-2 border-ink bg-card lg:grid-cols-2">
+            <div className="relative min-h-[46svh] border-b-2 border-ink lg:border-b-0 lg:border-r-2">
               {hero.dogs.photo_url ? (
                 <Image src={hero.dogs.photo_url} alt={hero.dogs.name} fill className="object-cover object-center" unoptimized priority />
               ) : (
-                <div className="absolute inset-0 flex items-center justify-center bg-[#1a2e1a] text-[10rem] font-black text-[#c08a3e]">
+                <div className="absolute inset-0 flex items-center justify-center bg-ink text-[10rem] font-black text-amber">
                   {hero.dogs.name?.[0] || 'D'}
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-              <div className="absolute left-5 top-5 flex items-center gap-2 bg-[#c08a3e] px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-[#140a08] sm:left-8 sm:top-8">
-                <span className="animate-pulse-dot h-2 w-2 rounded-full bg-[#140a08]" />
-                New match
-              </div>
-              {hero._urgent && (
-                <div className="absolute right-5 top-5 sm:right-8 sm:top-8">
-                  <div className="animate-urgent-glow flex items-center gap-2 bg-[#a8583f] px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-white">
+            </div>
+            <div className="flex flex-col justify-center p-6 sm:p-10">
+              <div className="mb-5 flex flex-wrap items-center gap-3">
+                <span className="flex items-center gap-2 bg-amber px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-on-amber">
+                  <span className="animate-pulse-dot h-2 w-2 rounded-full bg-on-amber" />
+                  New match
+                </span>
+                {hero._urgent && (
+                  <span className="flex items-center gap-2 bg-rust px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-white">
                     <span className="animate-pulse-dot h-2 w-2 rounded-full bg-white" />
                     {daysLeftLabel(hero._daysLeft) || 'Urgent'}
-                  </div>
-                </div>
-              )}
-              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10">
-                <h2 className="text-[clamp(3rem,8vw,7rem)] font-black uppercase leading-[0.85] tracking-tight text-white">
-                  {hero.dogs.name}
-                </h2>
-                <p className="mt-3 text-sm font-bold uppercase tracking-[0.22em] text-[#c08a3e]">
-                  {hero.dogs.breed} · {formatAge(hero.dogs.age_years)}{hero.dogs.sex ? ` · ${hero.dogs.sex}` : ''}
-                </p>
-                {shelterLine(hero.dogs) && (
-                  <p className="mt-1 text-xs uppercase tracking-[0.2em] text-white/60">{shelterLine(hero.dogs)}</p>
+                  </span>
                 )}
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <AlertActions alertId={hero.id} currentStatus={hero.status} large />
-                  <Link
-                    href={`/dogs/${hero.dog_id}`}
-                    className="inline-flex items-center justify-center border-2 border-white/40 px-8 py-3.5 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:border-white hover:bg-white hover:text-black"
-                  >
-                    View full profile
-                  </Link>
-                </div>
+              </div>
+              <h2 className="text-[clamp(2.5rem,6vw,5rem)] font-black uppercase leading-[0.88] tracking-tight text-ink-strong">
+                {hero.dogs.name}
+              </h2>
+              <p className="mt-3 text-sm font-bold uppercase tracking-[0.22em] text-amber-text">
+                {hero.dogs.breed} · {formatAge(hero.dogs.age_years)}{hero.dogs.sex ? ` · ${hero.dogs.sex}` : ''}
+              </p>
+              {shelterLine(hero.dogs) && (
+                <p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted">{shelterLine(hero.dogs)}</p>
+              )}
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <AlertActions alertId={hero.id} currentStatus={hero.status} large />
+                <Link
+                  href={`/dogs/${hero.dog_id}`}
+                  className="inline-flex items-center justify-center border-2 border-ink px-8 py-3.5 text-sm font-black uppercase tracking-[0.18em] text-ink transition hover:bg-ink hover:text-amber"
+                >
+                  View full profile
+                </Link>
               </div>
             </div>
           </section>
@@ -143,7 +142,7 @@ export default async function RescuePortalPage() {
         {/* ── NEEDS YOUR ANSWER ── */}
         {rest.length > 0 && (
           <section className="mb-20">
-            <p className="mb-6 border-b border-white/10 pb-4 text-xs font-black uppercase tracking-[0.28em] text-[#c98a7a]">
+            <p className="mb-6 border-b-2 border-line pb-4 text-xs font-black uppercase tracking-[0.28em] text-rust">
               Needs your answer
             </p>
             <div className="space-y-8">
@@ -152,50 +151,49 @@ export default async function RescuePortalPage() {
                 return (
                   <div
                     key={alert.id}
-                    className={`grid overflow-hidden border card-craft sm:grid-cols-[240px_1fr] ${
-                      alert._urgent ? 'border border-[#a8583f]/60' : 'border-white/10'
+                    className={`tag-shadow grid overflow-hidden border-2 bg-card sm:grid-cols-[240px_1fr] ${
+                      alert._urgent ? 'border-rust' : 'border-ink'
                     }`}
                   >
                     <Link href={`/dogs/${alert.dog_id}`} className="relative block min-h-[200px] overflow-hidden sm:min-h-[240px]">
                       {dog?.photo_url ? (
                         <Image src={dog.photo_url} alt={dog?.name || 'Dog photo'} fill className="object-cover" unoptimized />
                       ) : (
-                        <div className="flex h-full min-h-[200px] w-full items-center justify-center bg-[#1a2e1a] text-6xl font-black text-[#c08a3e]">
+                        <div className="flex h-full min-h-[200px] w-full items-center justify-center bg-ink text-6xl font-black text-amber">
                           {dog?.name?.[0] || 'D'}
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent sm:bg-gradient-to-r" />
                     </Link>
                     <div className="flex flex-col justify-between p-6 sm:p-8">
                       <div>
                         <div className="flex flex-wrap items-center gap-3">
                           {alert._urgent && (
-                            <span className="flex items-center gap-2 bg-[#a8583f] px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-white">
+                            <span className="flex items-center gap-2 bg-rust px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-white">
                               <span className="animate-pulse-dot h-2 w-2 rounded-full bg-white" />
                               {daysLeftLabel(alert._daysLeft) || 'Urgent'}
                             </span>
                           )}
-                          <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#f8f1e8]/40">
+                          <span className="text-[10px] font-black uppercase tracking-[0.22em] text-muted">
                             Received {alert.sent_at ? new Date(alert.sent_at).toLocaleDateString() : 'recently'}
                           </span>
                         </div>
-                        <h3 className="mt-4 text-4xl font-black uppercase tracking-tight text-white">
-                          <Link href={`/dogs/${alert.dog_id}`} className="transition hover:text-[#c08a3e]">
+                        <h3 className="mt-4 text-4xl font-black uppercase tracking-tight text-ink-strong">
+                          <Link href={`/dogs/${alert.dog_id}`} className="transition hover:text-green">
                             {dog?.name || 'Unnamed Dog'}
                           </Link>
                         </h3>
-                        <p className="mt-2 text-sm font-bold uppercase tracking-[0.2em] text-[#c08a3e]">
+                        <p className="mt-2 text-sm font-bold uppercase tracking-[0.2em] text-amber-text">
                           {dog?.breed || 'Unknown breed'} · {formatAge(dog?.age_years)}
                         </p>
                         {shelterLine(dog) && (
-                          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#f8f1e8]/50">{shelterLine(dog)}</p>
+                          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted">{shelterLine(dog)}</p>
                         )}
                       </div>
                       <div className="mt-6 flex flex-wrap items-center gap-3">
                         <AlertActions alertId={alert.id} currentStatus={alert.status} />
                         <Link
                           href={`/dogs/${alert.dog_id}`}
-                          className="text-xs font-black uppercase tracking-[0.2em] text-[#f8f1e8]/60 transition hover:text-[#c08a3e]"
+                          className="inline-flex min-h-11 items-center text-xs font-black uppercase tracking-[0.2em] text-link underline underline-offset-4 transition hover:text-ink-strong"
                         >
                           View profile →
                         </Link>
@@ -211,33 +209,33 @@ export default async function RescuePortalPage() {
         {/* ── HANDLED: quiet, informational ── */}
         {handled.length > 0 && (
           <section>
-            <p className="mb-6 border-b border-white/10 pb-4 text-xs font-black uppercase tracking-[0.28em] text-[#f8f1e8]/40">
+            <p className="mb-6 border-b-2 border-line pb-4 text-xs font-black uppercase tracking-[0.28em] text-muted">
               Already handled
             </p>
-            <div className="divide-y divide-white/10 border-y border-white/10">
+            <div className="divide-y divide-line/40 border-b-2 border-line">
               {handled.map((alert) => {
                 const dog = alert.dogs
                 return (
-                  <div key={alert.id} className="flex items-center gap-5 py-4 opacity-70 transition hover:opacity-100">
-                    <div className="relative h-14 w-14 shrink-0 overflow-hidden bg-[#1a2e1a]">
+                  <div key={alert.id} className="flex items-center gap-5 py-4">
+                    <div className="relative h-14 w-14 shrink-0 overflow-hidden bg-ink">
                       {dog?.photo_url ? (
                         <Image src={dog.photo_url} alt={dog?.name || 'Dog photo'} fill className="object-cover" unoptimized />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-xl font-black text-[#c08a3e]">
+                        <div className="flex h-full w-full items-center justify-center text-xl font-black text-amber">
                           {dog?.name?.[0] || 'D'}
                         </div>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <Link href={`/dogs/${alert.dog_id}`} className="block truncate text-lg font-black text-white hover:text-[#c08a3e]">
+                      <Link href={`/dogs/${alert.dog_id}`} className="block truncate text-lg font-black text-ink-strong hover:text-green">
                         {dog?.name || 'Unnamed Dog'}
                       </Link>
-                      <p className="truncate text-xs uppercase tracking-[0.18em] text-[#f8f1e8]/45">
+                      <p className="truncate text-xs uppercase tracking-[0.18em] text-muted">
                         {dog?.breed || 'Unknown breed'}
                       </p>
                     </div>
                     <span className={`shrink-0 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] ${
-                      alert.status === ALERT_STATUS.RESPONDED ? 'bg-[#7ddba3]/15 text-[#7ddba3]' : 'bg-white/10 text-[#f8f1e8]/45'
+                      alert.status === ALERT_STATUS.RESPONDED ? 'bg-card-alt text-green border border-green' : 'bg-card-alt text-muted border border-line'
                     }`}>
                       {alert.status === ALERT_STATUS.RESPONDED ? 'Interested' : 'Passed'}
                     </span>
@@ -249,15 +247,15 @@ export default async function RescuePortalPage() {
         )}
 
         {alerts.length === 0 && (
-          <div className="border border-dashed border-white/20 card-craft px-6 py-20 text-center">
-            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">No matches yet</p>
+          <div className="tag-shadow border-2 border-dashed border-ink bg-card px-6 py-20 text-center">
+            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-amber-text">No matches yet</p>
             <h3 className="mt-4 text-4xl font-black uppercase tracking-tight">The next dog is coming.</h3>
-            <p className="mx-auto mt-4 max-w-sm text-sm leading-7 text-[#f8f1e8]/55">
+            <p className="mx-auto mt-4 max-w-sm text-sm leading-7 text-muted">
               Make sure your matching criteria are set so urgent cases reach you first.
             </p>
             <Link
               href="/dashboard/criteria"
-              className="mt-8 inline-flex bg-[#c08a3e] px-8 py-4 text-sm font-black uppercase tracking-[0.18em] text-[#140a08] transition hover:bg-[#d4a050]"
+              className="mt-8 inline-flex bg-amber px-8 py-4 text-sm font-black uppercase tracking-[0.18em] text-on-amber transition hover:brightness-95"
             >
               Set matching criteria
             </Link>

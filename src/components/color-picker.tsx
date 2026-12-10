@@ -43,7 +43,7 @@ export default function ColorPicker({ selected, onChange, label = 'Color(s)', id
   return (
     <div>
       {label && (
-        <label id={labelId} className="mb-3 block text-xs font-bold uppercase tracking-[0.18em] text-[#5d6a64]">{label}</label>
+        <label id={labelId} className="mb-3 block text-xs font-bold uppercase tracking-[0.18em] text-muted">{label}</label>
       )}
       <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-2">
         {DOG_COLORS.map(color => {
@@ -55,8 +55,8 @@ export default function ColorPicker({ selected, onChange, label = 'Color(s)', id
               onClick={() => toggle(color)}
               className={`flex items-center gap-2 border px-3 py-2 text-xs font-black transition-all ${
                 isSelected
-                  ? 'border-[#c08a3e] bg-[#c08a3e] text-[#13241d]'
-                  : 'border-[#13241d]/15 bg-[#f5f0e8] text-[#5d6a64] hover:border-[#c08a3e] hover:text-[#13241d]'
+                  ? 'border-amber-text bg-amber text-ink'
+                  : 'border-line bg-cream text-muted hover:border-amber-text hover:text-ink'
               }`}
             >
               <span
@@ -69,7 +69,7 @@ export default function ColorPicker({ selected, onChange, label = 'Color(s)', id
         })}
       </div>
       {selected.length === 0 && (
-        <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#9ca3af]">Select all that apply — leave empty to accept all colors</p>
+        <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Select all that apply — leave empty to accept all colors</p>
       )}
     </div>
   )

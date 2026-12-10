@@ -28,6 +28,9 @@
   --color-focus: #14532D;
   --color-deep-text: #E8E1D0;
   --color-kraft: #D9C69C;
+  /* Admin stays dark green: muted text and component lines on #0B140E / #122016 (asserted in palette-contrast.test.ts). */
+  --color-dark-muted: #A9B4A6;
+  --color-dark-line: #6B776D;
 }
 
 @theme inline {
@@ -74,8 +77,13 @@ body {
     outline-color: var(--color-cream);
     box-shadow: none;
   }
+  /* Admin is dark green on purpose, so it has its own ring: the same 3px cream the top bar uses, 2px offset. */
+  .theme-admin :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--color-cream);
+    outline-offset: 2px;
+  }
   /* The film grain is for the dark pages; the cream pages stay clean. */
-  body:has(.theme-cream) .grain-veil { display: none; }
+  body:has(.theme-cream) .grain-veil, body:has(.theme-admin) .grain-veil { display: none; }
 }
 
 /* Direction 3 (printed tags). ONE static grain (warm white specks, alpha 0.7 on its strongest pixel, so dark text

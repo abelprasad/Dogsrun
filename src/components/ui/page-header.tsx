@@ -9,22 +9,21 @@ interface PageHeaderProps {
   variant?: "default" | "overview";
 }
 
+// Cream band with a green rule, the same structure as a public Section header. No grain: dashboards stay flat.
 const STYLES = {
   default: {
-    shell: "bg-[#13241d] pb-12 px-8 pt-8 border-t border-white/5",
-    title: "text-4xl md:text-5xl font-black tracking-tight text-[#c08a3e]",
-    sub: "text-[#f5f0e8]/50 mt-2 text-sm",
+    shell: "border-b-2 border-green bg-band px-5 py-10 sm:px-8 lg:px-12",
+    title: "text-4xl font-black tracking-tight text-green md:text-5xl",
   },
   overview: {
-    shell: "bg-[#13241d] px-5 py-14 sm:px-8 lg:px-12",
-    title: "text-4xl font-black leading-tight tracking-tight text-[#f4b942] sm:text-5xl",
-    sub: "mt-2 text-[#c8d3ce]",
+    shell: "border-b-2 border-green bg-band px-5 py-14 sm:px-8 lg:px-12",
+    title: "text-4xl font-black leading-tight tracking-tight text-green sm:text-5xl",
   },
 } as const;
 
-const EYEBROW = "text-xs uppercase tracking-[0.24em] text-[#c08a3e]/70 mb-3 font-bold";
+const EYEBROW = "mb-3 text-[11px] font-black uppercase tracking-[0.3em] text-green";
 
-// The green dashboard header (eyebrow + title + sub) shared across pages.
+// The dashboard header (eyebrow + title + sub) shared across pages.
 export default function PageHeader({
   eyebrow,
   title,
@@ -42,7 +41,7 @@ export default function PageHeader({
         <div>
           {eyebrow ? <p className={EYEBROW}>{eyebrow}</p> : null}
           <h1 className={styles.title}>{title}</h1>
-          {sub ? <p className={styles.sub}>{sub}</p> : null}
+          {sub ? <p className="mt-2 text-sm font-medium text-ink sm:text-base">{sub}</p> : null}
         </div>
         {actions}
       </div>

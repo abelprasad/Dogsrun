@@ -200,8 +200,8 @@ export default function AdminOrgTable() {
                     <p className="font-black tracking-tight text-[#f8f1e8]">{org.name}</p>
                     <span className={`inline-block px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] ${typeChip(org.type)}`}>{org.type}</span>
                   </div>
-                  <p className="text-sm text-[#f8f1e8]/55">{org.email} · {org.city}, {org.state}</p>
-                  <p className="mt-0.5 text-xs text-[#f8f1e8]/35">Applied {new Date(org.created_at).toLocaleDateString()}</p>
+                  <p className="text-sm text-dark-muted">{org.email} · {org.city}, {org.state}</p>
+                  <p className="mt-0.5 text-xs text-dark-muted">Applied {new Date(org.created_at).toLocaleDateString()}</p>
                 </div>
                 <div className="flex flex-shrink-0 items-center gap-2">
                   {org.tax_doc_url && (
@@ -243,7 +243,7 @@ export default function AdminOrgTable() {
               className={`border px-4 py-1.5 text-xs font-black uppercase tracking-[0.24em] transition-colors ${
                 filter === f
                   ? 'border-[#c08a3e] bg-[#c08a3e] text-[#140a08]'
-                  : 'border-white/15 text-[#f8f1e8]/55 hover:border-[#c08a3e]/60 hover:text-[#f8f1e8]'
+                  : 'border-white/15 text-dark-muted hover:border-[#c08a3e]/60 hover:text-[#f8f1e8]'
               }`}
             >
               {f === 'all' ? `All (${counts.all})` : f === 'shelter' ? `Shelters (${counts.shelter})` : `Rescues (${counts.rescue})`}
@@ -256,13 +256,13 @@ export default function AdminOrgTable() {
             <thead>
               <tr className="border-b border-white/10">
                 {['Org', 'Type', 'Location', 'Email', 'Alerts', 'Joined', 'Approval', 'Active', 'Action'].map(h => (
-                  <th key={h} className="whitespace-nowrap px-4 py-3 text-left text-xs font-black uppercase tracking-[0.24em] text-[#f8f1e8]/45">{h}</th>
+                  <th key={h} className="whitespace-nowrap px-4 py-3 text-left text-xs font-black uppercase tracking-[0.24em] text-dark-muted">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {tableLoading ? (
-                <tr><td colSpan={9} className="px-4 py-12 text-center text-[#f8f1e8]/40">Loading organizations…</td></tr>
+                <tr><td colSpan={9} className="px-4 py-12 text-center text-dark-muted">Loading organizations…</td></tr>
               ) : orgs.length > 0 ? orgs.map((org, i) => {
                 const stats = alertStats[org.id]
                 const dStatus = digestStatus[org.id]
@@ -274,16 +274,16 @@ export default function AdminOrgTable() {
                         {org.type}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-[#f8f1e8]/55">{org.city}, {org.state}</td>
-                    <td className="px-4 py-3 text-[#f8f1e8]/55">{org.email}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-[#f8f1e8]/55">
+                    <td className="whitespace-nowrap px-4 py-3 text-dark-muted">{org.city}, {org.state}</td>
+                    <td className="px-4 py-3 text-dark-muted">{org.email}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-dark-muted">
                       {stats ? (
                         <span>{stats.sent} sent / <span className="font-bold text-[#7ddba3]">{stats.responded} interested</span></span>
                       ) : (
-                        <span className="text-[#f8f1e8]/25">—</span>
+                        <span className="text-dark-muted">—</span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-[#f8f1e8]/35">
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-dark-muted">
                       {org.created_at ? new Date(org.created_at).toLocaleDateString() : '—'}
                     </td>
                     <td className="px-4 py-3">
@@ -292,7 +292,7 @@ export default function AdminOrgTable() {
                           {org.approval_status}
                         </span>
                       ) : (
-                        <span className="text-xs text-[#f8f1e8]/25">—</span>
+                        <span className="text-xs text-dark-muted">—</span>
                       )}
                     </td>
                     <td className="px-4 py-3">
@@ -338,7 +338,7 @@ export default function AdminOrgTable() {
                 )
               }) : (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-[#f8f1e8]/40">No organizations found</td>
+                  <td colSpan={9} className="px-4 py-12 text-center text-dark-muted">No organizations found</td>
                 </tr>
               )}
             </tbody>

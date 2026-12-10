@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useId } from 'react'
 import { US_STATES } from '@/lib/us-states'
+import { inputClass } from '@/components/ui/field'
 
 interface StateMultiSelectProps {
   selected: string[]
@@ -56,16 +57,16 @@ export default function StateMultiSelect({ selected, onChange, label = 'States S
   return (
     <div ref={ref} className="relative">
       {label && (
-        <label htmlFor={inputId} className="mb-2 block text-xs font-bold uppercase tracking-[0.18em] text-[#5d6a64]">{label}</label>
+        <label htmlFor={inputId} className="mb-2 block text-xs font-black uppercase tracking-[0.14em] text-muted">{label}</label>
       )}
 
       {/* Selected tags */}
       {selected.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1">
           {selected.map(state => (
-            <span key={state} className="flex items-center gap-1 border border-[#13241d]/15 bg-[#f5f0e8] px-2 py-1 text-xs font-black text-[#13241d]">
+            <span key={state} className="flex items-center gap-1 border border-line bg-cream px-2 py-1 text-xs font-black text-ink">
               {state}
-              <button type="button" onClick={() => remove(state)} aria-label={`Remove ${state}`} className="text-[#5d6a64] hover:text-red-500 leading-none">x</button>
+              <button type="button" onClick={() => remove(state)} aria-label={`Remove ${state}`} className="text-muted hover:text-rust leading-none">x</button>
             </span>
           ))}
         </div>
@@ -82,12 +83,12 @@ export default function StateMultiSelect({ selected, onChange, label = 'States S
         onChange={e => { setQuery(e.target.value); setOpen(true) }}
         onFocus={() => setOpen(true)}
         placeholder={selected.length === 0 ? 'Type a state (e.g. PA, NY)...' : 'Add another state...'}
-        className="w-full border border-[#13241d]/20 bg-[#fffaf2] px-4 py-3 text-sm text-[#13241d] placeholder-[#5d6a64]/50 transition-all focus:border-[#c08a3e] focus:outline-none focus:ring-1 focus:ring-[#c08a3e]"
+        className={inputClass}
       />
 
       {/* Dropdown */}
       {open && filtered.length > 0 && (
-        <div role="listbox" aria-multiselectable="true" className="absolute z-50 mt-1 w-full border border-[#13241d]/20 bg-[#fffaf2] shadow-lg max-h-48 overflow-y-auto">
+        <div role="listbox" aria-multiselectable="true" className="absolute z-50 mt-1 w-full border-2 border-ink bg-card shadow-lg max-h-48 overflow-y-auto">
           {filtered.map(state => (
             <button
               key={state}
@@ -97,19 +98,19 @@ export default function StateMultiSelect({ selected, onChange, label = 'States S
               onMouseDown={() => toggle(state)}
               className={`w-full px-4 py-2.5 text-left text-sm font-black transition-colors ${
                 selected.includes(state)
-                  ? 'bg-[#c08a3e] text-[#13241d]'
-                  : 'text-[#13241d] hover:bg-[#f5f0e8]'
+                  ? 'bg-amber text-ink'
+                  : 'text-ink hover:bg-cream'
               }`}
             >
               {state}
-              {selected.includes(state) && <span className="ml-2 text-[#13241d]/50">✓</span>}
+              {selected.includes(state) && <span className="ml-2 text-muted">✓</span>}
             </button>
           ))}
         </div>
       )}
 
       {selected.length === 0 && (
-        <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5d6a64]/70">Leave empty for all states</p>
+        <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Leave empty for all states</p>
       )}
     </div>
   )
