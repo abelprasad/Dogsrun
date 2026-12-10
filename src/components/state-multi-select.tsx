@@ -8,9 +8,10 @@ interface StateMultiSelectProps {
   onChange: (states: string[]) => void
   label?: string
   id?: string
+  disabled?: boolean
 }
 
-export default function StateMultiSelect({ selected, onChange, label = 'States Served', id }: StateMultiSelectProps) {
+export default function StateMultiSelect({ selected, onChange, label = 'States Served', id, disabled }: StateMultiSelectProps) {
   const [open, setOpen] = useState(false)
   const fallbackId = useId()
   const inputId = id ?? fallbackId
@@ -65,7 +66,7 @@ export default function StateMultiSelect({ selected, onChange, label = 'States S
           {selected.map(state => (
             <span key={state} className="flex items-center gap-1 border border-[#13241d]/15 bg-[#f5f0e8] px-2 py-1 text-xs font-black text-[#13241d]">
               {state}
-              <button type="button" onClick={() => remove(state)} aria-label={`Remove ${state}`} className="text-[#5d6a64] hover:text-red-500 leading-none">x</button>
+              <button type="button" disabled={disabled} onClick={() => remove(state)} aria-label={`Remove ${state}`} className="text-[#5d6a64] hover:text-red-500 leading-none">x</button>
             </span>
           ))}
         </div>
@@ -78,6 +79,7 @@ export default function StateMultiSelect({ selected, onChange, label = 'States S
         aria-expanded={open}
         aria-autocomplete="list"
         type="text"
+        disabled={disabled}
         value={query}
         onChange={e => { setQuery(e.target.value); setOpen(true) }}
         onFocus={() => setOpen(true)}
@@ -86,7 +88,7 @@ export default function StateMultiSelect({ selected, onChange, label = 'States S
       />
 
       {/* Dropdown */}
-      {open && filtered.length > 0 && (
+      {open && !disabled && filtered.length > 0 && (
         <div role="listbox" aria-multiselectable="true" className="absolute z-50 mt-1 w-full border border-[#13241d]/20 bg-[#fffaf2] shadow-lg max-h-48 overflow-y-auto">
           {filtered.map(state => (
             <button
@@ -108,9 +110,6 @@ export default function StateMultiSelect({ selected, onChange, label = 'States S
         </div>
       )}
 
-      {selected.length === 0 && (
-        <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#5d6a64]/70">Leave empty for all states</p>
-      )}
     </div>
   )
 }
