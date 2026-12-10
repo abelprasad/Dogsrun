@@ -26,7 +26,7 @@ export default function SourceActions({ sourceId, status }: { sourceId: string; 
     <div className="flex flex-col items-end gap-2">
       <button type="button" disabled={busy} onClick={run}
         className={`px-4 py-2 text-xs font-black uppercase tracking-[0.18em] disabled:opacity-50 ${
-          action === 'pause' ? 'border border-white/25 text-[#f8f1e8]/80' : 'bg-[#c08a3e] text-[#140a08]'}`}>
+          action === 'pause' ? 'border border-white/25 text-deep-text' : 'bg-[#c08a3e] text-[#140a08]'}`}>
         {busy ? (action === 'pause' ? 'Pausing…' : 'Resuming…') : action === 'pause' ? 'Pause' : 'Resume'}
       </button>
       {error && <p role="alert" className="max-w-xs text-right text-xs text-[#c98a7a]">{error}</p>}

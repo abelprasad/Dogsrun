@@ -75,22 +75,22 @@ export default function LoginPage() {
         eyebrow="Magic link sent"
         headline={
           <>
-            <span className="block text-[#f8f1e8]">Check your</span>
-            <span className="block text-[#c08a3e]">inbox.</span>
+            <span className="block text-cream">Check your</span>
+            <span className="block text-amber">inbox.</span>
           </>
         }
         copy="One click and you are back in the fight. The link expires soon, so don't let it sit."
         urgentNote="Links expire — move fast"
       >
-        <div className="border border-white/10 bg-white/[0.03] p-10 text-center">
-          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center bg-[#c08a3e]">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-[#140a08]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="border-2 border-ink bg-card p-10 text-center">
+          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center bg-amber">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-on-amber" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
           </div>
-          <p className="font-semibold text-[#f8f1e8]">Magic link sent to</p>
-          <p className="mb-3 mt-1 font-bold text-[#c08a3e] break-all">{email}</p>
-          <p className="text-sm text-[#f8f1e8]/60">Click the link in your email to sign in.</p>
+          <p className="font-semibold text-ink">Magic link sent to</p>
+          <p className="mb-3 mt-1 font-bold text-amber-text break-all">{email}</p>
+          <p className="text-sm text-muted">Click the link in your email to sign in.</p>
         </div>
       </AuthShell>
     )
@@ -103,17 +103,17 @@ export default function LoginPage() {
       eyebrow="Live shelter-to-rescue matching"
       headline={
         <>
-          <span className="block text-[#f8f1e8]">Back to</span>
-          <span className="block text-[#c08a3e]">the rescue.</span>
+          <span className="block text-cream">Back to</span>
+          <span className="block text-amber">the rescue.</span>
           <span className="text-outline block">No time to waste.</span>
         </>
       }
       copy="Sign in to keep matching urgent dogs with the rescues that can save them. While you're away, the clock keeps ticking."
     >
-      <h2 className="text-3xl font-black uppercase tracking-tight text-[#f8f1e8] sm:text-4xl">
+      <h2 className="text-3xl font-black uppercase tracking-tight text-ink sm:text-4xl">
         Welcome back
       </h2>
-      <p className="mt-2 text-sm text-[#f8f1e8]/60">
+      <p className="mt-2 text-sm text-muted">
         Sign in to your shelter or rescue account.
       </p>
 
@@ -135,12 +135,12 @@ export default function LoginPage() {
 
         {mode === 'password' && (
           <div>
-            <div className="flex items-baseline justify-between">
-              <label htmlFor="login-password" className={authLabelClass}>Password</label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="login-password" className={`${authLabelClass} !mb-0`}>Password</label>
               <Button
                 href="/auth/reset-password"
                 variant="link"
-                className="mb-2 text-xs font-bold uppercase tracking-wider"
+                className="text-xs font-bold uppercase tracking-wider"
               >
                 Forgot?
               </Button>
@@ -165,17 +165,17 @@ export default function LoginPage() {
       <div className="mt-6 text-center">
         <button
           onClick={() => { setMode(mode === 'password' ? 'magic' : 'password'); setError(null) }}
-          className="text-xs font-bold uppercase tracking-[0.2em] text-[#f8f1e8]/50 transition hover:text-[#c08a3e]"
+          className="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.2em] text-link underline underline-offset-4 transition hover:text-ink-strong"
         >
           {mode === 'password' ? 'Use magic link instead' : 'Use password instead'}
         </button>
       </div>
 
-      <p className="mt-10 border-t border-white/10 pt-6 text-center text-sm text-[#f8f1e8]/50">
+      <p className="mt-10 border-t-2 border-line pt-6 text-center text-sm text-muted">
         New to DOGSRUN?{' '}
         <Link
           href="/register"
-          className="text-xs font-bold uppercase tracking-[0.2em] text-[#c08a3e] transition hover:text-[#d4a050]"
+          className="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.2em] text-link underline underline-offset-4 transition hover:text-ink-strong"
         >
           Join the mission
         </Link>

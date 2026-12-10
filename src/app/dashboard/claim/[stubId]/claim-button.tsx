@@ -27,15 +27,15 @@ export default function ClaimButton({ stubId, initialStatus }: { stubId: string;
     setBusy(false)
   }
 
-  if (status) return <p role="status" className="text-sm font-semibold text-[#13241d]">{MESSAGES[status] ?? status}</p>
+  if (status) return <p role="status" className="text-sm font-semibold text-ink">{MESSAGES[status] ?? status}</p>
 
   return (
     <div>
       <button type="button" onClick={request} disabled={busy}
-        className="bg-[#c08a3e] px-6 py-3 text-sm font-bold uppercase tracking-widest text-[#13241d] disabled:opacity-50">
+        className="bg-amber px-6 py-3 text-sm font-bold uppercase tracking-widest text-ink disabled:opacity-50">
         {busy ? 'Sending…' : 'Request this claim'}
       </button>
-      {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-rust">{error}</p>}
     </div>
   )
 }

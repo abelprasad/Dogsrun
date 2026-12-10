@@ -19,10 +19,10 @@ const solidBase = (size: ButtonSize) =>
 const variantClasses: Record<ButtonVariant, (size: ButtonSize) => string> = {
   primary: (size) => `${solidBase(size)} bg-amber text-on-amber hover:brightness-95`,
   secondary: (size) =>
-    `${solidBase(size)} border border-[#13241d]/20 bg-[#fff9ef] text-[#13241d] hover:bg-[#13241d] hover:text-[#c08a3e]`,
-  danger: (size) => `${solidBase(size)} bg-red-600 text-white hover:bg-red-700`,
+    `${solidBase(size)} border-2 border-ink bg-card text-ink hover:bg-ink hover:text-amber`,
+  danger: (size) => `${solidBase(size)} bg-rust text-white hover:brightness-95`,
   // Text link in the accent colour. Ignores `size`: callers set text size/weight via className.
-  link: () => "text-[#d95f4b] transition hover:underline disabled:opacity-50",
+  link: () => "inline-flex min-h-11 items-center text-link underline underline-offset-4 transition hover:text-ink-strong disabled:opacity-50",
 };
 
 type ButtonAsButton = ButtonHTMLAttributes<HTMLButtonElement> & {

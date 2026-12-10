@@ -51,7 +51,7 @@ export default async function AdminPage() {
           <h1 className="mt-6 text-[clamp(2.5rem,6vw,5rem)] font-black uppercase leading-[0.88] tracking-tight">
             Command <span className="text-[#c08a3e]">center.</span>
           </h1>
-          <p className="mt-4 text-sm font-bold uppercase tracking-[0.2em] text-[#f8f1e8]/50">
+          <p className="mt-4 text-sm font-bold uppercase tracking-[0.2em] text-dark-muted">
             Organizations, dogs, and network activity
           </p>
         </div>
@@ -60,15 +60,15 @@ export default async function AdminPage() {
       <main className="mx-auto max-w-7xl space-y-10 px-5 py-10 sm:px-10 lg:px-16">
         {/* ── BIG NUMBER STAT BAND ── */}
         <section>
-          <p className="mb-6 text-[11px] font-black uppercase tracking-[0.28em] text-[#f8f1e8]/45">Overview</p>
+          <p className="mb-6 text-[11px] font-black uppercase tracking-[0.28em] text-dark-muted">Overview</p>
           <div className="grid grid-cols-2 gap-px bg-white/10 lg:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label} className={`bg-[#122016] p-7 sm:p-9 ${s.hot ? 'bg-[#a8583f]/15' : ''}`}>
-                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-[#f8f1e8]/45">{s.label}</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-dark-muted">{s.label}</p>
                 <p className={`mt-3 text-6xl font-black tracking-tight sm:text-7xl ${s.tone}`}>
                   {s.value}
                 </p>
-                <p className="mt-2 text-xs font-bold uppercase tracking-[0.18em] text-[#f8f1e8]/40">{s.sub}</p>
+                <p className="mt-2 text-xs font-bold uppercase tracking-[0.18em] text-dark-muted">{s.sub}</p>
               </div>
             ))}
           </div>
@@ -98,7 +98,7 @@ export default async function AdminPage() {
                     <thead>
                       <tr className="border-b border-white/10">
                         {['Dog', 'Rescue', 'Status', 'Date'].map(h => (
-                          <th key={h} className="whitespace-nowrap px-4 py-3 text-left text-xs font-black uppercase tracking-[0.24em] text-[#f8f1e8]/45">{h}</th>
+                          <th key={h} className="whitespace-nowrap px-4 py-3 text-left text-xs font-black uppercase tracking-[0.24em] text-dark-muted">{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -116,25 +116,25 @@ export default async function AdminPage() {
                         <tr key={alert.id} className={`border-b border-white/5 ${i % 2 === 0 ? '' : 'bg-white/[0.02]'}`}>
                           <td className="px-4 py-3 font-bold text-[#f8f1e8]">
                             {alert.dogs?.name ?? '—'}
-                            <span className="font-normal text-[#f8f1e8]/45"> · {alert.dogs?.breed ?? ''}</span>
+                            <span className="font-normal text-dark-muted"> · {alert.dogs?.breed ?? ''}</span>
                           </td>
-                          <td className="px-4 py-3 text-[#f8f1e8]/60">{alert.organizations?.name ?? '—'}</td>
+                          <td className="px-4 py-3 text-dark-muted">{alert.organizations?.name ?? '—'}</td>
                           <td className="px-4 py-3">
                             <span className={`inline-block border px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] ${
                               alert.status === ALERT_STATUS.RESPONDED ? 'border-[#7ddba3]/50 text-[#7ddba3]' :
-                              alert.status === ALERT_STATUS.DECLINED ? 'border-white/15 text-[#f8f1e8]/40' :
+                              alert.status === ALERT_STATUS.DECLINED ? 'border-white/15 text-dark-muted' :
                               'border-[#c08a3e]/40 text-[#c08a3e]'
                             }`}>
                               {alertStatusLabel(alert.status)}
                             </span>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-xs text-[#f8f1e8]/45">
+                          <td className="whitespace-nowrap px-4 py-3 text-xs text-dark-muted">
                             {alert.sent_at ? new Date(alert.sent_at).toLocaleDateString() : '—'}
                           </td>
                         </tr>
                       )) : (
                         <tr>
-                          <td colSpan={4} className="px-4 py-12 text-center text-sm text-[#f8f1e8]/40">No activity yet</td>
+                          <td colSpan={4} className="px-4 py-12 text-center text-sm text-dark-muted">No activity yet</td>
                         </tr>
                       )}
                     </tbody>

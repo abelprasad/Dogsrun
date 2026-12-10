@@ -8,9 +8,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!org) redirect(dashboardPathFor(org, isAdmin))
 
   return (
-    <>
+    <div className="theme-cream flex flex-1 flex-col bg-cream text-ink">
       <TopBar signedIn orgType={org.type} isAdmin={isAdmin} identity={org.name} />
       {children}
-    </>
+    </div>
   )
 }

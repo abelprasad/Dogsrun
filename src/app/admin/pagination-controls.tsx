@@ -20,12 +20,12 @@ export default function PaginationControls({ page, totalPages, total, pageSize, 
     `border px-3 py-1.5 text-xs font-bold uppercase tracking-[0.1em] transition-colors ${
       active
         ? 'border-[#c08a3e] bg-[#c08a3e] text-[#140a08]'
-        : 'border-white/15 text-[#f8f1e8]/55 hover:border-[#c08a3e]/60 hover:text-[#f8f1e8]'
+        : 'border-white/15 text-dark-muted hover:border-[#c08a3e]/60 hover:text-[#f8f1e8]'
     } ${disabled ? 'opacity-40 pointer-events-none' : ''}`
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#f8f1e8]/40">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-dark-muted">
         Page {page} of {totalPages} · {total} total
       </p>
       <div className="flex flex-wrap items-center gap-1">

@@ -7,6 +7,7 @@ import StatusBadge from '@/components/status-badge'
 import { fetchDog, fetchDogAlertsWithRescue } from '@/lib/data/dog-profile'
 import { ALERT_STATUS, alertStatusLabel } from '@/lib/alert-status'
 import { formatAge } from '@/lib/format-age'
+import PageHeader from '@/components/ui/page-header'
 
 export default async function EditDogPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -21,16 +22,12 @@ export default async function EditDogPage({ params }: { params: Promise<{ id: st
   const { data: alerts } = await fetchDogAlertsWithRescue(id)
 
   return (
-    <div className="min-h-screen bg-[#f8f1e8]">
-      <header className="bg-[#13241d] border-b border-[#c08a3e]/30 py-8 px-8 text-[#f8f1e8]">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-[900] tracking-tight mb-1">{dog.name}</h1>
-            <p className="text-[#d8cfc2] text-sm">{dog.breed}{dog.mix ? ' mix' : ''} · {formatAge(dog.age_years)}{dog.sex ? ` · ${dog.sex}` : ''}</p>
-          </div>
-          <StatusBadge status={dog.status || 'available'} euthanasiaDate={dog.euthanasia_date} />
-        </div>
-      </header>
+    <div className="min-h-screen">
+      <PageHeader
+        title={dog.name}
+        sub={`${dog.breed}${dog.mix ? ' mix' : ''} · ${formatAge(dog.age_years)}${dog.sex ? ` · ${dog.sex}` : ''}`}
+        actions={<StatusBadge status={dog.status || 'available'} euthanasiaDate={dog.euthanasia_date} />}
+      />
 
       <main className="max-w-7xl mx-auto py-8 px-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -39,35 +36,35 @@ export default async function EditDogPage({ params }: { params: Promise<{ id: st
           </div>
           <div className="space-y-6">
             {dog.euthanasia_date && <EuthanasiaCountdown euthanasiaDate={dog.euthanasia_date} />}
-            <div className="bg-[#fffaf2] rounded-lg border border-[#13241d]/15 overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#13241d]/10 flex items-center justify-between">
-                <h3 className="text-sm font-[900] text-[#13241d] uppercase tracking-widest">Rescue Alerts</h3>
-                <span className="text-[10px] font-bold bg-[#13241d] text-[#c08a3e] px-2 py-1 border border-[#13241d]/10">
+            <div className="bg-card border-2 border-ink overflow-hidden">
+              <div className="px-5 py-4 border-b border-line/40 flex items-center justify-between">
+                <h3 className="text-sm font-[900] text-ink uppercase tracking-widest">Rescue Alerts</h3>
+                <span className="text-[10px] font-bold bg-ink text-amber px-2 py-1 border border-line/40">
                   {alerts?.length || 0} sent
                 </span>
               </div>
               <ResendAlertsButton dogId={dog.id} />
-              <div className="divide-y divide-[#13241d]/10">
+              <div className="divide-y divide-line/40">
                 {alerts && alerts.length > 0 ? (
                   alerts.map((alert: { id: string; status: string; sent_at: string | null; organizations: { name: string; city: string; state: string } | null }) => (
                     <div key={alert.id} className="px-5 py-4">
                       <div className="flex items-center justify-between mb-1">
-                        <p className="font-bold text-[#13241d] text-sm">{alert.organizations?.name}</p>
+                        <p className="font-bold text-ink text-sm">{alert.organizations?.name}</p>
                         <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded ${
-                          alert.status === ALERT_STATUS.RESPONDED ? 'bg-green-100 text-green-700' :
-                          alert.status === ALERT_STATUS.DECLINED ? 'bg-[#efe7dc] text-[#5d6a64]' :
-                          'bg-[#13241d] text-[#c08a3e]'
+                          alert.status === ALERT_STATUS.RESPONDED ? 'bg-card-alt text-green' :
+                          alert.status === ALERT_STATUS.DECLINED ? 'bg-card-alt text-muted' :
+                          'bg-ink text-amber'
                         }`}>
                           {alertStatusLabel(alert.status)}
                         </span>
                       </div>
-                      <p className="text-xs text-[#5d6a64]">
+                      <p className="text-xs text-muted">
                         {alert.organizations?.city}, {alert.organizations?.state} · {alert.sent_at ? new Date(alert.sent_at).toLocaleDateString() : ''}
                       </p>
                     </div>
                   ))
                 ) : (
-                  <div className="px-5 py-8 text-center text-sm text-[#5d6a64] italic">No alerts sent yet.</div>
+                  <div className="px-5 py-8 text-center text-sm text-muted italic">No alerts sent yet.</div>
                 )}
               </div>
             </div>

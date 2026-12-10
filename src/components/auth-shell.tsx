@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { NETWORK_STATS } from "@/lib/site-content";
+import { inputClass, labelClass } from "@/components/ui/field";
 
 interface AuthShellProps {
   image: string;
@@ -13,20 +14,16 @@ interface AuthShellProps {
   children: ReactNode;
 }
 
-// Dark form input: near-black field, amber focus ring.
-export const authInputClass =
-  "w-full px-4 py-3 border border-white/15 bg-white/[0.04] text-[#f8f1e8] placeholder-[#f8f1e8]/30 text-sm outline-none transition-colors focus:border-[#c08a3e] focus:bg-white/[0.07] focus:ring-1 focus:ring-[#c08a3e]/40";
-
-export const authLabelClass =
-  "block text-[11px] uppercase tracking-[0.24em] font-bold text-[#f8f1e8]/60 mb-2";
-
+// Auth pages use the shared field styles (src/components/ui/field.ts); the old names stay so the pages keep their imports.
+export const authInputClass = inputClass;
+export const authLabelClass = labelClass;
 export const authErrorClass =
-  "p-4 bg-[#a8583f]/10 border border-[#a8583f]/40 text-[#c98a7a] text-sm font-semibold mb-6";
+  "border-2 border-rust bg-card-alt p-4 text-sm font-bold text-rust mb-6";
 
 const networkStats = [...NETWORK_STATS].reverse();
 
-// Split layout for auth pages: mission panel (imagery + massive type) on one
-// side, the form on the other. Collapses to a compact banner + form on mobile.
+// Split layout for auth pages: a green mission panel (photo block, headline, stats) beside a cream form panel.
+// Collapses to a compact banner + form on mobile. No text sits on the photo, and the form side has no texture.
 export default function AuthShell({
   image,
   imageAlt,
@@ -37,46 +34,46 @@ export default function AuthShell({
   children,
 }: AuthShellProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#0b140e] text-[#f8f1e8] lg:flex-row">
+    <div className="theme-cream flex min-h-screen flex-col bg-cream text-ink lg:flex-row">
       {/* ── Mission panel ── */}
-      <aside className="relative flex min-h-[46svh] flex-col justify-end overflow-hidden lg:min-h-screen lg:w-[52%]">
-        <Image
-          src={image}
-          alt={imageAlt}
-          fill
-          className="object-cover object-center"
-          sizes="(min-width: 1024px) 52vw, 100vw"
-          unoptimized
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b140e] via-[#0b140e]/40 to-[#0b140e]/30" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0b140e]/60 via-transparent to-transparent" />
+      <aside className="on-dark flex flex-col border-b-4 border-amber-text bg-ink bg-paws text-deep-text lg:min-h-screen lg:w-[52%] lg:border-b-0 lg:border-r-4">
+        <div className="relative h-44 shrink-0 sm:h-56 lg:h-[34vh]">
+          <Image
+            src={image}
+            alt={imageAlt}
+            fill
+            className="object-cover object-center"
+            sizes="(min-width: 1024px) 52vw, 100vw"
+            unoptimized
+            priority
+          />
+        </div>
 
-        <div className="relative px-6 pb-10 pt-28 sm:px-10 lg:px-14 lg:pb-16">
-          <div className="mb-5 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-[#c08a3e]">
-            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-[#a8583f]" />
+        <div className="flex flex-1 flex-col justify-center px-6 py-10 sm:px-10 lg:px-14 lg:py-14">
+          <div className="mb-5 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.3em] text-amber">
+            <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-rust" />
             {eyebrow}
           </div>
-          <h1 className="text-[clamp(2.6rem,6vw,5.5rem)] font-black uppercase leading-[0.88] tracking-tight">
+          <h1 className="text-[clamp(2.4rem,5vw,4.75rem)] font-black uppercase leading-[0.9] tracking-tight">
             {headline}
           </h1>
-          <p className="mt-6 max-w-md text-base font-medium leading-7 text-[#f8f1e8]/80 sm:text-lg">
+          <p className="mt-6 max-w-md text-base font-medium leading-7 text-deep-text sm:text-lg">
             {copy}
           </p>
           <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             {networkStats.map(([big, small]) => (
               <div key={small}>
-                <p className="text-3xl font-black tracking-tight text-[#c08a3e] lg:text-4xl">
+                <p className="text-3xl font-black tracking-tight text-amber lg:text-4xl">
                   {big}
                 </p>
-                <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.22em] text-[#f8f1e8]/50">
+                <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.22em] text-deep-text">
                   {small}
                 </p>
               </div>
             ))}
           </div>
           {urgentNote && (
-            <p className="animate-urgent-glow mt-8 inline-block border border-[#a8583f]/60 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#c98a7a]">
+            <p className="mt-8 inline-block self-start border-2 border-amber px-3 py-2 text-[11px] font-bold uppercase tracking-[0.22em] text-amber">
               {urgentNote}
             </p>
           )}
@@ -88,7 +85,7 @@ export default function AuthShell({
         <div className="mx-auto w-full max-w-md">
           <Link
             href="/"
-            className="mb-10 inline-block text-xs font-black uppercase tracking-[0.3em] text-[#c08a3e] transition hover:text-[#d4a050]"
+            className="mb-10 inline-flex min-h-11 items-center text-xs font-black uppercase tracking-[0.3em] text-green underline underline-offset-4 transition hover:text-ink-strong"
           >
             DOGSRUN
           </Link>

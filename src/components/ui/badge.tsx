@@ -5,17 +5,17 @@ import type { DogStatus } from "@/lib/dog-status";
 type RiskVariant = "pastDue" | "critical" | "atRisk";
 
 const statusColors: Record<DogStatus | RiskVariant, string> = {
-  available: "bg-[#dbe7d6] text-[#2f5d3a] border border-[#2f5d3a]/20",
-  placed: "bg-[#dbe7d6] text-[#2f5d3a] border border-[#2f5d3a]/20",
-  adopted: "bg-[#dbe7d6] text-[#2f5d3a] border border-[#2f5d3a]/20",
-  urgent: "bg-red-100 text-red-700 border border-red-200",
-  pending: "bg-[#c08a3e]/25 text-[#13241d] border border-[#c08a3e]/40",
-  rescue_requested: "bg-[#13241d] text-[#c08a3e] border border-[#c08a3e]/30",
-  deceased: "bg-[#efe7dc] text-[#5d6a64] border border-[#13241d]/10",
-  transferred: "bg-[#efe7dc] text-[#5d6a64] border border-[#13241d]/10",
-  pastDue: "bg-red-600 text-white font-black",
-  critical: "bg-red-100 text-red-700 border border-red-200 font-black",
-  atRisk: "bg-[#13241d] text-[#c08a3e] border border-[#c08a3e]/30 font-black",
+  available: "bg-card-alt text-green border border-green",
+  placed: "bg-card-alt text-green border border-green",
+  adopted: "bg-card-alt text-green border border-green",
+  urgent: "bg-card-alt text-rust border border-rust",
+  pending: "bg-card-alt text-ink border border-amber-text",
+  rescue_requested: "bg-ink text-amber border border-amber",
+  deceased: "bg-card-alt text-muted border border-line/40",
+  transferred: "bg-card-alt text-muted border border-line/40",
+  pastDue: "bg-rust text-white font-black",
+  critical: "bg-card-alt text-rust border border-rust font-black",
+  atRisk: "bg-ink text-amber border border-amber font-black",
 };
 
 export type BadgeVariant = DogStatus | RiskVariant | "eyebrow";
@@ -25,7 +25,7 @@ const base =
 
 // The bordered gold eyebrow strip used on public page heroes.
 const eyebrowClasses =
-  "inline-flex items-center gap-3 border-y border-[#c08a3e]/30 py-3 text-[11px] font-bold uppercase tracking-[0.28em] text-[#c08a3e]";
+  "inline-flex items-center gap-3 border-y border-amber-text py-3 text-[11px] font-bold uppercase tracking-[0.28em] text-amber-text";
 
 interface BadgeProps {
   variant?: BadgeVariant;

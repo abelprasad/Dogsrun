@@ -8,7 +8,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!isAdmin) redirect(dashboardPathFor(org, false))
 
   return (
-    <div>
+    <div className="theme-admin">
       <TopBar signedIn orgType={org?.type ?? null} isAdmin identity={org?.name ?? user.email ?? null} />
       {children}
     </div>

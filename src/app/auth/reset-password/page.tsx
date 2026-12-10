@@ -39,22 +39,22 @@ export default function ResetPasswordPage() {
         eyebrow="Reset link sent"
         headline={
           <>
-            <span className="block text-[#f8f1e8]">Check your</span>
-            <span className="block text-[#c08a3e]">inbox.</span>
+            <span className="block text-cream">Check your</span>
+            <span className="block text-amber">inbox.</span>
           </>
         }
         copy="Your reset link is on its way. Grab it, set a new password, and get back in the fight."
         urgentNote="Reset links expire — move fast"
       >
-        <div className="border border-white/10 bg-white/[0.03] p-10 text-center">
-          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center bg-[#c08a3e]">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-[#140a08]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="border-2 border-ink bg-card p-10 text-center">
+          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center bg-amber">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-on-amber" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
           </div>
-          <p className="font-semibold text-[#f8f1e8]">Reset link sent to</p>
-          <p className="mb-3 mt-1 font-bold text-[#c08a3e] break-all">{email}</p>
-          <p className="mb-8 text-sm text-[#f8f1e8]/60">
+          <p className="font-semibold text-ink">Reset link sent to</p>
+          <p className="mb-3 mt-1 font-bold text-amber-text break-all">{email}</p>
+          <p className="mb-8 text-sm text-muted">
             Click the link in your email to set a new password.
           </p>
           <Button href="/auth/login" variant="link" className="text-xs font-bold uppercase tracking-[0.2em]">
@@ -72,17 +72,17 @@ export default function ResetPasswordPage() {
       eyebrow="Account recovery"
       headline={
         <>
-          <span className="block text-[#f8f1e8]">Locked out?</span>
-          <span className="block text-[#c08a3e]">Don&apos;t wait.</span>
+          <span className="block text-cream">Locked out?</span>
+          <span className="block text-amber">Don&apos;t wait.</span>
           <span className="text-outline block">Get back in.</span>
         </>
       }
       copy="Losing access shouldn't cost a dog its window. Send a reset link and be back matching in minutes."
     >
-      <h2 className="text-3xl font-black uppercase tracking-tight text-[#f8f1e8] sm:text-4xl">
+      <h2 className="text-3xl font-black uppercase tracking-tight text-ink sm:text-4xl">
         Reset password
       </h2>
-      <p className="mt-2 text-sm text-[#f8f1e8]/60">
+      <p className="mt-2 text-sm text-muted">
         We&apos;ll send a secure reset link to your email.
       </p>
 
@@ -106,10 +106,10 @@ export default function ResetPasswordPage() {
         </Button>
       </form>
 
-      <p className="mt-10 border-t border-white/10 pt-6 text-center">
+      <p className="mt-10 border-t-2 border-line pt-6 text-center">
         <Link
           href="/auth/login"
-          className="text-xs font-bold uppercase tracking-[0.2em] text-[#f8f1e8]/50 transition hover:text-[#c08a3e]"
+          className="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.2em] text-link underline underline-offset-4 transition hover:text-ink-strong"
         >
           Back to Login
         </Link>

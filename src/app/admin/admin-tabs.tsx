@@ -25,7 +25,7 @@ export default function AdminTabs({ tabs }: { tabs: AdminTab[] }) {
               className={`px-5 py-3 text-xs font-black uppercase tracking-[0.2em] transition-colors ${
                 active?.id === tab.id
                   ? 'bg-[#c08a3e] text-[#140a08]'
-                  : 'text-[#f8f1e8]/50 hover:bg-white/5 hover:text-[#f8f1e8]'
+                  : 'text-dark-muted hover:bg-white/5 hover:text-[#f8f1e8]'
               }`}
             >
               {tab.label}

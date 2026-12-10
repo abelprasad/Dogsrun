@@ -10,6 +10,7 @@ import StateMultiSelect from '@/components/state-multi-select';
 import Button from '@/components/ui/button';
 import { AGE_BANDS, SIZE_BANDS, bandOptions } from '@/lib/matching';
 import { SPECIAL_NEEDS } from '@/lib/special-needs';
+import { inputClass, labelClass } from '@/components/ui/field'
 import { allStatesWarning, validateCriteriaStates } from '@/lib/criteria-validation';
 
 interface RescueCriteria {
@@ -35,8 +36,6 @@ interface CriteriaFormProps {
   availableDogCount?: number | null;
 }
 
-const inputClass = "w-full border border-[#13241d]/20 bg-[#fffaf2] px-4 py-3 text-sm text-[#13241d] placeholder-[#5d6a64]/50 transition-all focus:border-[#c08a3e] focus:outline-none focus:ring-1 focus:ring-[#c08a3e]"
-const labelClass = "mb-2 block text-xs font-bold uppercase tracking-[0.18em] text-[#5d6a64]"
 
 const AGE_RANGES = bandOptions(AGE_BANDS, { one: 'yr', many: 'yrs' })
 const SIZE_CLASSES = bandOptions(SIZE_BANDS, { one: 'lb', many: 'lbs', openBelow: true })
@@ -113,18 +112,18 @@ export default function CriteriaForm({ initialCriteria, availableDogCount = null
       : 'All sizes'
 
     return (
-      <div className="border border-[#13241d]/10 bg-[#fff9ef]">
-        <div className="flex items-center justify-between px-8 py-4 border-b border-[#13241d]/10">
+      <div className="border border-line/40 bg-card">
+        <div className="flex items-center justify-between px-8 py-4 border-b border-line/40">
           <div className="flex items-center gap-2">
-            <div className="h-2 w-2 rounded-full bg-green-500" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#7a877f]">Active</span>
+            <div className="h-2 w-2 rounded-full bg-green" />
+            <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-hint">Active</span>
           </div>
           <Button variant="link" onClick={() => setIsEditing(true)} className="text-xs font-black uppercase tracking-[0.18em]">
             Edit Criteria
           </Button>
         </div>
 
-        <div className="grid grid-cols-2 divide-x divide-y divide-[#13241d]/10 md:grid-cols-4">
+        <div className="grid grid-cols-2 divide-x divide-y divide-line/40 md:grid-cols-4">
           {[
             { label: 'Breeds', value: initialCriteria.breeds?.join(', ') || 'All' },
             { label: 'Colors', value: initialCriteria.colors?.join(', ') || 'All' },
@@ -144,8 +143,8 @@ export default function CriteriaForm({ initialCriteria, availableDogCount = null
             },
           ].map(({ label, value }) => (
             <div key={label} className="p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#7a877f]">{label}</p>
-              <p className="mt-1 text-sm font-black text-[#13241d] capitalize leading-6">{value}</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-hint">{label}</p>
+              <p className="mt-1 text-sm font-black text-ink capitalize leading-6">{value}</p>
             </div>
           ))}
         </div>
@@ -155,18 +154,18 @@ export default function CriteriaForm({ initialCriteria, availableDogCount = null
 
   // Edit mode
   return (
-    <form onSubmit={handleSubmit} className="border border-[#13241d]/10 bg-[#fff9ef] p-8 space-y-8">
+    <form onSubmit={handleSubmit} className="border border-line/40 bg-card p-8 space-y-8">
 
       {/* Breeds */}
       <div>
-        <label htmlFor="criteria-breeds" className={labelClass}>Breeds <span className="normal-case font-normal tracking-normal text-[#5d6a64]/70">— leave empty to match all</span></label>
+        <label htmlFor="criteria-breeds" className={labelClass}>Breeds <span className="normal-case font-normal tracking-normal text-muted">— leave empty to match all</span></label>
         <div className="flex gap-2 mb-3">
           <BreedSelect id="criteria-breeds" value={breedInput} onChange={setBreedInput} placeholder="Search or type a breed..." className="flex-1" />
           <button
             type="button"
             onClick={() => addBreed(breedInput)}
             disabled={!breedInput.trim()}
-            className="bg-[#c08a3e] px-5 text-sm font-black uppercase tracking-[0.16em] text-[#1a2e1a] transition hover:bg-[#d4a050] disabled:opacity-40"
+            className="min-h-12 border-2 border-ink bg-amber px-5 text-sm font-black uppercase tracking-[0.16em] text-on-amber transition hover:brightness-95 disabled:cursor-not-allowed disabled:border-line disabled:bg-card-alt disabled:text-muted"
           >
             Add
           </button>
@@ -174,9 +173,9 @@ export default function CriteriaForm({ initialCriteria, availableDogCount = null
         {form.breeds.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {form.breeds.map(breed => (
-              <span key={breed} className="flex items-center gap-1 border border-[#13241d]/15 bg-[#f5f0e8] px-3 py-1.5 text-xs font-black text-[#13241d]">
+              <span key={breed} className="flex items-center gap-1 border border-line bg-cream px-3 py-1.5 text-xs font-black text-ink">
                 {breed}
-                <button type="button" onClick={() => removeBreed(breed)} className="ml-1 text-[#5d6a64] hover:text-red-500">x</button>
+                <button type="button" onClick={() => removeBreed(breed)} className="ml-1 text-muted hover:text-rust">x</button>
               </span>
             ))}
           </div>
@@ -193,7 +192,7 @@ export default function CriteriaForm({ initialCriteria, availableDogCount = null
 
       {/* Age Ranges */}
       <div>
-        <label id="criteria-age-ranges-label" className={labelClass}>Age ranges <span className="normal-case font-normal tracking-normal text-[#5d6a64]/70">— leave empty to accept all ages</span></label>
+        <label id="criteria-age-ranges-label" className={labelClass}>Age ranges <span className="normal-case font-normal tracking-normal text-muted">— leave empty to accept all ages</span></label>
         <div role="group" aria-labelledby="criteria-age-ranges-label" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {AGE_RANGES.map(({ value, label, sub }) => {
             const selected = form.age_ranges.includes(value)
@@ -204,12 +203,12 @@ export default function CriteriaForm({ initialCriteria, availableDogCount = null
                 onClick={() => setForm(f => ({ ...f, age_ranges: toggleItem(f.age_ranges, value) }))}
                 className={`flex flex-col items-center gap-0.5 border p-4 transition-all ${
                   selected
-                    ? 'border-[#c08a3e] bg-[#c08a3e]/10 text-[#13241d]'
-                    : 'border-[#13241d]/10 bg-[#f5f0e8] text-[#5d6a64] hover:border-[#c08a3e]/50'
+                    ? 'border-amber-text bg-card-alt text-ink'
+                    : 'border-line/40 bg-cream text-muted hover:border-amber-text'
                 }`}
               >
-                <span className="text-sm font-black text-[#13241d]">{label}</span>
-                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#5d6a64]">{sub}</span>
+                <span className="text-sm font-black text-ink">{label}</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted">{sub}</span>
               </button>
             )
           })}
@@ -218,7 +217,7 @@ export default function CriteriaForm({ initialCriteria, availableDogCount = null
 
       {/* Size Classes */}
       <div>
-        <label id="criteria-size-classes-label" className={labelClass}>Size classes <span className="normal-case font-normal tracking-normal text-[#5d6a64]/70">— leave empty to accept all sizes</span></label>
+        <label id="criteria-size-classes-label" className={labelClass}>Size classes <span className="normal-case font-normal tracking-normal text-muted">— leave empty to accept all sizes</span></label>
         <div role="group" aria-labelledby="criteria-size-classes-label" className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {SIZE_CLASSES.map(({ value, label, sub }) => {
             const selected = form.size_classes.includes(value)
@@ -229,12 +228,12 @@ export default function CriteriaForm({ initialCriteria, availableDogCount = null
                 onClick={() => setForm(f => ({ ...f, size_classes: toggleItem(f.size_classes, value) }))}
                 className={`flex flex-col items-center gap-0.5 border p-4 transition-all ${
                   selected
-                    ? 'border-[#c08a3e] bg-[#c08a3e]/10 text-[#13241d]'
-                    : 'border-[#13241d]/10 bg-[#f5f0e8] text-[#5d6a64] hover:border-[#c08a3e]/50'
+                    ? 'border-amber-text bg-card-alt text-ink'
+                    : 'border-line/40 bg-cream text-muted hover:border-amber-text'
                 }`}
               >
-                <span className="text-sm font-black text-[#13241d]">{label}</span>
-                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#5d6a64]">{sub}</span>
+                <span className="text-sm font-black text-ink">{label}</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted">{sub}</span>
               </button>
             )
           })}
@@ -287,9 +286,9 @@ export default function CriteriaForm({ initialCriteria, availableDogCount = null
           type="checkbox"
           checked={form.accepts_mixes}
           onChange={e => setForm({ ...form, accepts_mixes: e.target.checked })}
-          className="h-4 w-4 border-[#13241d]/20 text-[#c08a3e] focus:ring-[#c08a3e]"
+          className="h-4 w-4 border-line text-amber-text "
         />
-        <span className="text-sm font-black text-[#13241d]">Accept mixed breeds</span>
+        <span className="text-sm font-black text-ink">Accept mixed breeds</span>
       </label>
 
       {/* Special needs */}
@@ -297,21 +296,21 @@ export default function CriteriaForm({ initialCriteria, availableDogCount = null
         <label id="criteria-special-needs-label" className={labelClass}>Special needs we accept <span className="normal-case font-normal tracking-normal text-[#5d6a64]/70">— tick none to skip every special-needs dog</span></label>
         <div role="group" aria-labelledby="criteria-special-needs-label" className="grid grid-cols-2 gap-3">
           {SPECIAL_NEEDS.map(({ acceptsKey: key, label }) => (
-            <label key={key} className={`flex cursor-pointer items-center gap-3 border p-4 transition-all ${form[key as keyof typeof form] ? 'border-[#c08a3e] bg-[#c08a3e]/10' : 'border-[#13241d]/10 bg-[#f5f0e8] hover:border-[#c08a3e]/50'}`}>
+            <label key={key} className={`flex cursor-pointer items-center gap-3 border p-4 transition-all ${form[key as keyof typeof form] ? 'border-amber-text bg-card-alt' : 'border-line/40 bg-cream hover:border-amber-text'}`}>
               <input
                 type="checkbox"
                 checked={form[key as keyof typeof form] as boolean}
                 onChange={e => setForm({ ...form, [key]: e.target.checked })}
-                className="h-4 w-4 border-[#13241d]/20 text-[#c08a3e] focus:ring-[#c08a3e]"
+                className="h-4 w-4 border-line text-amber-text "
               />
-              <span className="text-sm font-black text-[#13241d]">{label}</span>
+              <span className="text-sm font-black text-ink">{label}</span>
             </label>
           ))}
         </div>
       </div>
 
       {/* Actions */}
-      <div className="flex gap-3 border-t border-[#13241d]/10 pt-6">
+      <div className="flex gap-3 border-t border-line/40 pt-6">
         <Button type="submit" disabled={loading} className="flex-1">
           {loading ? 'Saving...' : 'Save criteria'}
         </Button>

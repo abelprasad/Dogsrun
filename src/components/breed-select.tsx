@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { inputClass } from '@/components/ui/field'
 
 const COMMON_BREEDS = [
   // Sporting
@@ -125,10 +126,10 @@ export default function BreedSelect({ value, onChange, placeholder = 'Search bre
         onChange={handleInputChange}
         onFocus={() => setOpen(true)}
         placeholder={placeholder}
-        className={`w-full border bg-[#fffaf2] px-4 py-3 text-sm ${invalid ? 'border-red-600' : 'border-[#13241d]/20'}  text-[#13241d] placeholder-[#5d6a64]/50 transition-all focus:border-[#c08a3e] focus:outline-none focus:ring-1 focus:ring-[#c08a3e]`}
+        className={invalid ? inputClass.replace('border-input-line', 'border-rust') : inputClass}
       />
       {open && (
-        <div role="listbox" className="absolute z-50 mt-1 w-full border border-[#13241d]/20 bg-[#fffaf2] shadow-lg max-h-56 overflow-y-auto">
+        <div role="listbox" className="absolute z-50 mt-1 w-full border-2 border-ink bg-card shadow-lg max-h-56 overflow-y-auto">
           {filtered.length > 0 ? (
             filtered.map(breed => (
               <button
@@ -137,14 +138,14 @@ export default function BreedSelect({ value, onChange, placeholder = 'Search bre
                 role="option"
                 aria-selected={query === breed}
                 onMouseDown={() => handleSelect(breed)}
-                className="w-full px-4 py-2.5 text-left text-sm font-black text-[#13241d] transition-colors hover:bg-[#f5f0e8]"
+                className="w-full px-4 py-2.5 text-left text-sm font-black text-ink transition-colors hover:bg-cream"
               >
                 {breed}
               </button>
             ))
           ) : (
-            <div className="px-4 py-2.5 text-sm text-[#5d6a64]">
-              No match — press Enter to use <span className="font-black text-[#13241d]">&ldquo;{query}&rdquo;</span>
+            <div className="px-4 py-2.5 text-sm text-muted">
+              No match — press Enter to use <span className="font-black text-ink">&ldquo;{query}&rdquo;</span>
             </div>
           )}
         </div>

@@ -36,7 +36,7 @@ export default async function DashboardPage() {
     .limit(6)
 
   return (
-    <div className="min-h-screen bg-[#f5f0e8] text-[#13241d]">
+    <div className="min-h-screen bg-cream text-ink">
       <PageHeader
         title={org.name}
         sub="Manage your dogs and track rescue interest."
@@ -45,12 +45,12 @@ export default async function DashboardPage() {
 
       <main className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-12">
         {/* Stat cards */}
-        <div className="mb-10 grid grid-cols-2 gap-px bg-[#13241d]/15 md:grid-cols-4">
+        <div className="mb-10 grid grid-cols-2 gap-px bg-line/40 md:grid-cols-4">
           {[
-            { label: 'Total Dogs', value: total ?? 0, color: 'bg-[#fff9ef]', textColor: 'text-[#13241d]', labelColor: 'text-[#7a877f]' },
-            { label: 'Available', value: available ?? 0, color: 'bg-[#fff9ef]', textColor: 'text-[#13241d]', labelColor: 'text-[#7a877f]' },
-            { label: 'Urgent', value: urgent ?? 0, color: 'bg-red-50', textColor: 'text-red-600', labelColor: 'text-red-400' },
-            { label: 'Placed / Adopted', value: placed ?? 0, color: 'bg-[#dcfce7]', textColor: 'text-green-700', labelColor: 'text-green-600' },
+            { label: 'Total Dogs', value: total ?? 0, color: 'bg-card', textColor: 'text-ink', labelColor: 'text-hint' },
+            { label: 'Available', value: available ?? 0, color: 'bg-card', textColor: 'text-ink', labelColor: 'text-hint' },
+            { label: 'Urgent', value: urgent ?? 0, color: 'bg-card-alt', textColor: 'text-rust', labelColor: 'text-rust' },
+            { label: 'Placed / Adopted', value: placed ?? 0, color: 'bg-card-alt', textColor: 'text-green', labelColor: 'text-green' },
           ].map(({ label, value, color, textColor, labelColor }) => (
             <div key={label} className={`${color} p-6`}>
               <p className={`text-[10px] font-bold uppercase tracking-[0.22em] mb-2 ${labelColor}`}>{label}</p>
@@ -60,8 +60,8 @@ export default async function DashboardPage() {
         </div>
 
         {/* Recent dogs */}
-        <div className="mb-6 flex items-center justify-between border-y border-[#13241d]/10 py-4">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#436154]">Recent Dogs</p>
+        <div className="mb-6 flex items-center justify-between border-y border-line/40 py-4">
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-muted">Recent Dogs</p>
           <Button variant="link" href="/dashboard/dogs" className="text-xs font-bold uppercase tracking-[0.18em]">
             Manage all dogs →
           </Button>
@@ -70,34 +70,34 @@ export default async function DashboardPage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {recentDogs && recentDogs.length > 0 ? (
             recentDogs.map((dog) => (
-              <div key={dog.id} className="flex flex-col overflow-hidden bg-[#fff9ef] outline outline-1 outline-[#13241d]/10">
-                <div className="relative h-36 bg-[#dce8dd] overflow-hidden">
+              <div key={dog.id} className="flex flex-col overflow-hidden bg-card border-2 border-ink">
+                <div className="relative h-36 bg-card-alt overflow-hidden">
                   {dog.photo_url ? (
                     <Image src={dog.photo_url} alt={dog.name} fill className="object-cover" unoptimized />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-3xl font-black text-[#f4b942]">
+                    <div className="flex h-full w-full items-center justify-center text-3xl font-black text-amber-text">
                       {dog.name?.[0]}
                     </div>
                   )}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-start justify-between mb-1">
-                    <h2 className="text-base font-black text-[#13241d]">{dog.name}</h2>
+                    <h2 className="text-base font-black text-ink">{dog.name}</h2>
                     <StatusBadge status={dog.status || 'available'} euthanasiaDate={dog.euthanasia_date} />
                   </div>
-                  <p className="text-xs text-[#5d6a64] mb-2">{dog.breed || 'Unknown breed'} · {formatAge(dog.age_years, 'short')}</p>
+                  <p className="text-xs text-muted mb-2">{dog.breed || 'Unknown breed'} · {formatAge(dog.age_years, 'short')}</p>
                   {(() => {
                     const interested = (dog.alerts || []).filter((a: { status: string }) => a.status === ALERT_STATUS.RESPONDED).length
                     return interested > 0 ? (
-                      <p className="text-xs font-black text-green-600">{interested} rescue{interested !== 1 ? 's' : ''} interested</p>
+                      <p className="text-xs font-black text-green">{interested} rescue{interested !== 1 ? 's' : ''} interested</p>
                     ) : null
                   })()}
                 </div>
               </div>
             ))
           ) : (
-            <div className="col-span-full border border-dashed border-[#13241d]/20 bg-[#fff9ef] px-6 py-20 text-center">
-              <p className="text-[#5d6a64] mb-4">No dogs listed yet.</p>
+            <div className="col-span-full border border-dashed border-line bg-card px-6 py-20 text-center">
+              <p className="text-muted mb-4">No dogs listed yet.</p>
               <Button variant="link" href="/dashboard/dogs/new" className="text-sm font-black uppercase tracking-widest">
                 Add your first dog
               </Button>

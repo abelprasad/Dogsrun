@@ -29,7 +29,7 @@ export default function ClaimActions({ claimId }: { claimId: string }) {
           {busy === 'approve' ? 'Approving…' : 'Approve'}
         </button>
         <button type="button" disabled={busy !== null} onClick={() => decide('reject')}
-          className="border border-white/25 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-[#f8f1e8]/80 disabled:opacity-50">
+          className="border border-white/25 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-deep-text disabled:opacity-50">
           {busy === 'reject' ? 'Rejecting…' : 'Reject'}
         </button>
       </div>

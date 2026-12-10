@@ -34,7 +34,7 @@ export default async function MyDogsPage({ searchParams }: { searchParams: Promi
   const totalPages = Math.ceil((count || 0) / PAGE_SIZE)
 
   return (
-    <div className="min-h-screen bg-[#f5f0e8]">
+    <div className="min-h-screen bg-cream">
       <PageHeader
         eyebrow="Shelter"
         title="My Dogs"
@@ -46,31 +46,31 @@ export default async function MyDogsPage({ searchParams }: { searchParams: Promi
         {dogs && dogs.length > 0 ? (
           <div className="space-y-3">
             {dogs.map((dog) => (
-              <div key={dog.id} className="bg-[#fff9ef] outline outline-1 outline-[#13241d]/10 flex items-center gap-5 px-5 py-4">
-                <div className="w-16 h-16 overflow-hidden bg-[#13241d] flex-shrink-0 relative">
+              <div key={dog.id} className="bg-card border-2 border-ink flex items-center gap-5 px-5 py-4">
+                <div className="w-16 h-16 overflow-hidden bg-ink flex-shrink-0 relative">
                   {dog.photo_url ? (
                     <Image src={dog.photo_url} alt={dog.name} fill className="object-cover" unoptimized />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-2xl font-black text-[#c08a3e]">
+                    <div className="w-full h-full flex items-center justify-center text-2xl font-black text-amber">
                       {dog.name?.[0]}
                     </div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 mb-1">
-                    <h2 className="font-black text-[#13241d] text-base">{dog.name}</h2>
+                    <h2 className="font-black text-ink text-base">{dog.name}</h2>
                     <StatusBadge status={dog.status || 'available'} euthanasiaDate={dog.euthanasia_date} />
                     {hasSpecialNeeds(dog) && (
-                      <span className="text-[10px] font-black uppercase tracking-[0.24em] text-[#d95f4b] bg-red-50 px-2 py-0.5">Special Needs</span>
+                      <span className="text-[10px] font-black uppercase tracking-[0.24em] text-rust bg-card-alt px-2 py-0.5">Special Needs</span>
                     )}
                   </div>
-                  <p className="text-sm text-[#5d6a64]">
+                  <p className="text-sm text-muted">
                     {dog.breed || 'Unknown breed'}{dog.mix ? ' mix' : ''} · {formatAge(dog.age_years, 'short')}{dog.sex ? ` · ${dog.sex}` : ''}{dog.weight_lbs ? ` · ${dog.weight_lbs} lbs` : ''}
                   </p>
                   {(() => {
                     const interested = (dog.alerts || []).filter((a: {status: string}) => a.status === ALERT_STATUS.RESPONDED).length
                     return interested > 0 ? (
-                      <p className="text-xs font-bold text-green-700 mt-0.5">{interested} rescue{interested !== 1 ? 's' : ''} interested</p>
+                      <p className="text-xs font-bold text-green mt-0.5">{interested} rescue{interested !== 1 ? 's' : ''} interested</p>
                     ) : null
                   })()}
                 </div>
@@ -79,9 +79,9 @@ export default async function MyDogsPage({ searchParams }: { searchParams: Promi
             ))}
           </div>
         ) : (
-          <div className="py-24 bg-[#fff9ef] outline outline-1 outline-[#13241d]/10 text-center">
-            <p className="text-xs uppercase tracking-[0.24em] font-bold text-[#5d6a64] mb-4">No Dogs Yet</p>
-            <Link href="/dashboard/dogs/new" className="text-xs uppercase tracking-[0.24em] font-bold text-[#13241d] hover:text-[#c08a3e] transition-colors">Add your first dog →</Link>
+          <div className="py-24 bg-card border-2 border-ink text-center">
+            <p className="text-xs uppercase tracking-[0.24em] font-bold text-muted mb-4">No Dogs Yet</p>
+            <Link href="/dashboard/dogs/new" className="text-xs uppercase tracking-[0.24em] font-bold text-ink hover:text-amber-text transition-colors">Add your first dog →</Link>
           </div>
         )}
 
@@ -90,7 +90,7 @@ export default async function MyDogsPage({ searchParams }: { searchParams: Promi
           totalPages={totalPages}
           getHref={(p) => `/dashboard/dogs?page=${p}`}
           summary={<>Page {page} of {totalPages} · {count} dogs</>}
-          className="flex items-center justify-between mt-8 pt-6 border-t border-[#13241d]/10"
+          className="flex items-center justify-between mt-8 pt-6 border-t border-line/40"
         />
       </main>
     </div>

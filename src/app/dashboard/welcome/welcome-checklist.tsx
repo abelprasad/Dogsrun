@@ -114,13 +114,13 @@ export default function WelcomeChecklist({
     <div className="max-w-2xl">
       {/* Progress */}
       <div className="flex items-center gap-4 mb-8">
-        <div className="flex-1 h-2 bg-[#13241d]/10 overflow-hidden">
+        <div className="flex-1 h-2 bg-line/40 overflow-hidden">
           <div
-            className="h-full bg-[#c08a3e] transition-all duration-500"
+            className="h-full bg-amber transition-all duration-500"
             style={{ width: `${(completedCount / steps.length) * 100}%` }}
           />
         </div>
-        <span className="text-sm font-bold text-[#5d6a64] whitespace-nowrap">
+        <span className="text-sm font-bold text-muted whitespace-nowrap">
           {completedCount} / {steps.length} done
         </span>
       </div>
@@ -130,17 +130,17 @@ export default function WelcomeChecklist({
         {steps.map((step, i) => (
           <div
             key={step.id}
-            className={`flex gap-5 p-6 rounded-lg border transition-all ${
+            className={`flex gap-5 p-6 border-2 transition-all ${
               step.done
-                ? 'bg-[#efe7dc] border-[#13241d]/10 opacity-70'
-                : 'bg-[#fffaf2] border-[#13241d]/15'
+                ? 'bg-card-alt border-line/40'
+                : 'bg-card border-line'
             }`}
           >
             {/* Number / check */}
             <div className={`w-8 h-8 flex items-center justify-center flex-shrink-0 text-sm font-bold ${
               step.done
-                ? 'bg-[#dbe7d6] text-[#2f5d3a]'
-                : 'bg-[#13241d] text-[#c08a3e]'
+                ? 'bg-card-alt text-green'
+                : 'bg-ink text-amber'
             }`}>
               {step.done ? (
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -152,14 +152,14 @@ export default function WelcomeChecklist({
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className={`font-bold mb-1 ${step.done ? 'text-[#5d6a64] line-through' : 'text-[#13241d]'}`}>
+              <p className={`font-bold mb-1 ${step.done ? 'text-muted line-through' : 'text-ink'}`}>
                 {step.label}
               </p>
-              <p className="text-sm text-[#5d6a64] mb-3">{step.description}</p>
+              <p className="text-sm text-muted mb-3">{step.description}</p>
               {!step.done && step.href && step.cta && (
                 <Link
                   href={step.href}
-                  className="inline-block px-4 py-1.5 bg-[#13241d] text-[#f8f1e8] text-xs font-bold hover:bg-[#1f332a] transition-colors"
+                  className="inline-block px-4 py-1.5 bg-ink text-cream text-xs font-bold hover:bg-ink-strong transition-colors"
                 >
                   {step.cta} →
                 </Link>
@@ -173,13 +173,13 @@ export default function WelcomeChecklist({
       <div className="flex items-center gap-4">
         <Link
           href={dashboardHref}
-          className="inline-block bg-[#c08a3e] text-[#13241d] font-semibold px-5 py-2.5 hover:bg-[#e3a72c] transition-colors"
+          className="inline-block bg-amber text-ink font-semibold px-5 py-2.5 hover:brightness-95 transition-colors"
         >
           Go to Dashboard
         </Link>
         <button
           onClick={dismiss}
-          className="text-sm text-[#5d6a64] hover:text-[#13241d] transition-colors"
+          className="text-sm text-muted hover:text-ink transition-colors"
         >
           Don&apos;t show this again
         </button>

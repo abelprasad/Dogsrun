@@ -21,7 +21,7 @@ export default async function CriteriaPage() {
   const { count } = await supabaseAdmin.from('public_dogs').select('id', { count: 'exact', head: true }).eq('status', 'available')
 
   return (
-    <div className="min-h-screen bg-[#f5f0e8]">
+    <div className="min-h-screen bg-cream">
       {/* Header */}
       <PageHeader
         eyebrow="Rescue Portal"
@@ -32,8 +32,8 @@ export default async function CriteriaPage() {
       <main className="max-w-4xl mx-auto py-10 px-8">
         <CriteriaForm initialCriteria={criteria} availableDogCount={count} />
         {!criteria && (
-          <p className="mt-8 text-center text-xs text-[#5d6a64] uppercase tracking-[0.24em] font-bold">
-            Need help? Contact <Link href={`mailto:${ADMIN_EMAIL}`} className="text-[#13241d] hover:text-[#c08a3e] transition-colors">{ADMIN_EMAIL}</Link>
+          <p className="mt-8 text-center text-xs text-muted uppercase tracking-[0.24em] font-bold">
+            Need help? Contact <Link href={`mailto:${ADMIN_EMAIL}`} className="text-ink hover:text-amber-text transition-colors">{ADMIN_EMAIL}</Link>
           </p>
         )}
       </main>

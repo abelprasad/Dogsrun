@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { requireAuthContext, dashboardPathFor } from '@/lib/auth-context'
 import WelcomeChecklist from './welcome-checklist'
+import PageHeader from '@/components/ui/page-header'
 
 export default async function WelcomePage() {
   const { supabase, org, isAdmin } = await requireAuthContext()
@@ -32,14 +33,8 @@ export default async function WelcomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8f1e8]">
-      <header className="bg-[#13241d] border-b border-[#c08a3e]/30 py-12 px-8 text-[#f8f1e8]">
-        <div className="max-w-7xl mx-auto">
-          <p className="text-xs font-bold text-[#c08a3e] uppercase tracking-widest mb-3">Getting started</p>
-          <h1 className="text-4xl md:text-5xl font-[900] tracking-tight mb-2">Welcome to DOGSRUN</h1>
-          <p className="text-[#d8cfc2]">Follow the steps below to get your organization set up.</p>
-        </div>
-      </header>
+    <div className="min-h-screen">
+      <PageHeader eyebrow="Getting started" title="Welcome to DOGSRUN" sub="Follow the steps below to get your organization set up." />
 
       <main className="max-w-7xl mx-auto py-12 px-8">
         <WelcomeChecklist
