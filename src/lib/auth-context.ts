@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { createSupabaseServerClient } from './supabase-server'
 
 export interface AuthOrg {
@@ -9,9 +10,33 @@ export interface AuthOrg {
   approval_status: string
 }
 
+const STALE_REFRESH_CODES = ['refresh_token_not_found', 'refresh_token_already_used']
+
+function isStaleSessionError(err: unknown) {
+  const e = err as { code?: string; message?: string } | null
+  return !!e && (
+    STALE_REFRESH_CODES.includes(e.code ?? '') ||
+    /invalid refresh token/i.test(e.message ?? '')
+  )
+}
+
+// A revoked/old session cookie means "signed out", not a crash. Any other auth error still throws.
+export async function getSessionUser(supabase: SupabaseClient) {
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser()
+    if (error && isStaleSessionError(error)) throw error
+    return user
+  } catch (err) {
+    if (!isStaleSessionError(err)) throw err
+    // Drops the dead cookie where the client can write cookies; a no-op in Server Components.
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
+    return null
+  }
+}
+
 export async function getAuthContext() {
   const supabase = await createSupabaseServerClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser(supabase)
 
   if (!user) {
     return { supabase, user: null, org: null, isAdmin: false }
@@ -65,7 +90,7 @@ export function dashboardPathFor(org: AuthOrg | null, isAdmin: boolean) {
 
 export async function getAdminUser() {
   const supabase = await createSupabaseServerClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser(supabase)
   if (!user) return { user: null, isAdmin: false }
 
   const { data: admin, error } = await supabase
