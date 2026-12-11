@@ -6,12 +6,6 @@ Shelters list dogs on intake. DOGSRUN automatically matches them against rescue 
 
 **Live:** https://dogsrun.org
 
-## Screenshots
-
-![Homepage](.github/screenshots/homepage.png)
-
-![About page](.github/screenshots/about.png)
-
 ## Tech Stack
 
 | Layer | Tool |
@@ -68,20 +62,26 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full development workflow, bran
 ```
 src/
 ├── app/
-│   ├── (public)/       # Marketing pages: home, about, faq, contact, browse
+│   ├── (public)/       # Public pages: home, dogs, about, faq, contact, merch, register, privacy, terms
 │   ├── dashboard/      # Shelter + rescue portals (authenticated)
 │   ├── admin/          # Admin panel (admins only)
 │   ├── api/            # API routes: alerts, matching, auth, admin
 │   └── auth/           # Login, register, password reset
 ├── components/
 │   ├── ui/             # Shared UI primitives (buttons, cards, dialogs)
-│   └── ...             # Feature components (navbar, dog cards, forms)
+│   ├── top-bar.tsx     # The one shared top bar (public, dashboard, admin)
+│   └── ...             # Feature components (dog cards, forms)
 ├── lib/
 │   ├── matching.ts     # Core rescue-matching engine
+│   ├── areas.ts        # Which areas (public/dashboard/admin) a visitor may enter
+│   ├── criteria-validation.ts # Rescue criteria rules (used by /api/criteria/save)
+│   ├── scraping/       # Shelter source adapters, sync, registry, waves
 │   ├── urgency.ts      # Euthanasia countdown + urgency helpers
 │   ├── email.ts        # Resend templates
 │   ├── ratelimit.ts    # Upstash-backed rate limiting
 │   └── supabaseAdmin.ts # Privileged Supabase client
+supabase/               # Migrations + pgTAP tests (local stack)
+scripts/                # Scrape/sync CLIs
 tests/
 ├── e2e.spec.ts         # Playwright end-to-end suite
 └── api-security.spec.ts # API security tests
@@ -96,10 +96,11 @@ tests/
 ## Testing
 
 ```bash
-# Unit tests (matching engine)
+# Unit tests (vitest; includes the palette-contrast gate)
 npm run test:unit
 
-# E2E tests (requires running dev server + test Supabase)
+# E2E tests (requires running dev server + test Supabase).
+# Not re-run after the Direction 3 redesign: expect selector drift.
 npm run test
 
 # E2E with UI
@@ -112,62 +113,27 @@ npm run lint
 npx tsc --noEmit
 ```
 
-## Continuous Scraping (Phase 0–1 — unmerged, unpushed)
+## Design
 
-> Status: work in progress in the detached worktree
-> `/home/abel/dogsrun-scrape`. **Not merged to `main`, not pushed, not
-> deployed.** Full plan: [docs/continuous-scraping-plan.md](./docs/continuous-scraping-plan.md).
+"Direction 3": cream and green with amber, rust and kraft accents; the admin portal stays dark green. Rules and tokens are in [CLAUDE.md](./CLAUDE.md) and `src/app/globals.css`. Text contrast is a hard test gate (`src/lib/palette-contrast.test.ts`).
 
-DOGSRUN keeps its dog list fresh without hand entry by scraping the
-shelters that hold dogs in kennels (Steven's direction: scrape shelters,
-not rescues). The pilot source is ACCT Philly via its Shelterluv embed.
-New dogs land in an approval queue (`import_queue`) for a human to
-approve; nothing is auto-imported and fuzzy duplicates are never
-auto-merged.
+## Legal pages
 
-### What exists in this phase
+`/privacy` and `/terms` are **DRAFTS** from a standard nonprofit template. The retention wording is general because the code has no retention logic. The owner must review them and set a real policy.
 
-- `src/lib/scraping/types.ts` — normalized `ScrapedDog` + `ShelterAdapter`
-  interface (`listDogs()` / `fetchDog()`).
-- `src/lib/scraping/normalize.ts` — age/sex/breed/weight/description
-  normalization (unit-tested, incl. Shelterluv `5Y/8M/1W` ages).
-- `src/lib/scraping/adapters/acct.ts` — Playwright adapter for ACCT
-  Philly. It loads the Shelterluv embed in a real headless browser and
-  reads the embed's own available-animals endpoint in-page, with a
-  paginated rendered-DOM fallback. Polite delay ≥ 1s between pages, max
-  ~50 pages per run. Stops (no retry, never solves CAPTCHAs) on HTTP
-  403 / 429 / CAPTCHA / bot challenge, and treats zero dogs as a failed
-  run, not an empty shelter.
-- `src/lib/scraping/dedup.ts` — exact dedup on `(source, source_id)` plus
-  human-only fuzzy candidates (same shelter + name + breed + sex + age
-  within 0.5 years).
-- `supabase/migrations/20261111_scraping_import_queue.sql` — migration
-  file **only** for `import_queue` + `sync_runs` (never run against live
-  Supabase in this phase).
-- `scripts/scrape-acct.ts` — CLI (see below).
+## Continuous Scraping
 
-### How to run it (dry-run)
+DOGSRUN keeps its dog list fresh by scraping shelters that hold dogs in kennels (shelters, not rescues). Sources live in `src/lib/scraping/registry.ts`; only the sources in `src/lib/scraping/waves.ts` may publish by themselves. A nightly GitHub Actions sync refreshes them, off unless the owner enables it ([docs/scheduled-sync.md](./docs/scheduled-sync.md)). Source details and terms notes: [docs/scraping-sources.md](./docs/scraping-sources.md). Original plan: [docs/continuous-scraping-plan.md](./docs/continuous-scraping-plan.md).
 
 ```bash
-# Dry run (default): prints what would be imported, imports nothing
-npx tsx scripts/scrape-acct.ts
+# Dry run: prints what would be imported, writes nothing
+npx tsx scripts/scrape-source.ts <source-key>
 
-# Full list, still writes NOTHING to Supabase in this phase
-npx tsx scripts/scrape-acct.ts --live
-
-# Options: --max-pages N (default 5 dry-run, 50 live),
-# --limit N (default 25, 0 = all), --json
-npx tsx scripts/scrape-acct.ts --max-pages 5 --limit 10 --json
+# Writes to the database; refuses any non-local database
+npx tsx scripts/sync-source.ts <source-key>
 ```
 
-Exit codes: `0` ok, `2` blocked/failed run, `1` unexpected error.
-
-### Still to come (Phase 1+)
-
-Approval-queue UI + API routes (`/admin/import-queue`), PSPCA adapter,
-Petfinder API feed (needs a key), Resend digest, 6-hour sync, and the
-stale/adopted lifecycle. The euthanasia date is not exposed by the
-Shelterluv embed, so urgent-dog timestamps need another source.
+Local database setup (Docker + `supabase` CLI) is in [CLAUDE.md](./CLAUDE.md). Never run these against the hosted project.
 
 ## Deployment
 

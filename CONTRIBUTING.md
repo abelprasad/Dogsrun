@@ -23,16 +23,16 @@ git push -u origin feat/short-description
 
 Vercel auto-deploys `main` to https://dogsrun.org within about a minute of merge.
 
-# REVIEW: test instructions also live in CLAUDE.md; keep one copy and link to it.
 ## Before opening a PR
 
 - `npm run lint`
 - `npx tsc --noEmit`
+- `npm run test:unit` (includes the palette-contrast gate: colour changes can fail it)
 - `npm test` if your change touches auth, routing, or an API route (needs `.env.local` pointed at a real Supabase project — ask the project owner)
 
 ## Project conventions
 
-See [`CLAUDE.md`](./CLAUDE.md) for route architecture, auth patterns, and the design system. The critical patterns listed there (org lookup by `id` not `email`, service-role writes, HTML-escaping in emails, etc.) are not optional — PRs that violate them will be asked to change.
+See [`CLAUDE.md`](./CLAUDE.md) for route architecture (one shared `TopBar`), auth patterns, the Direction 3 design system, and the testing notes. The critical patterns listed there (org lookup by `id` not `email`, service-role writes, criteria through `/api/criteria/save`, HTML-escaping in emails, etc.) are not optional — PRs that violate them will be asked to change.
 
 ## Picking up an issue
 
