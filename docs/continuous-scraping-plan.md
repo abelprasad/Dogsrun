@@ -24,9 +24,9 @@ that signs up rescues.
 - Stack: Next.js 16 App Router, React 19, TypeScript, Supabase
   (Postgres + Storage + Auth), Resend, Upstash Redis, Vercel, Playwright 1.59
   (devDependency), vitest (`npm run test:unit` includes `src/**/*.test.ts`).
-- Route trees: `(public)` (public pages, Navbar + footer), `dashboard/`
-  (shelter + rescue dashboards), `admin/` (standalone admin portal, own top
-  bar, checks `admins` table by email), `auth/`.
+- Route trees: `(public)` (public pages, shared `TopBar` + footer), `dashboard/`
+  (shelter + rescue dashboards), `admin/` (standalone admin portal, same
+  `TopBar` in dark green, checks `admins` table by email), `auth/`.
 - Dogs are created today by an org user in `new-dog-form.tsx`, inserting
   directly into `dogs` via the browser Supabase client. Fields:
   `name, breed, mix, age_years, weight_lbs, sex, color[], state,

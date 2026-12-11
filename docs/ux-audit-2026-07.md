@@ -1,5 +1,7 @@
 # DOGSRUN UX Audit — July 2026
 
+> Dated record. The navbar, dashboard nav and visual design it describes were since replaced by the shared `TopBar` and the Direction 3 design (Dec 2026); see CLAUDE.md.
+
 Audited from code only (no rendered pages). Items marked **NVC** = Needs visual confirmation before acting.
 
 Files reviewed: dashboard (page, nav, layout), My Dogs, new/edit dog forms, rescue portal, alert-actions, criteria form, admin (page, tabs, org-table, dogs-table, layout), navbar, browse page, login, status-badge, breed-select, state-multi-select. Not yet reviewed in depth: homepage, about/faq/contact/merch, register, dog public profile, approval-wall, color-picker, euthanasia-countdown. These get a follow-up pass before their branches start.
