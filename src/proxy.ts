@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr'
+import { getSessionUser } from '@/lib/auth-context'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function proxy(req: NextRequest) {
@@ -22,7 +23,7 @@ export async function proxy(req: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser(supabase)
 
   if (!user) {
     const loginUrl = new URL('/auth/login', req.url)
