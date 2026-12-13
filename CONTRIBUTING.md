@@ -31,7 +31,7 @@ PRs are reviewed by risk, not by line count. The PR template asks for a risk tie
 - **Tier 2 — skim + evidence:** business logic with tests, features behind a flag, refactors with green tests, dependency bumps.
 - **Tier 3 — summary + green gate:** copy/content, isolated UI, new tests, docs, formatting.
 
-Rules that hold for every tier: the session that wrote the code never reviews it (fresh-context review only), one logical change per PR, CI green before merge, and a rollback you can execute in minutes. When a bug escapes to production, the fix PR names which layer should have caught it and upgrades that layer (test, checklist item, or review note). Full method: the `risk-tiered-review` skill in [abelprasad/skills](https://github.com/abelprasad/skills).
+Rules that hold for every tier: the session that wrote the code never reviews it (fresh-context review only), one logical change per PR, CI green before merge, and a rollback you can execute in minutes. When a bug escapes to production, the fix PR names which layer should have caught it and upgrades that layer (test, checklist item, or review note). Full method: the `risk-tiered-review` skill in [abelprasad/skills](https://github.com/abelprasad/dev-rules).
 
 ## Before opening a PR
 
