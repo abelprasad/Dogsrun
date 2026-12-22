@@ -5,6 +5,7 @@ import CriteriaForm from './criteria-form'
 import PageHeader from '@/components/ui/page-header'
 import { ADMIN_EMAIL } from '@/lib/constants'
 import { supabaseAdmin } from '@/lib/supabase-server'
+import { PUBLIC_VISIBLE_STATUSES } from '@/lib/dog-status'
 
 export default async function CriteriaPage() {
   const { supabase, org } = await requireAuthContext()
@@ -18,7 +19,7 @@ export default async function CriteriaPage() {
     .maybeSingle()
 
   // Same dog set the digest matches against; only needed for the "All states" warning.
-  const { count } = await supabaseAdmin.from('public_dogs').select('id', { count: 'exact', head: true }).eq('status', 'available')
+  const { count } = await supabaseAdmin.from('public_dogs').select('id', { count: 'exact', head: true }).in('status', PUBLIC_VISIBLE_STATUSES)
 
   return (
     <div className="min-h-screen bg-cream">
