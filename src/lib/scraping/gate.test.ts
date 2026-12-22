@@ -45,4 +45,13 @@ describe('evaluateRun', () => {
     expect(evaluateRun({ scraped: many(45), reportedTotal: 45, previousLiveCount: 20 }).reasons.join()).toMatch(/jumped/)
     expect(evaluateRun({ scraped: many(1), reportedTotal: 1, previousLiveCount: 3 }).ok).toBe(true)
   })
+  it('measures a shrinking list against the confirmed dogs, not stale ones', () => {
+    expect(evaluateRun({ scraped: many(6), reportedTotal: 6, previousLiveCount: 13, previousConfirmedCount: 7 }).ok).toBe(true)
+    expect(evaluateRun({ scraped: many(6), reportedTotal: 6, previousLiveCount: 30, previousConfirmedCount: 20 }).reasons)
+      .toEqual(['list size jumped: 20 before, 6 now'])
+  })
+  it('measures a growing list against all live dogs, so recovering from a dip passes', () => {
+    expect(evaluateRun({ scraped: many(22), reportedTotal: 22, previousLiveCount: 22, previousConfirmedCount: 10 }).ok).toBe(true)
+    expect(evaluateRun({ scraped: many(45), reportedTotal: 45, previousLiveCount: 22, previousConfirmedCount: 10 }).ok).toBe(false)
+  })
 })

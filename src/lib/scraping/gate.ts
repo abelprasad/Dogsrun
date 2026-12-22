@@ -21,13 +21,15 @@ export const JUMP_MAX_FACTOR = 2
 export type GateInput = {
   scraped: ScrapedDog[]
   reportedTotal: number | null
-  /** Live (not hidden) dogs of this source before the run. */
+  /** Live (not hidden) dogs of this source before the run: the limit for a list that grew. */
   previousLiveCount: number
+  /** Live dogs the last good run confirmed: the limit for a list that shrank. Defaults to previousLiveCount. */
+  previousConfirmedCount?: number
 }
 
 export type GateResult = { ok: boolean; countVerified: boolean; reasons: string[] }
 
-export function evaluateRun({ scraped, reportedTotal, previousLiveCount }: GateInput): GateResult {
+export function evaluateRun({ scraped, reportedTotal, previousLiveCount, previousConfirmedCount = previousLiveCount }: GateInput): GateResult {
   const reasons: string[] = []
   if (scraped.length === 0) {
     return { ok: false, countVerified: false, reasons: ['empty scrape (zero dogs is a failed run, not an empty import)'] }
@@ -45,11 +47,13 @@ export function evaluateRun({ scraped, reportedTotal, previousLiveCount }: GateI
     reasons.push(`only ${good} of ${scraped.length} dogs have a photo or breed (need ${MIN_PHOTO_OR_BREED_SHARE * 100}%)`)
   }
 
-  if (previousLiveCount >= JUMP_CHECK_MIN_PREVIOUS) {
-    const ratio = scraped.length / previousLiveCount
-    if (ratio < JUMP_MIN_FACTOR || ratio > JUMP_MAX_FACTOR) {
-      reasons.push(`list size jumped: ${previousLiveCount} before, ${scraped.length} now`)
-    }
+  // Shrinking is measured against what the last good run confirmed, so stale dogs cannot lock a source out.
+  // Growing is measured against everything live, so a list recovering after a dip is not a jump.
+  if (previousConfirmedCount >= JUMP_CHECK_MIN_PREVIOUS && scraped.length / previousConfirmedCount < JUMP_MIN_FACTOR) {
+    reasons.push(`list size jumped: ${previousConfirmedCount} before, ${scraped.length} now`)
+  }
+  if (previousLiveCount >= JUMP_CHECK_MIN_PREVIOUS && scraped.length / previousLiveCount > JUMP_MAX_FACTOR) {
+    reasons.push(`list size jumped: ${previousLiveCount} before, ${scraped.length} now`)
   }
 
   return { ok: reasons.length === 0, countVerified, reasons }
