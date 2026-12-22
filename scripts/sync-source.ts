@@ -15,7 +15,12 @@ import { syncSource } from '../src/lib/scraping/sync'
 const out = (line: string) => process.stdout.write(`${line}\n`)
 const err = (line: string) => process.stderr.write(`${line}\n`)
 
-const key = process.argv[2]
+const [key, ...extra] = process.argv.slice(2)
+// This script always writes. An ignored `--dry-run` once looked like a dry run, so anything extra is an error.
+if (extra.length > 0) {
+  err(`Unexpected argument(s): ${extra.join(' ')}. sync-source.ts writes to the database; for a dry run use scripts/scrape-source.ts.`)
+  process.exit(1)
+}
 const entry = key ? getSource(key) : undefined
 if (!entry) {
   err(`Usage: sync-source.ts <source-key>. Known: ${SOURCES.map((s) => s.key).join(', ')}`)
