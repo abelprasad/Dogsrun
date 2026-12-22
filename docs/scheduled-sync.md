@@ -15,9 +15,10 @@ A scheduled workflow only runs from the default branch, so it does nothing until
 2. `npx tsx scripts/verify-sync-run.ts` (read only) checks the result and writes a table to the run's summary page:
    - the latest `sync_runs` row of each source is `ok` (a paused, opted-out or claimed source counts as skipped);
    - `dogs_seen` is not below 50% of the previous successful run's;
-   - dogs hidden in the run are not more than 30% of that source's live dogs;
+   - dogs hidden in the run are within the planner's limit, max(3, 30%) of the list before hiding;
    - `last_ok_at` is within 36 hours.
-   Exit 1 on any anomaly, so the run goes red.
+   Exit 1 on any anomaly, so the run goes red. A tripped mass-hide breaker is shown as a `warning:` in the table,
+   with the number of stale dogs still listed; it does not turn the run red.
 
 Exit codes of `sync-wave.ts`: 0 every source ok or skipped, 2 any blocked or failed, 3 refused (hosted database
 without approval), 1 usage or unexpected error. `verify-sync-run.ts`: 0 fine, 1 anomaly or error, 3 refused.
@@ -82,8 +83,8 @@ commits or the like). If the nightly refresh silently stops, re-enable it under 
 | Polite pace | 20 s between sources (`--delay-ms`), sequential, adapters keep their own delays; no retries anywhere |
 | A block is never worked around | a 403, 429, CAPTCHA or zero-dog scrape ends that source as `blocked`/`failed` with no write; the runner does not retry or rotate anything |
 | Paused or opted-out shelters are skipped | `syncSource` reads the listing first and skips `paused`, `opted_out` and claimed ones, and re-checks before writing |
-| Dogs are never mass-hidden | second consecutive miss hides a dog (never deleted); a run that would hide more than max(3, 30%) hides nobody (`plan.ts`) |
-| Count gate | a run whose dog count disagrees with the source's own total, is empty, or jumps in size fails and changes nothing (`gate.ts`) |
+| Dogs are never mass-hidden | second consecutive miss hides a dog (never deleted); a run that would hide more than max(3, 30%) hides only dogs unseen for 72+ hours, oldest first, up to that limit (`plan.ts`) |
+| Count gate | a run whose dog count disagrees with the source's own total, is empty, or jumps in size fails and changes nothing (`gate.ts`). Shrinking is compared with the dogs the last good run confirmed (under 50% fails), growing with all live dogs (over 2x fails); each check needs at least 10 dogs in its baseline |
 | No secrets in output | secrets are only passed through step `env`; no step echoes them; the summary holds only source keys and counts; Petango errors never carry the key |
 | Least privilege | `permissions: contents: read`; manual `source` input reaches the shell only through an env var |
 
