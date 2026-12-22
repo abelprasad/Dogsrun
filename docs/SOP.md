@@ -91,7 +91,7 @@ If you're not sure which of these applies, start with Sentry — most issues sho
 
 ### Who to contact
 
-- **Product / org questions (approvals, org type, non-technical issues):** Steven Gandia — stevengandia@gmail.com
+- **Product / org questions (approvals, org type, non-technical issues):** Steven Gandia — stevengandia@dogsrun.org
 - **Technical issues (bugs, outages, deploys):** Abel Prasad — abel@dogsrun.org
 - **Admin access issues:** either of the above can invite/remove admins in Supabase
 
