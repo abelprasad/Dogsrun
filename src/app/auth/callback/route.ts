@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { sameOriginUrl } from '@/lib/safe-redirect'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const code = searchParams.get('code')
-  const rawNext = searchParams.get('next') ?? '/dashboard/welcome'
-  // Block open redirect — only allow relative paths
-  const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard/welcome'
+  // Block open redirect: only a destination on this origin is followed
+  const next = sameOriginUrl(searchParams.get('next'), request.url, '/dashboard/welcome')
 
   if (code) {
     const supabase = await createSupabaseServerClient()
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL('/auth/login', request.url))
     }
 
-    if (next === '/dashboard/welcome') {
+    if (next.pathname + next.search === '/dashboard/welcome') {
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
         const [{ data: admin }, { data: org }] = await Promise.all([
@@ -39,5 +39,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(new URL(next, request.url))
+  return NextResponse.redirect(next)
 }
