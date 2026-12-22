@@ -2,39 +2,39 @@
 
 **Every second counts.** A shelter-to-rescue dog matching platform that gets urgent dogs in front of the right rescue partners, before the clock runs out.
 
-Shelters have the dogs. Rescues have the space. DOGSRUN connects them: shelter listings sync in nightly, each dog is matched against rescue organizations' criteria, and rescues get a focused email alert with one-click response links. No spreadsheets, no phone tag, just the handoff.
+Shelters have the dogs. Rescues have the space. DOGSRUN connects them: public shelter listings sync in nightly, shelters can post dogs themselves, and dogs are matched against rescue organizations' saved criteria. Rescues get an email that links to their dashboard, where they answer in one click. No spreadsheets, no phone tag, just the handoff.
 
 **Live:** https://dogsrun.org
 
 ![DOGSRUN homepage: every second counts](docs/assets/home.png)
 
-![DOGSRUN dogs page: 1,467 dogs synced from 26 shelters](docs/assets/dogs.png)
+![DOGSRUN dogs page: 1,467 dogs from shelter sources](docs/assets/dogs.png)
 
 ## By the numbers
 
 Verified against this repo and the live site, December 2026:
 
 - **1,400+ dogs live** on [dogsrun.org/dogs](https://dogsrun.org/dogs)
-- **26 shelter sources across 16 states**, fed by 2 generic adapters (17 Shelterluv, 9 Petango). Adding a shelter is one registry entry, not a new scraper.
-- **773 unit tests** across 30 Vitest files, including adversarial suites that attack the sync logic and a palette-contrast gate: the build fails if any color pair drops below WCAG contrast, measured on the worst pixel of the background texture.
+- **26 shelter sources across 17 states** (25 synced nightly): 17 on a generic Shelterluv adapter, 8 on a generic Petango adapter, and PSPCA on its own. Adding a Shelterluv or Petango shelter is one registry entry, not a new scraper.
+- **750+ unit tests** (Vitest), including adversarial suites that attack the sync logic and a palette-contrast gate: the build fails if any color pair drops below WCAG contrast, measured on the worst pixel of the background texture.
 - **12 Postgres tables** with Row Level Security throughout, plus an event trigger so new tables get RLS automatically.
 - **Nightly sync** on GitHub Actions with a post-run anomaly check.
 
 ## How it works
 
-1. **Intake.** Shelter listings sync in from source platforms, and shelters can also publish cases directly: behavior notes, timeline, size, medical flags, transfer constraints.
-2. **Match.** DOGSRUN compares each dog against active rescue criteria (breed, size, age, geography, capacity) and surfaces the organizations most likely to say yes.
-3. **Move.** Rescues get a focused email alert with one-click response links. The shelter hears back fast.
+1. **Intake.** Shelter listings sync in from source platforms, and shelters can also publish cases directly: description, timeline, size and medical flags.
+2. **Match.** DOGSRUN compares dogs against active rescue criteria (breed, size, age, sex, color, special needs, states served).
+3. **Move.** A dog a shelter posts (or flags as needing rescue) triggers an instant email to matching rescues. Synced listings do not: they reach a rescue through a digest, sent when the rescue is approved or when an admin sends one. Emails link to the rescue dashboard, and when a rescue says it is interested in a shelter's dog, the shelter is emailed.
 
 ## Scraping and safety design
 
-The sync pipeline is built so a bad scrape can never publish bad data:
+The sync pipeline is built to stop a bad scrape from changing what is listed:
 
-- **Registry-driven sources.** `src/lib/scraping/registry.ts` holds every shelter source. Two generic adapters cover all 26; a new shelter is one registry entry.
-- **Quality gate before anything changes.** A scrape must be non-empty, match the source-reported total, name every dog, and land within a sane size band versus the previous run. A failed gate changes nothing.
-- **Dogs are never deleted.** A dog missing once is treated as a glitch. Missing twice, it is hidden. And if a run would hide more than 30% of a shelter's live dogs, a mass-hide circuit breaker hides nobody.
-- **Human approval fences.** Sources publish on their own only after they are merged into an approved wave. Fuzzy duplicate candidates go to a human approval queue, never auto-merged. Hosted writes require an explicit approval variable; the sync workflow is inert until the owner enables it.
-- **Polite by default.** Honest User-Agent, response size caps, delays between sources, and a hard stop on 403/429/CAPTCHA. No retries, no CAPTCHA solving.
+- **Registry-driven sources.** `src/lib/scraping/registry.ts` holds every shelter source. Two generic adapters cover all but PSPCA.
+- **Quality gate before anything changes.** A scrape must be non-empty, match the source-reported total when there is one, name every dog, and land within a sane size band. A failed gate changes nothing.
+- **The sync never deletes a dog.** A dog missing once is treated as a glitch. Missing twice, it is hidden. If a run would hide more than max(3, 30%) of a shelter's live dogs, a mass-hide circuit breaker trips and only dogs unseen for 72+ hours are hidden, up to that limit.
+- **Human approval fences.** Sources publish on their own only after they are merged into an approved wave. Dogs are deduplicated by exact source ID and never fuzzy-merged. Hosted writes require an explicit approval variable; the sync workflow is inert until the owner enables it.
+- **Polite by default.** Delays between sources, size caps on Petango and photo downloads, and a hard stop on 403/429/CAPTCHA. No retries, no CAPTCHA solving. Petango and photo requests identify themselves as DOGSRUN; the Shelterluv and PSPCA browser scrapers send a Chrome-style User-Agent.
 - **Claimable profiles.** Scraped shelters start as unclaimed stubs. When a real shelter claims its listing, sync stops touching its dogs.
 
 ## Tech stack
@@ -50,14 +50,14 @@ The sync pipeline is built so a bad scrape can never publish bad data:
 | Hosting | Vercel |
 | Testing | Vitest (unit), Playwright (e2e), pgTAP (database) |
 
-All writes go through API routes with the service-role key; RLS blocks browser writes. Roles are shelter and rescue organizations, plus a separate admins table.
+Database writes go through API routes with the service-role key, and RLS gives the browser no write access to organizations, criteria or dogs. The browser's direct writes are file uploads to Storage. Roles are shelter and rescue organizations, plus a separate admins table.
 
 ## Built with AI agents, reviewed like it matters
 
 I build DOGSRUN with AI coding agents under human direction:
 
 - A short `CLAUDE.md` rulebook steers agents: architecture, auth patterns, critical patterns that do not get violated.
-- Features land in agent lanes, one branch per task. 70 of the 206 commits in this repo's history carry AI co-author trailers.
+- Features land in agent lanes, one branch per task. About a third of the commits in this repo's history carry AI co-author trailers.
 - Review is risk-tiered. The session that wrote the code never reviews it; a fresh-context reviewer does, and human approval scales with blast radius.
 - Adversarial tests attack the sync, photo, and date logic, because agent-written code earns trust by surviving attempts to break it.
 - Anything that publishes data or writes to production sits behind a human approval fence, encoded in the code, not just in process docs.
@@ -69,7 +69,7 @@ Product direction and publish approvals stay human decisions. The agents write a
 ### Prerequisites
 
 - Node.js 20+
-- A Supabase project
+- A Supabase project, or Docker and the `supabase` CLI for a local stack
 - Resend API key (for email alerts)
 - Upstash Redis (optional locally; rate limiting degrades gracefully)
 
@@ -82,8 +82,8 @@ npm install
 # Copy env template and fill in real values
 cp .env.example .env.local
 
-# Run the dev server
-npm run dev
+# Run the dev server (Turbopack, the `npm run dev` default, currently fails on globals.css)
+npx next dev --webpack
 # http://localhost:3000
 ```
 
@@ -124,7 +124,7 @@ src/
 │   ├── urgency.ts      # Euthanasia countdown + urgency helpers
 │   ├── email.ts        # Resend templates
 │   ├── ratelimit.ts    # Upstash-backed rate limiting
-│   └── supabaseAdmin.ts # Privileged Supabase client
+│   └── supabase-server.ts # Server Supabase clients, including the service-role one
 supabase/               # Migrations + pgTAP tests (local stack)
 scripts/                # Scrape/sync CLIs
 tests/
@@ -135,7 +135,7 @@ tests/
 ## Testing
 
 ```bash
-# Unit tests (773 tests; includes the palette-contrast gate)
+# Unit tests (includes the palette-contrast gate)
 npm run test:unit
 
 # Type check
@@ -144,7 +144,8 @@ npx tsc --noEmit
 # Lint
 npm run lint
 
-# E2E tests (requires running dev server + test Supabase).
+# E2E tests (need a running dev server and the LOCAL Supabase stack;
+# the API security specs refuse any other database).
 # 48 Playwright cases exist; not re-run after the Direction 3 redesign,
 # so expect selector drift.
 npm run test
@@ -163,11 +164,11 @@ The privacy and terms pages are drafts pending legal review.
 ## Scraping and sync commands
 
 ```bash
-# Dry-run one source against the local database (writes nothing)
-npx tsx scripts/sync-source.ts <source-key> --dry-run
+# Dry run: scrape one source and print the result (writes nothing)
+npx tsx scripts/scrape-source.ts <source-key>
 
-# Writes to the database; refuses any non-local database
-npx tsx scripts/sync-source.ts <source-key>
+# Writes to the database; refuses any non-local database unless explicitly approved
+node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/sync-source.ts <source-key>
 ```
 
 Local database setup (Docker + `supabase` CLI) is in [CLAUDE.md](./CLAUDE.md). Never run these against the hosted project. The hosted nightly sync runs on GitHub Actions and stays inert until the owner enables it.
