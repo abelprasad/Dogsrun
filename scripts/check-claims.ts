@@ -9,7 +9,7 @@ assert.equal(hostOf(null), null)
 assert.equal(claimDomainMatch('jo@phillyacct.org', 'https://www.phillyacct.org'), true)
 assert.equal(claimDomainMatch('jo@mail.phillyacct.org', 'https://phillyacct.org'), true)
 assert.equal(claimDomainMatch('JO@PhillyACCT.ORG', 'https://phillyacct.org'), true)
-assert.equal(claimDomainMatch('jo@gmail.com', 'https://phillyacct.org'), false)
+assert.equal(claimDomainMatch('someone@gmail.com', 'https://phillyacct.org'), false)
 assert.equal(claimDomainMatch('jo@evilphillyacct.org', 'https://phillyacct.org'), false) // suffix trick
 assert.equal(claimDomainMatch('jo@phillyacct.org.evil.com', 'https://phillyacct.org'), false)
 assert.equal(claimDomainMatch('jo@phillyacct.org', null), null)
