@@ -4,7 +4,7 @@
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in real values, ask the project owner for keys
+cp .env.example .env.local   # for tests use local keys (see CLAUDE.md); ask the project owner for anything else
 npm run dev                  # → http://localhost:3000
 ```
 
@@ -38,7 +38,7 @@ Rules that hold for every tier: the session that wrote the code never reviews it
 - `npm run lint`
 - `npx tsc --noEmit`
 - `npm run test:unit` (includes the palette-contrast gate: colour changes can fail it)
-- `npm test` if your change touches auth, routing, or an API route (needs `.env.local` pointed at a real Supabase project — ask the project owner)
+- `npm test` if your change touches auth, routing, or an API route (needs `.env.local` pointed at the **local** Supabase stack: `supabase start`, keys from `supabase status`; see `CLAUDE.md`). The API security specs and `npm run seed` refuse any non-local database
 
 ## Project conventions
 
