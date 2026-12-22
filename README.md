@@ -6,7 +6,9 @@ Shelters have the dogs. Rescues have the space. DOGSRUN connects them: shelter l
 
 **Live:** https://dogsrun.org
 
-![DOGSRUN homepage](.github/screenshots/homepage.png)
+![DOGSRUN homepage: every second counts](docs/assets/home.png)
+
+![DOGSRUN dogs page: 1,467 dogs synced from 26 shelters](docs/assets/dogs.png)
 
 ## By the numbers
 
