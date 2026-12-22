@@ -1,7 +1,7 @@
 -- pgTAP tests for public.public_dogs (20261209200000_public_dogs_view.sql).
 -- Run locally with: supabase test db      (local stack only; never --remote)
 begin;
-select plan(13);
+select plan(16);
 
 -- fixtures (rolled back at the end)
 insert into public.organizations (id, name, type, email, approval_status, is_test, is_active, city, state) values
@@ -21,6 +21,18 @@ insert into public.dogs (id, shelter_id, unclaimed_shelter_id, name, source, sou
   ('00000000-0000-0000-0000-0000000000d6', '00000000-0000-0000-0000-0000000000a2', null, 'TestOrgDog',     null, null, null),
   ('00000000-0000-0000-0000-0000000000d7', '00000000-0000-0000-0000-0000000000a3', null, 'InactiveOrgDog', null, null, null),
   ('00000000-0000-0000-0000-0000000000d8', '00000000-0000-0000-0000-0000000000a1', null, 'HiddenOrgDog',   null, null, now());
+
+-- approval: only an approved organization's dogs are listed, and a later rejection removes them
+insert into public.organizations (id, name, type, email, approval_status, is_test, is_active) values
+  ('00000000-0000-0000-0000-0000000000a4', 'Pending Shelter', 'shelter', 'pend@example.org', 'pending',  false, true),
+  ('00000000-0000-0000-0000-0000000000a5', 'Later Rejected',  'shelter', 'rej@example.org',  'approved', false, true);
+insert into public.dogs (shelter_id, name) values
+  ('00000000-0000-0000-0000-0000000000a4', 'PendingOrgDog'),
+  ('00000000-0000-0000-0000-0000000000a5', 'RejectedOrgDog');
+select is((select count(*)::int from public.public_dogs where name = 'PendingOrgDog'), 0, 'a dog of a pending organization is not published');
+select is((select count(*)::int from public.public_dogs where name = 'RejectedOrgDog'), 1, 'published while the organization is approved');
+update public.organizations set approval_status = 'rejected' where id = '00000000-0000-0000-0000-0000000000a5';
+select is((select count(*)::int from public.public_dogs where name = 'RejectedOrgDog'), 0, 'a rejected organization''s dogs disappear');
 
 -- what is published
 select is((select count(*)::int from public.public_dogs where name = 'OrgDog'),         1, 'a dog of an active, non-test organization is published');
