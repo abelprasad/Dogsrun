@@ -33,7 +33,7 @@ Admin auth is separate from org auth: checks the `admins` table by email, no org
 - `setAll` in the server Supabase client must be wrapped in try/catch
 - `next/headers cookies()` and `searchParams` must both be awaited (since Next.js 15)
 - Email templates always go through `escapeHtml`/`escapeHtmlOrDash` from `src/lib/html.ts`, never raw string interpolation
-- Rescue criteria are saved through `/api/criteria/save`, validated by `src/lib/criteria-validation.ts` (a state or an explicit "All states" is required). Known gap: RLS still lets a signed-in rescue write criteria from the browser, so server validation can be bypassed until a policy migration
+- Rescue criteria are saved through `/api/criteria/save`, validated by `src/lib/criteria-validation.ts` (a state or an explicit "All states" is required). The browser has read-only access to `organizations`, `rescue_criteria` and `dogs` (`20261222100000_close_browser_write_bypasses.sql`; apply it to the hosted project before relying on that)
 - Dog update API (`/api/dogs/update`) only ever passes fields in `EDITABLE_DOG_FIELDS` — never spread the full request body
 - `TopBar` is a client component (`usePathname`) — no server-only imports in it
 
