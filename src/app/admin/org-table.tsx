@@ -84,7 +84,11 @@ export default function AdminOrgTable() {
     else toast.error(reportError({ endpoint: '/api/admin/orgs', status: res.status }, "Couldn't load pending approvals — try again."))
   }, [toast])
 
+  // Data fetch on page/filter change; fetchPage sets the loading flag
+  // synchronously before its async request, which is the intended UX.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { fetchPage(page, filter) }, [page, filter, fetchPage])
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data fetch on mount
   useEffect(() => { fetchPending() }, [fetchPending])
 
   function changeFilter(f: TypeFilter) {

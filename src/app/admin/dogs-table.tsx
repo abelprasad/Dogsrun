@@ -57,6 +57,9 @@ export default function AdminDogsTable() {
     }
   }, [toast])
 
+  // Data fetch on page/filter change; fetchPage sets the loading flag
+  // synchronously before its async request, which is the intended UX.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { fetchPage(page, filter) }, [page, filter, fetchPage])
 
   function changeFilter(f: DogFilter) {

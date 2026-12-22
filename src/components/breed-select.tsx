@@ -74,6 +74,7 @@ interface BreedSelectProps {
 // REVIEW: custom combobox; native <input list> + <datalist> does this. The "X mix" entries above are redundant with the mix checkbox and substring matching.
 export default function BreedSelect({ value, onChange, placeholder = 'Search breed...', className = '', id, required, invalid, describedBy }: BreedSelectProps) {
   const [query, setQuery] = useState(value)
+  const [prevValue, setPrevValue] = useState(value)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -81,7 +82,12 @@ export default function BreedSelect({ value, onChange, placeholder = 'Search bre
     ? BREEDS.filter(b => b.toLowerCase().includes(query.toLowerCase()))
     : BREEDS
 
-  useEffect(() => { setQuery(value) }, [value])
+  // Sync query when the controlled value changes externally
+  // (React docs: adjusting state during render, no effect needed).
+  if (value !== prevValue) {
+    setPrevValue(value)
+    setQuery(value)
+  }
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
