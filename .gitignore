@@ -46,5 +46,5 @@ prompt.txt
 .claude/settings.local.json*
 .codegraph/
 
-# generated docs (regenerate with: npx md-to-pdf docs/SOP.md)
+# generated docs
 docs/*.pdf
