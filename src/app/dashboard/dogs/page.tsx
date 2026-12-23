@@ -11,6 +11,7 @@ import { parsePageParam } from '@/lib/pagination'
 import { hasSpecialNeeds } from '@/lib/special-needs'
 import { ALERT_STATUS } from '@/lib/alert-status'
 import { formatAge } from '@/lib/format-age'
+import { getShelterDogs } from '@/lib/data/portal'
 
 const PAGE_SIZE = 10
 
@@ -20,16 +21,11 @@ export default async function MyDogsPage({ searchParams }: { searchParams: Promi
   const from = (page - 1) * PAGE_SIZE
   const to = from + PAGE_SIZE - 1
 
-  const { supabase, org } = await requireAuthContext()
+  const { org } = await requireAuthContext()
 
   if (!org || org.type !== 'shelter') redirect('/dashboard')
 
-  const { data: dogs, count } = await supabase
-    .from('dogs')
-    .select('*, alerts(status)', { count: 'exact' })
-    .eq('shelter_id', org.id)
-    .order('created_at', { ascending: false })
-    .range(from, to)
+  const { data: dogs, count } = await getShelterDogs(org.id, from, to)
 
   const totalPages = Math.ceil((count || 0) / PAGE_SIZE)
 

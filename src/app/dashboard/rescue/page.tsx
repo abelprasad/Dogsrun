@@ -7,25 +7,9 @@ import AlertActions from './alert-actions'
 import { daysUntilEuthanasia, daysLeftLabel, isDogUrgent } from '@/lib/urgency'
 import { ALERT_STATUS, isOpenAlert } from '@/lib/alert-status'
 import { formatAge } from '@/lib/format-age'
+import { getRescueAlerts, type RescueAlert } from '@/lib/data/portal'
 
-interface Alert {
-  id: string
-  dog_id: string
-  rescue_id: string
-  status: string
-  sent_at: string
-  dogs: {
-    id: string
-    name: string
-    breed: string
-    age_years: number | null
-    sex: string | null
-    photo_url: string | null
-    status: string | null
-    euthanasia_date: string | null
-    organizations: { name: string | null; city: string | null; state: string | null } | null
-  } | null
-}
+type Alert = RescueAlert
 
 function shelterLine(dog: Alert['dogs']) {
   const s = dog?.organizations
@@ -35,18 +19,12 @@ function shelterLine(dog: Alert['dogs']) {
 }
 
 export default async function RescuePortalPage() {
-  const { supabase, org } = await requireAuthContext()
+  const { org } = await requireAuthContext()
 
   if (!org || org.type !== 'rescue') redirect('/dashboard')
   if (org.approval_status !== 'approved') return <ApprovalWall org={org} />
 
-  const { data: alertsData } = await supabase
-    .from('alerts')
-    .select('*, dogs(*, organizations(name, city, state))')
-    .eq('rescue_id', org.id)
-    .order('sent_at', { ascending: false, nullsFirst: false })
-
-  const alerts = ((alertsData || []) as unknown as Alert[])
+  const alerts = (await getRescueAlerts(org.id))
     .map((a) => ({
       ...a,
       _urgent: isDogUrgent(a.dogs?.status, a.dogs?.euthanasia_date),
