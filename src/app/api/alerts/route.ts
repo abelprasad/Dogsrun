@@ -191,7 +191,7 @@ export async function POST(req: NextRequest) {
         sent_at: new Date().toISOString(),
       }, { onConflict: 'dog_id,rescue_id' }).select().single()
 
-      if (alertError || !alertData) throw alertError
+      if (alertError || !alertData) throw new Error(`Alert row insert failed: ${alertError?.message ?? 'no row returned'}`)
 
       try {
         await sendEmail({
@@ -266,20 +266,32 @@ export async function POST(req: NextRequest) {
         `,
         })
 
-        await supabaseAdmin.from('alerts').update({ status: ALERT_STATUS.SENT }).eq('id', alertData.id)
+        const { error: sentError } = await supabaseAdmin.from('alerts').update({ status: ALERT_STATUS.SENT }).eq('id', alertData.id)
+        // The email is out, so this is not a failed send: log it and leave the row on 'sending'.
+        if (sentError) console.error(`Alert ${alertData.id} sent but not marked sent:`, sentError.message)
       } catch (sendError) {
-        await supabaseAdmin.from('alerts').update({ status: ALERT_STATUS.FAILED }).eq('id', alertData.id)
+        const { error: failedError } = await supabaseAdmin.from('alerts').update({ status: ALERT_STATUS.FAILED }).eq('id', alertData.id)
+        if (failedError) console.error(`Alert ${alertData.id} not marked failed:`, failedError.message)
         throw sendError
       }
     })
   )
 
+  results.forEach((result, i) => {
+    if (result.status === 'rejected') {
+      console.error(`Alert failed for dog ${dog.id}, rescue ${matches[i].org.id}:`,
+        result.reason instanceof Error ? result.reason.message : result.reason)
+    }
+  })
+
   const sent = results.filter(r => r.status === 'fulfilled').length
   const failed = results.filter(r => r.status === 'rejected').length
   const skipped = alreadyAlerted.size
+  const message = `Alerts sent: ${sent}, failed: ${failed}${skipped > 0 ? `, skipped (already alerted): ${skipped}` : ''}`
 
-  return NextResponse.json({
-    message: `Alerts sent: ${sent}, failed: ${failed}${skipped > 0 ? `, skipped (already alerted): ${skipped}` : ''}`,
-    matches: matches.length,
-  })
+  if (failed > 0) {
+    return NextResponse.json({ error: message, message, matches: matches.length, sent, failed }, { status: 502 })
+  }
+
+  return NextResponse.json({ message, matches: matches.length, sent, failed })
 }
