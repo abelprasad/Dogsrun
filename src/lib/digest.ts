@@ -45,27 +45,43 @@ export async function findDigestMatches(rescueId: string, criteria: DigestCriter
   }
 }
 
-async function recordDigestAlerts(matches: DigestDog[], rescueId: string, criteriaId: string) {
+/** Ids per request when filtering by dog, so the URL stays short. */
+const ID_CHUNK = 100
+
+async function recordDigestAlerts(matches: DigestDog[], rescueId: string, criteriaId: string, batchAt: string) {
+  // The upsert below ignores existing rows, so first claim the ones an earlier attempt left 'failed' or 'sending'.
+  for (let i = 0; i < matches.length; i += ID_CHUNK) {
+    const { error } = await supabaseAdmin
+      .from('alerts')
+      .update({ status: ALERT_STATUS.SENDING, sent_at: batchAt })
+      .eq('rescue_id', rescueId)
+      .in('status', [ALERT_STATUS.FAILED, ALERT_STATUS.SENDING])
+      .in('dog_id', matches.slice(i, i + ID_CHUNK).map(dog => dog.id))
+    if (error) console.error('Digest alert retry reset failed:', error.message)
+  }
+
   for (const dog of matches) {
     const { error } = await supabaseAdmin.from('alerts').upsert({
       dog_id: dog.id,
       rescue_id: rescueId,
       criteria_id: criteriaId,
       status: ALERT_STATUS.SENDING,
-      sent_at: new Date().toISOString(),
+      sent_at: batchAt,
     }, { onConflict: 'dog_id,rescue_id', ignoreDuplicates: true })
     if (error) console.error('Digest alert record failed:', error.message)
   }
 }
 
-// Only rows still 'sending' are touched, so existing responded/declined rows survive.
-async function settleDigestAlerts(matches: DigestDog[], rescueId: string, status: AlertStatus) {
-  await supabaseAdmin
+// Settles this batch's rows only: rescue + 'sending' + batch timestamp. Responded/declined rows are not 'sending'.
+// No list of dog ids, so a large digest cannot overflow the request URL.
+async function settleDigestAlerts(rescueId: string, batchAt: string, status: AlertStatus) {
+  const { error } = await supabaseAdmin
     .from('alerts')
     .update({ status })
-    .in('dog_id', matches.map(dog => dog.id))
     .eq('rescue_id', rescueId)
     .eq('status', ALERT_STATUS.SENDING)
+    .eq('sent_at', batchAt)
+  if (error) console.error(`Digest alerts not marked ${status}:`, error.message)
 }
 
 /**
@@ -80,14 +96,15 @@ export async function deliverDigest(
   to: string,
   introHtml: string,
 ) {
-  await recordDigestAlerts(matches, rescueId, criteria.id)
+  const batchAt = new Date().toISOString()
+  await recordDigestAlerts(matches, rescueId, criteria.id, batchAt)
   try {
     await sendDigestEmail(to, matches, introHtml)
   } catch (error) {
-    await settleDigestAlerts(matches, rescueId, ALERT_STATUS.FAILED)
+    await settleDigestAlerts(rescueId, batchAt, ALERT_STATUS.FAILED)
     throw error
   }
-  await settleDigestAlerts(matches, rescueId, ALERT_STATUS.SENT)
+  await settleDigestAlerts(rescueId, batchAt, ALERT_STATUS.SENT)
 }
 
 async function sendDigestEmail(to: string, matches: DigestDog[], introHtml: string) {
