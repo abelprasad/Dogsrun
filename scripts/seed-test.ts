@@ -12,15 +12,23 @@
  *
  * Requirements:
  *   - npm run dev running on http://localhost:3000
- *   - .env.local with Supabase URL, anon key, service role key, and Resend key
+ *   - .env.local pointing at the LOCAL Supabase stack (anything else is refused), plus a Resend key
  */
 
 import { createClient } from '@supabase/supabase-js'
 import { chromium, type Browser, type Page } from '@playwright/test'
 import * as dotenv from 'dotenv'
 import * as path from 'path'
+import { isLocalUrl } from '../src/lib/scraping/db-guard'
 
 dotenv.config({ path: path.join(process.cwd(), '.env.local') })
+
+// This script creates approved orgs with a known password and deletes rows (also with --cleanup), so it only ever
+// runs against a local database. No override, unlike the sync scripts.
+if (!isLocalUrl(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '')) {
+  console.error('REFUSED: seed-test.ts only runs against a local database (supabase start). See CLAUDE.md.')
+  process.exit(3)
+}
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,

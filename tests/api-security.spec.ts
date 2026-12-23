@@ -3,8 +3,14 @@ import { createClient } from '@supabase/supabase-js'
 import * as dotenv from 'dotenv'
 import * as path from 'path'
 import { randomUUID } from 'crypto'
+import { isLocalUrl } from '../src/lib/scraping/db-guard'
 
 dotenv.config({ path: path.join(process.cwd(), '.env.local') })
+
+// These specs create and delete users, orgs and admins, so they only run against a local database.
+if (!isLocalUrl(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '')) {
+  throw new Error('REFUSED: api-security.spec.ts only runs against a local database (supabase start). See CLAUDE.md.')
+}
 
 const serviceClient = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,

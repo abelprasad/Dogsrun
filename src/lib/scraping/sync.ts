@@ -16,7 +16,7 @@ import { classifyDog } from '../classify'
 import { dedupeExact } from './dedup'
 import { evaluateRun } from './gate'
 import { copyPhoto, mapPool } from './photos'
-import { planChanges, type ExistingDog } from './plan'
+import { HIDE_BLOCKED_PREFIX, HIDE_RELEASE_HOURS, liveBaselines, planChanges, type ExistingDog } from './plan'
 import type { SourceEntry } from './registry'
 import { AdapterBlockedError, type ScrapedDog } from './types'
 import { isApprovedSource } from './waves'
@@ -225,8 +225,10 @@ export async function syncSource(entry: SourceEntry, db: SupabaseClient, now: Da
       from += data.length
     }
     const existing = (existingRows ?? []) as (ExistingDog & { photo_url: string | null; photo_source_url: string | null })[]
-    const previousLive = existing.filter((d) => d.hidden_at === null && (d.status === 'available' || d.status === 'urgent')).length
-    const gate = evaluateRun({ scraped, reportedTotal: reported, previousLiveCount: previousLive })
+    const baselines = liveBaselines(existing, stub!.last_ok_at)
+    const gate = evaluateRun({
+      scraped, reportedTotal: reported, previousLiveCount: baselines.live, previousConfirmedCount: baselines.confirmed,
+    })
     if (!gate.ok) {
       summary.outcome = 'failed'
       summary.reasons.push(...gate.reasons)
@@ -235,9 +237,11 @@ export async function syncSource(entry: SourceEntry, db: SupabaseClient, now: Da
     }
 
     // 3. plan
-    const plan = planChanges({ existing, scraped, previousOkAt: stub!.last_ok_at })
+    const plan = planChanges({ existing, scraped, previousOkAt: stub!.last_ok_at, now })
     summary.firstMisses = plan.firstMisses
-    if (plan.hideBlocked) summary.reasons.push('hiding blocked: too many dogs missing at once (never mass-hide)')
+    if (plan.hideBlocked) {
+      summary.reasons.push(`${HIDE_BLOCKED_PREFIX}: too many dogs missing at once (never mass-hide), hiding ${plan.toHide.length} unseen for ${HIDE_RELEASE_HOURS}h+, ${plan.staleLeft} stale still listed`)
+    }
 
     const existingById = new Map(existing.map((d) => [d.id, d]))
     // Cover photos: copy new ones; an update keeps our existing copy while the source image is unchanged.

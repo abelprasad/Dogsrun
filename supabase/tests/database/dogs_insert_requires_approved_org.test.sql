@@ -1,4 +1,4 @@
--- pgTAP: only an APPROVED organization may insert dogs from the browser (20261210100000).
+-- pgTAP: nobody inserts dogs from the browser, approved or not (20261222100000). Dogs are created by the API.
 -- Run locally with: supabase test db      (local stack only; never --remote)
 begin;
 select plan(8);
@@ -10,12 +10,12 @@ insert into public.organizations (id, name, type, email, approval_status, is_tes
 insert into public.unclaimed_shelters (id, name, source, source_status) values
   ('00000000-0000-0000-0000-0000000001c1', 'Scraped Stub', 'approval-test-src', 'approved');
 
--- an approved shelter can post for itself, but not as someone else
+-- even an approved shelter cannot skip /api/dogs/create
 select set_config('request.jwt.claims', '{"role":"authenticated","email":"approved@example.org"}', true);
 set local role authenticated;
-select lives_ok(
+select throws_ok(
   $$ insert into public.dogs (shelter_id, name) values ('00000000-0000-0000-0000-0000000001a1', 'Approved Dog') $$,
-  'an approved shelter can insert its own dog');
+  '42501', null, 'an approved shelter cannot insert its own dog from the browser');
 select throws_ok(
   $$ insert into public.dogs (shelter_id, name) values ('00000000-0000-0000-0000-0000000001a2', 'Impostor') $$,
   '42501', null, 'an approved shelter cannot insert a dog for another organization');
@@ -56,8 +56,8 @@ select lives_ok(
   'service_role can still insert for any organization');
 reset role;
 
-select is((select count(*)::int from public.dogs where name in ('Pending Dog', 'Rejected Dog', 'Impostor', 'Anon Dog')), 0,
-  'no dog from an unapproved, impostor or anonymous insert exists');
+select is((select count(*)::int from public.dogs where name in ('Approved Dog', 'Pending Dog', 'Rejected Dog', 'Impostor', 'Anon Dog')), 0,
+  'no dog from any browser insert exists');
 
 select * from finish();
 rollback;

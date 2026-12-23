@@ -129,11 +129,17 @@ export default function EditDogForm({ dog }: EditDogFormProps) {
     } else {
       // Newly flagged: send the instant alert now (the alerts route dedupes per rescue and enforces the rules).
       if (rescue.needs_rescue && !dog.needs_rescue) {
-        await fetch('/api/alerts', {
+        const alertRes = await fetch('/api/alerts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ dog_id: dog.id }),
-        }).catch(() => {});
+        }).catch((alertError) => {
+          console.error('Rescue alert request failed:', alertError);
+          return null;
+        });
+        if (!alertRes?.ok) {
+          toast.error('Dog saved, but rescue alerts failed to send — please retry from the dog page.');
+        }
       }
       router.push('/dashboard/dogs');
       router.refresh();
