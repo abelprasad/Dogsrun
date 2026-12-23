@@ -4,7 +4,7 @@ import { collectFacts, evaluate, render, type RunRow, type SourceFacts } from '.
 
 const NOW = new Date('2026-12-10T08:00:00Z')
 const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000).toISOString()
-const run = (dogs_seen: number, dogs_removed = 0, status = 'ok'): RunRow => ({ status, dogs_seen, dogs_removed })
+const run = (dogs_seen: number, dogs_removed = 0, status = 'ok', error: string | null = null): RunRow => ({ status, dogs_seen, dogs_removed, error })
 const facts = (over: Partial<SourceFacts> = {}): SourceFacts => ({
   source: 's', liveDogs: 100, runs: [run(100), run(98)],
   stub: { source_status: 'approved', claimed_at: null, last_ok_at: hoursAgo(1) }, ...over,
@@ -29,10 +29,25 @@ describe('evaluate', () => {
   it('no previous ok run: nothing to compare', () => {
     expect(problems(facts({ runs: [run(10)] }))).toEqual([])
   })
-  it('hid more than 30% of live dogs, exactly 30% is fine, zero live with hides is not', () => {
-    expect(problems(facts({ runs: [run(100, 31), run(100)] })).join()).toMatch(/hid 31/)
-    expect(problems(facts({ runs: [run(100, 30), run(100)] }))).toEqual([])
-    expect(problems(facts({ liveDogs: 0, runs: [run(5, 1), run(5)] })).join()).toMatch(/hid 1/)
+  it('hid more than the planner allows: max(3, 30% of live + hidden)', () => {
+    expect(problems(facts({ liveDogs: 69, runs: [run(100, 31), run(100)] })).join()).toMatch(/hid 31 dogs, over the limit of 30/)
+    expect(problems(facts({ liveDogs: 70, runs: [run(100, 30), run(100)] }))).toEqual([])
+    expect(problems(facts({ liveDogs: 0, runs: [run(5, 3), run(5)] }))).toEqual([])
+    expect(problems(facts({ liveDogs: 0, runs: [run(5, 4), run(5)] })).join()).toMatch(/hid 4/)
+  })
+  // The five red runs of 15, 18 and 20 Dec 2026: every hide was one the planner had allowed.
+  it.each([
+    ['fairfaxcounty 15 Dec', 13, 5], ['berksarl 15 Dec', 13, 4], ['anticruelty 15 Dec', 10, 4],
+    ['anticruelty 18 Dec', 12, 4], ['berksarl 20 Dec', 16, 5],
+  ])('no longer flags %s', (_name, liveDogs, hidden) => {
+    expect(problems(facts({ liveDogs, runs: [run(12, hidden), run(13)] }))).toEqual([])
+  })
+  it('shows a blocked hide as a warning, not an anomaly', () => {
+    const reason = 'hiding blocked: too many dogs missing at once (never mass-hide), hiding 0 unseen for 72h+, 8 stale still listed'
+    const rows = evaluate([facts({ runs: [run(100, 0, 'ok', `${reason}; skipped 1 dogs: X`), run(100)] })], NOW)
+    expect(rows[0]).toMatchObject({ state: 'ok', problems: [], warnings: [reason] })
+    expect(render(rows)).toContain(`warning: ${reason}`)
+    expect(render(rows)).toContain('All 1 sources look fine.')
   })
   it('last_ok_at older than 36h or never', () => {
     expect(problems(facts({ stub: { source_status: 'approved', claimed_at: null, last_ok_at: hoursAgo(37) } })).join()).toMatch(/37h ago/)

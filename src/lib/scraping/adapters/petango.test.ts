@@ -202,7 +202,7 @@ describe('createPetangoAdapter', () => {
     const runThroughAdapterContract = async () => {
       const reported = await adapter.reportedTotal?.()
       if (reported === undefined) throw new Error('Petango must supply a count')
-      planned = planChanges({ existing, scraped, previousOkAt: '2031-01-01T00:00:00.000Z' })
+      planned = planChanges({ existing, scraped, previousOkAt: '2031-01-01T00:00:00.000Z', now: new Date('2031-01-02T00:00:00.000Z') })
       return planned
     }
 
