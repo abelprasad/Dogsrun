@@ -19,6 +19,11 @@ export const RESPONSE_STATUSES: readonly AlertStatus[] = [
   ALERT_STATUS.SENT,
 ]
 
+/** True until the rescue answers. A 'failed' or 'sending' row is still an unanswered match, not a "pass". */
+export function isOpenAlert(status: string): boolean {
+  return status !== ALERT_STATUS.RESPONDED && status !== ALERT_STATUS.DECLINED
+}
+
 /** Label shown to users. Anything that is not a response (sending, failed, unknown) reads as "Sent". */
 export function alertStatusLabel(status: string): 'Interested' | 'Passed' | 'Sent' {
   if (status === ALERT_STATUS.RESPONDED) return 'Interested'

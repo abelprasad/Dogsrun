@@ -135,8 +135,10 @@ select throws_like(
   '%opted out%', 'an opted-out stub accepts no new queue rows');
 
 -- 4d. a registered shelter (authenticated; dogs policies match on the JWT email) cannot touch scraper-only dog columns
--- the baseline has no UPDATE policy on dogs (edits go through the API); add one for this rolled-back test so the
--- UPDATE branch of the guard is exercised
+-- the browser has no INSERT or UPDATE policy on dogs (writes go through the API); add both for this rolled-back
+-- test so the guard trigger stays covered if a policy ever comes back
+create policy tmp_insert_own_dogs on public.dogs for insert to authenticated with check (
+  shelter_id in (select id from public.organizations where email = (auth.jwt() ->> 'email')));
 create policy tmp_update_own_dogs on public.dogs for update to authenticated using (
   shelter_id in (select id from public.organizations where email = (auth.jwt() ->> 'email')));
 select set_config('request.jwt.claims', '{"role":"authenticated","email":"s@example.org"}', true);

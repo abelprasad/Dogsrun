@@ -5,7 +5,7 @@ import { requireAuthContext } from '@/lib/auth-context'
 import ApprovalWall from '@/components/approval-wall'
 import AlertActions from './alert-actions'
 import { daysUntilEuthanasia, daysLeftLabel, isDogUrgent } from '@/lib/urgency'
-import { ALERT_STATUS } from '@/lib/alert-status'
+import { ALERT_STATUS, isOpenAlert } from '@/lib/alert-status'
 import { formatAge } from '@/lib/format-age'
 
 interface Alert {
@@ -54,15 +54,15 @@ export default async function RescuePortalPage() {
     }))
     .sort((a, b) => {
       // Needs-action first, urgent dogs first, newest first
-      const aOpen = a.status === ALERT_STATUS.SENT ? 0 : 1
-      const bOpen = b.status === ALERT_STATUS.SENT ? 0 : 1
+      const aOpen = isOpenAlert(a.status) ? 0 : 1
+      const bOpen = isOpenAlert(b.status) ? 0 : 1
       if (aOpen !== bOpen) return aOpen - bOpen
       if (Number(b._urgent) !== Number(a._urgent)) return Number(b._urgent) - Number(a._urgent)
       return new Date(b.sent_at).getTime() - new Date(a.sent_at).getTime()
     })
 
-  const open = alerts.filter((a) => a.status === ALERT_STATUS.SENT)
-  const handled = alerts.filter((a) => a.status !== ALERT_STATUS.SENT)
+  const open = alerts.filter((a) => isOpenAlert(a.status))
+  const handled = alerts.filter((a) => !isOpenAlert(a.status))
   const hero = open[0] || null
   const rest = open.slice(1)
   const openUrgentCount = open.filter((a) => a._urgent).length
