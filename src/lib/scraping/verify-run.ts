@@ -7,23 +7,23 @@
  * Output carries only source keys and counts.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { HIDE_BLOCKED_PREFIX, hideLimit } from './plan'
 
 export const MIN_SEEN_SHARE = 0.5
-export const MAX_HIDDEN_SHARE = 0.3
 export const MAX_OK_AGE_HOURS = 36
 
-export type RunRow = { status: string; dogs_seen: number; dogs_removed: number }
+export type RunRow = { status: string; dogs_seen: number; dogs_removed: number; error?: string | null }
 export type SourceFacts = {
   source: string
   stub: { source_status: string; claimed_at: string | null; last_ok_at: string | null } | null
   runs: RunRow[] // newest first
   liveDogs: number
 }
-export type Row = { source: string; state: 'ok' | 'skipped' | 'ANOMALY'; seen: number | null; prevSeen: number | null; hidden: number | null; live: number; okAgeHours: number | null; problems: string[] }
+export type Row = { source: string; state: 'ok' | 'skipped' | 'ANOMALY'; seen: number | null; prevSeen: number | null; hidden: number | null; live: number; okAgeHours: number | null; problems: string[]; warnings: string[] }
 
 export function evaluate(facts: SourceFacts[], now: Date): Row[] {
   return facts.map((f) => {
-    const row: Row = { source: f.source, state: 'ok', seen: null, prevSeen: null, hidden: null, live: f.liveDogs, okAgeHours: null, problems: [] }
+    const row: Row = { source: f.source, state: 'ok', seen: null, prevSeen: null, hidden: null, live: f.liveDogs, okAgeHours: null, problems: [], warnings: [] }
     if (!f.stub) { row.problems.push('no listing row'); row.state = 'ANOMALY'; return row }
     if (f.stub.claimed_at || f.stub.source_status === 'paused' || f.stub.source_status === 'opted_out') { row.state = 'skipped'; return row }
 
@@ -36,7 +36,11 @@ export function evaluate(facts: SourceFacts[], now: Date): Row[] {
       row.seen = latest.dogs_seen
       row.hidden = latest.dogs_removed
       if (prev && prev.dogs_seen > 0 && latest.dogs_seen < MIN_SEEN_SHARE * prev.dogs_seen) row.problems.push(`seen ${latest.dogs_seen} is under ${MIN_SEEN_SHARE * 100}% of the previous ${prev.dogs_seen}`)
-      if (latest.dogs_removed > MAX_HIDDEN_SHARE * f.liveDogs) row.problems.push(`hid ${latest.dogs_removed} dogs, over ${MAX_HIDDEN_SHARE * 100}% of ${f.liveDogs} live`)
+      // liveDogs is counted after the hide, so add the hidden ones back to get the list the planner limited.
+      const limit = hideLimit(f.liveDogs + latest.dogs_removed)
+      if (latest.dogs_removed > limit) row.problems.push(`hid ${latest.dogs_removed} dogs, over the limit of ${limit}`)
+      const blocked = latest.error?.split('; ').find((reason) => reason.startsWith(HIDE_BLOCKED_PREFIX))
+      if (blocked) row.warnings.push(blocked)
     }
     if (f.stub.last_ok_at) row.okAgeHours = Math.round(((now.getTime() - new Date(f.stub.last_ok_at).getTime()) / 3_600_000) * 10) / 10
     if (row.okAgeHours === null || !(row.okAgeHours <= MAX_OK_AGE_HOURS)) row.problems.push(`last_ok_at is ${row.okAgeHours === null ? 'never' : `${row.okAgeHours}h ago`} (limit ${MAX_OK_AGE_HOURS}h)`)
@@ -52,7 +56,7 @@ export function render(rows: Row[]): string {
   return [
     '| source | state | seen | prev seen | hidden | live | ok age h | problems |',
     '|---|---|---|---|---|---|---|---|',
-    ...rows.map((r) => `| ${r.source} | ${r.state} | ${cell(r.seen)} | ${cell(r.prevSeen)} | ${cell(r.hidden)} | ${r.live} | ${cell(r.okAgeHours)} | ${r.problems.join('; ')} |`),
+    ...rows.map((r) => `| ${r.source} | ${r.state} | ${cell(r.seen)} | ${cell(r.prevSeen)} | ${cell(r.hidden)} | ${r.live} | ${cell(r.okAgeHours)} | ${[...r.problems, ...r.warnings.map((w) => `warning: ${w}`)].join('; ')} |`),
     '',
     bad ? `${bad} of ${rows.length} sources have an anomaly.` : `All ${rows.length} sources look fine.`,
   ].join('\n')
@@ -66,7 +70,7 @@ export async function collectFacts(db: Pick<SupabaseClient, 'from'>, keys: strin
   for (const source of keys) {
     const stub = (stubs ?? []).find((s) => s.source === source)
     if (!stub) { facts.push({ source, stub: null, runs: [], liveDogs: 0 }); continue }
-    const { data: runs, error: runsError } = await db.from('sync_runs').select('status, dogs_seen, dogs_removed').eq('source', source).order('started_at', { ascending: false }).limit(10)
+    const { data: runs, error: runsError } = await db.from('sync_runs').select('status, dogs_seen, dogs_removed, error').eq('source', source).order('started_at', { ascending: false }).limit(10)
     if (runsError) throw new Error(`could not read runs for ${source}: ${runsError.message}`)
     const { count, error: liveError } = await db.from('dogs').select('id', { count: 'exact', head: true })
       .eq('unclaimed_shelter_id', stub.id).is('hidden_at', null).in('status', ['available', 'urgent'])
